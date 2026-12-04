@@ -213,6 +213,13 @@
       overflow: hidden;
     }
 
+    /* 50% HUD scale grenade button inside play screen */
+    #playScreenGrenadeBtn {
+      width: 50%;
+      transform: scale(0.5);
+      transform-origin: top center;
+    }
+
     @media screen and (orientation: portrait) and (max-width: 900px) {
       #portraitHint {
         display: flex !important;
@@ -262,11 +269,11 @@
             id="bgmToggleBtn"
             type="button"
             onclick="toggleBgm()"
-            class="px-3 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap"
+            class="px-3 py-1.5 rounded-full border border-gray-300 bg-white/80 text-muted hover:text-charcoal text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap"
             title="Toggle background music"
           >
-            <span id="bgmIcon">🎵</span>
-            <span id="bgmLabel">BGM: On</span>
+            <span id="bgmIcon">🔇</span>
+            <span id="bgmLabel">BGM: Off</span>
           </button>
 
           <div id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sage/60 text-charcoal text-xs font-medium">
@@ -414,7 +421,7 @@
         </div>
 
         <!-- Chat Transcript Area (Sender on Right, Receiver on Left) -->
-        <div id="retroChatLog" class="bg-white m-2 sm:m-2.5 mb-2 h-80 sm:h-96 overflow-y-auto retro-scrollbar border-2 border-t-[#7F9DB9] border-l-[#7F9DB9] border-r-[#E3E9EF] border-b-[#E3E9EF] p-2.5 sm:p-3 flex flex-col gap-2 text-[13px]">
+        <div id="retroChatLog" class="bg-white m-2 sm:m-2.5 mb-2 h-96 sm:h-[28rem] overflow-y-auto retro-scrollbar border-2 border-t-[#7F9DB9] border-l-[#7F9DB9] border-r-[#E3E9EF] border-b-[#E3E9EF] p-2.5 sm:p-3 flex flex-col gap-2 text-[13px]">
           <div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1 px-2 rounded">
             *** Welcome to PurrMessenger 2004! Ragib &amp; Tanha's chat is saved forever. ***
           </div>
@@ -437,14 +444,14 @@
         </div>
 
         <!-- Speed Dial Strip: Automatically Ordered by Most-Used Cat Stickers -->
-        <div id="catStickerDrawer" class="mx-2 sm:mx-2.5 mb-2 p-2 bg-[#F5F4EA] border border-[#ACA899] rounded-sm">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold text-[#003C74]">⚡ Speed Dial (Most Used Cats):</span>
+        <div id="catStickerDrawer" class="mx-2 sm:mx-2.5 mb-1.5 px-2 py-1.5 bg-[#F5F4EA] border border-[#ACA899] rounded-sm">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold text-[#003C74]">⚡ Speed Dial (Most Used Cats):</span>
             <button type="button" onclick="toggleCatStickerLibrary()" class="text-[10px] font-bold text-[#0055E5] hover:underline cursor-pointer">
               + All Categories ▾
             </button>
           </div>
-          <div id="stickerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+          <div id="stickerGrid" class="grid grid-cols-6 gap-1">
             <!-- Populated by JS with top most-used inline SVG cat stickers -->
           </div>
         </div>
@@ -531,7 +538,7 @@
   <!-- Minimalist Aesthetic Closing Note -->
   <section class="w-full max-w-2xl mx-auto px-6 pt-6 pb-3 text-center">
     <p class="font-serif italic text-lg sm:text-2xl text-charcoal/80 tracking-wide leading-relaxed">
-      Out of all the places in the universe, somehow, we became each other's favourite little corner♡
+      Out of all the places in the universe, somehow, we became each other's favourite little corner♡ • I love u tanha
     </p>
   </section>
 
@@ -756,17 +763,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Grenade Button (5 Grenades per match, 35 radius DMG) -->
-        <button
-          id="throwGrenadeBtn"
-          type="button"
-          onclick="throwGrenade()"
-          class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-charcoal text-[11px] sm:text-xs font-extrabold shadow-sm transition flex items-center gap-1 cursor-pointer"
-          title="Throw Grenade (35 DMG in blast radius • Key: G)"
-        >
-          <span>💣</span>
-          <span>Grenade (<span id="arenaGrenadeCount">5</span>)</span>
-        </button>
         <button type="button" onclick="respawnCatsManual()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold cursor-pointer">
           🔄 Rematch
         </button>
@@ -781,16 +777,39 @@
       <span>📱↻ Rotate your phone horizontally for fullscreen landscape Muktijuddho!</span>
     </div>
 
-    <!-- Main Fullscreen Game Canvas Container -->
+    <!-- Main Fullscreen Game Canvas Container (Play Screen) -->
     <div id="arenaContainer" class="relative flex-1 w-full min-h-0 overflow-hidden">
       <canvas id="shooterCanvas" class="block w-full h-full"></canvas>
 
-      <!-- Game Over Match Result Overlay -->
-      <div id="muktijuddhoGameOverModal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-md z-40 items-center justify-center p-4">
+      <!-- Grenade Button Inside Play Screen (50% of HUD width & scale) -->
+      <div class="pointer-events-none absolute top-3 inset-x-0 flex justify-center z-30">
+        <button
+          id="playScreenGrenadeBtn"
+          type="button"
+          onclick="throwGrenade()"
+          class="pointer-events-auto py-3 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-charcoal text-sm sm:text-base font-extrabold shadow-xl border-2 border-amber-200 transition flex items-center justify-center gap-2 cursor-pointer"
+          title="Throw Grenade in Gun Aim Direction (35 DMG in blast radius • Key: G)"
+        >
+          <span>💣</span>
+          <span>Throw Grenade (<span id="arenaGrenadeCount">5</span>)</span>
+        </button>
+      </div>
+
+      <!-- Game Over Match Result Overlay with Large Winner Photo -->
+      <div id="muktijuddhoGameOverModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-md z-40 items-center justify-center p-4">
         <div class="bg-[#252131] border-2 border-roseSoft/70 rounded-3xl max-w-md w-full p-6 text-center text-white shadow-2xl">
-          <div id="gameOverCrown" class="text-5xl mb-2">🏆</div>
-          <div class="text-[11px] uppercase tracking-widest text-roseSoft font-bold">Match Over</div>
-          <h3 id="gameOverTitle" class="font-serif text-3xl font-bold mt-1">Ragib Wins!</h3>
+          <div class="text-[11px] uppercase tracking-widest text-roseSoft font-bold mb-2">🏆 Match Over • Champion</div>
+
+          <!-- Large Winner Photo Frame -->
+          <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-3 rounded-3xl overflow-hidden border-4 border-amber-300 shadow-2xl bg-white/10 flex items-center justify-center">
+            <img id="gameOverWinnerPhoto" alt="Winner Photo" class="hidden w-full h-full object-cover" />
+            <div id="gameOverWinnerFallback" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-roseDeep/40 to-indigo-500/30">
+              <span id="gameOverCrown" class="text-6xl select-none">🏆</span>
+              <span id="gameOverWinnerBadge" class="text-xs font-bold tracking-wider uppercase text-amber-200 mt-1">Ragib</span>
+            </div>
+          </div>
+
+          <h3 id="gameOverTitle" class="font-serif text-3xl sm:text-4xl font-bold mt-1 text-amber-200">Ragib Wins!</h3>
           <p id="gameOverSubtitle" class="text-xs text-white/80 mt-2 leading-relaxed">
             Tanha's HP reached 0! Match result saved to Game History.
           </p>
@@ -985,8 +1004,9 @@ END $$;</textarea>
     // =========================================================================
     // 1B. CRACK-FREE, MUTE-PROOF REUSABLE AUDIO ENGINE + LOOPING BGM
     // =========================================================================
-    const BGM_LOW_VOLUME = 0.14;
-    let bgmEnabled = localStorage.getItem('couple_bgm_enabled') !== 'false';
+    // 50% lower BGM volume (0.07 vs previous 0.14) and off by default
+    const BGM_LOW_VOLUME = 0.07;
+    let bgmEnabled = localStorage.getItem('couple_bgm_enabled') === 'true';
     let bgmPlayer = null;
     let bgmCurrentSrc = '';
 
@@ -1027,31 +1047,40 @@ END $$;</textarea>
       return bgmPlayer;
     }
 
-    function startBgmIfAllowed() {
+    async function startBgmIfAllowed() {
       updateBgmUi();
       if (!bgmEnabled) return;
       const player = ensureBgmPlayer();
       if (!player) return;
-      const playPromise = player.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
-      }
+      player.volume = BGM_LOW_VOLUME;
+      try {
+        await player.play();
+      } catch (e) {}
     }
 
     function stopBgm() {
       if (bgmPlayer) {
         bgmPlayer.pause();
+        bgmPlayer.currentTime = 0;
       }
     }
 
-    function toggleBgm() {
+    async function toggleBgm() {
       bgmEnabled = !bgmEnabled;
       localStorage.setItem('couple_bgm_enabled', String(bgmEnabled));
       updateBgmUi();
       if (bgmEnabled) {
         ensureSharedAudioReady();
-        startBgmIfAllowed();
-        showToast('Background music on (low volume)', '🎵');
+        const player = ensureBgmPlayer();
+        if (player) {
+          player.volume = BGM_LOW_VOLUME;
+          try {
+            await player.play();
+            showToast('Background music on (low volume)', '🎵');
+          } catch (e) {
+            showToast('BGM ready — tap anywhere if blocked', '🎵');
+          }
+        }
       } else {
         stopBgm();
         showToast('Background music turned off', '🔇');
@@ -1062,17 +1091,10 @@ END $$;</textarea>
       readAssetsFormIntoConfig();
       const player = ensureBgmPlayer();
       if (!player) return;
+      player.volume = BGM_LOW_VOLUME;
       player.currentTime = 0;
       player.play().catch(() => {});
     }
-
-    ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
-      window.addEventListener(evtName, () => {
-        if (bgmEnabled && (!bgmPlayer || bgmPlayer.paused)) {
-          startBgmIfAllowed();
-        }
-      }, { passive: true });
-    });
 
     const sharedAudioEngine = {
       initialized: false,
@@ -1673,8 +1695,8 @@ END $$;</textarea>
               grenades.push({
                 x: payload.nx * arenaW,
                 y: payload.ny * arenaH,
-                vx: Math.cos(payload.angle) * 380,
-                vy: Math.sin(payload.angle) * 380,
+                vx: Math.cos(payload.angle) * 390,
+                vy: Math.sin(payload.angle) * 390,
                 timer: payload.timer || 0.85,
                 maxTimer: 0.85,
                 owner: payload.role,
@@ -2076,7 +2098,6 @@ END $$;</textarea>
     let stickerLibraryOpen = false;
 
     const CAT_STICKERS = [
-      // Love & Hugs
       {
         id: 'love_cat',
         label: 'Love Cat',
@@ -2107,8 +2128,6 @@ END $$;</textarea>
         category: 'Love & Hugs',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#F9A8D4" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#F9A8D4" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="2.5" fill="#333"/><circle cx="41" cy="35" r="2.5" fill="#333"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#333" stroke-width="2"/><text x="45" y="16" font-size="11" fill="#E15B78">♥</text></svg>`
       },
-
-      // Moods & Drama
       {
         id: 'blush_cat',
         label: 'Shy Blush',
@@ -2145,8 +2164,6 @@ END $$;</textarea>
         category: 'Moods & Drama',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#DDD6FE" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#DDD6FE" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FAF5FF" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="3.5" fill="#333"/><circle cx="41" cy="35" r="3.5" fill="#333"/><ellipse cx="32" cy="43" rx="3" ry="4" fill="#FB7185" stroke="#333" stroke-width="1.8"/></svg>`
       },
-
-      // Silly & Paw
       {
         id: 'paw_beans',
         label: 'Toe Beans',
@@ -2252,13 +2269,16 @@ END $$;</textarea>
       const grid = document.getElementById('stickerGrid');
       if (!grid) return;
       const topStickers = getSpeedDialStickers(6);
-      grid.innerHTML = topStickers.map(st => `
-        <button type="button" onclick="sendCatSticker('${st.id}')" class="retro-btn p-1.5 flex flex-col items-center justify-center cursor-pointer hover:brightness-105 relative" title="Send ${st.label} (Used ${st.usage}x)">
-          ${st.usage > 0 ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-[#CC0066]">${st.usage}♥</span>` : ''}
-          ${st.svg}
-          <span class="text-[10px] font-medium text-gray-800 mt-0.5 truncate w-full text-center">${st.label}</span>
-        </button>
-      `).join('');
+      grid.innerHTML = topStickers.map(st => {
+        const compactSvg = st.svg.replace('w-10 h-10 sm:w-11 sm:h-11', 'w-7 h-7 sm:w-8 sm:h-8');
+        return `
+          <button type="button" onclick="sendCatSticker('${st.id}')" class="retro-btn px-1 py-1 flex flex-col items-center justify-center cursor-pointer hover:brightness-105 relative" title="Send ${st.label} (Used ${st.usage}x)">
+            ${st.usage > 0 ? `<span class="absolute top-0 right-1 text-[8px] font-bold text-[#CC0066]">${st.usage}♥</span>` : ''}
+            ${compactSvg}
+            <span class="text-[9px] font-medium text-gray-800 mt-0.5 truncate w-full text-center leading-tight">${st.label}</span>
+          </button>
+        `;
+      }).join('');
 
       if (stickerLibraryOpen) {
         renderStickerLibrary();
@@ -2623,6 +2643,9 @@ END $$;</textarea>
     const BULLET_DAMAGE = 5;
     const MAX_GRENADES = 5;
     const GRENADE_DAMAGE = 35;
+    // Obstacles life increased by 250%: 20 * (1 + 2.5) = 70
+    const CAT_MAX_HP = 70;
+    const GRENADE_OBSTACLE_DAMAGE = 42;
 
     function getGrenadeBlastRadiusPx() {
       return Math.max(95, Math.min(arenaW, arenaH) * 0.22);
@@ -2666,15 +2689,13 @@ END $$;</textarea>
     let leftJoy = { active: false, dx: 0, dy: 0 };
     let rightJoy = { active: false, dx: 0, dy: 0 };
 
-    const CAT_MAX_HP = 20;
-
     function updateArenaHud() {
       const myHpEl = document.getElementById('arenaMyHp');
       const myScoreEl = document.getElementById('arenaMyScore');
       const pNameEl = document.getElementById('arenaPartnerName');
       const pHpEl = document.getElementById('arenaPartnerHp');
       const gCountEl = document.getElementById('arenaGrenadeCount');
-      const gBtnEl = document.getElementById('throwGrenadeBtn');
+      const gBtnEl = document.getElementById('playScreenGrenadeBtn');
 
       if (myHpEl) myHpEl.textContent = Math.max(0, myPlayer.hp);
       if (myScoreEl) myScoreEl.textContent = myPlayer.score;
@@ -2695,15 +2716,16 @@ END $$;</textarea>
       myPlayer.grenades -= 1;
       updateArenaHud();
 
-      const startX = myPlayer.nx * arenaW + Math.cos(myPlayer.angle) * 24;
-      const startY = myPlayer.ny * arenaH + Math.sin(myPlayer.angle) * 24;
+      const aimAngle = myPlayer.angle;
+      const startX = myPlayer.nx * arenaW + Math.cos(aimAngle) * 24;
+      const startY = myPlayer.ny * arenaH + Math.sin(aimAngle) * 24;
       const flightDuration = 0.85;
 
       grenades.push({
         x: startX,
         y: startY,
-        vx: Math.cos(myPlayer.angle) * 390,
-        vy: Math.sin(myPlayer.angle) * 390,
+        vx: Math.cos(aimAngle) * 390,
+        vy: Math.sin(aimAngle) * 390,
         timer: flightDuration,
         maxTimer: flightDuration,
         owner: currentRole,
@@ -2714,7 +2736,7 @@ END $$;</textarea>
         role: currentRole,
         nx: startX / arenaW,
         ny: startY / arenaH,
-        angle: myPlayer.angle,
+        angle: aimAngle,
         timer: flightDuration
       });
     }
@@ -2811,7 +2833,7 @@ END $$;</textarea>
           const cx = cat.nx * arenaW;
           const cy = cat.ny * arenaH;
           if (Math.hypot(cx - ex, cy - ey) <= radiusPx) {
-            cat.hp = Math.max(0, cat.hp - 12);
+            cat.hp = Math.max(0, cat.hp - GRENADE_OBSTACLE_DAMAGE);
             cat.hitFlash = 7;
             if (cat.hp === 0) {
               playSoundEffect('catMeow');
@@ -2883,6 +2905,46 @@ END $$;</textarea>
       updateArenaHud();
     }
 
+    function updateGameOverWinnerPhoto(winnerRole) {
+      const winnerName = getPersonName(winnerRole);
+      const photoEl = document.getElementById('gameOverWinnerPhoto');
+      const fallbackEl = document.getElementById('gameOverWinnerFallback');
+      const badgeEl = document.getElementById('gameOverWinnerBadge');
+      const crownEl = document.getElementById('gameOverCrown');
+
+      if (badgeEl) badgeEl.textContent = winnerName;
+      if (crownEl) crownEl.textContent = winnerRole === 'Him' ? '💙' : '🩷';
+
+      const spriteKey = winnerRole === 'Him' ? 'himPng' : 'herPng';
+      const loadedSprite = loadedPngSprites[spriteKey];
+      const configuredSrc = (assetsConfig[spriteKey] || '').trim();
+
+      if (photoEl && fallbackEl) {
+        const candidateSrc = (loadedSprite && loadedSprite.src) ? loadedSprite.src : configuredSrc;
+        if (candidateSrc) {
+          photoEl.onload = () => {
+            photoEl.classList.remove('hidden');
+            fallbackEl.classList.add('hidden');
+          };
+          photoEl.onerror = () => {
+            photoEl.classList.add('hidden');
+            fallbackEl.classList.remove('hidden');
+          };
+          photoEl.src = candidateSrc;
+          if (photoEl.complete && photoEl.naturalWidth > 0) {
+            photoEl.classList.remove('hidden');
+            fallbackEl.classList.add('hidden');
+          } else {
+            photoEl.classList.add('hidden');
+            fallbackEl.classList.remove('hidden');
+          }
+        } else {
+          photoEl.classList.add('hidden');
+          fallbackEl.classList.remove('hidden');
+        }
+      }
+    }
+
     async function triggerMuktijuddhoGameOver(winnerRole, didIRecord = true) {
       if (shooterGameOver) return;
       shooterGameOver = true;
@@ -2901,7 +2963,7 @@ END $$;</textarea>
         updateArenaHud();
       }
 
-      document.getElementById('gameOverCrown').textContent = iWon ? '🏆' : '💀';
+      updateGameOverWinnerPhoto(winnerRole);
       document.getElementById('gameOverTitle').textContent = `${winnerName} Wins!`;
       document.getElementById('gameOverSubtitle').textContent = iWon
         ? `You defeated ${loserName} (0 HP)! Victory recorded in Game History.`
@@ -3757,7 +3819,11 @@ END $$;</textarea>
       setRole(currentRole);
       updateBgmUi();
       ensureBgmPlayer();
-      startBgmIfAllowed();
+      if (bgmEnabled) {
+        startBgmIfAllowed();
+      } else {
+        stopBgm();
+      }
       preloadCustomPngs();
       renderStickerDrawer();
       renderTicTacToe();
