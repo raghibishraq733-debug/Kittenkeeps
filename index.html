@@ -19,7 +19,367 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
   <script>
-// ... existing code ... -->
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF9F5',
+            blush: '#FFE4E8',
+            roseSoft: '#F9B4C2',
+            roseDeep: '#E15B78',
+            sage: '#DCE5DD',
+            charcoal: '#2D2A2E',
+            muted: '#7A7278',
+            xpBlue: '#0055E5',
+            xpLight: '#3A82F6',
+            xpWindow: '#ECE9D8',
+            xpBorder: '#0831D9'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            retro: ['Tahoma', '"MS Sans Serif"', '"VT323"', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(225, 91, 120, 0.14)',
+            card: '0 4px 20px rgba(45, 42, 46, 0.04)',
+            xp: '2px 2px 0px #001E7A, inset 1px 1px 0px #FFFFFF'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle animations and 2004 Windows XP / MSN Messenger aesthetic */
+    body {
+      background-color: #FFF9F5;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 228, 232, 0.65) 0%, transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(220, 229, 221, 0.5) 0%, transparent 45%);
+      color: #2D2A2E;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatHeartUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.7) rotate(-8deg);
+      }
+      50% {
+        opacity: 0.95;
+        transform: translateY(-65px) scale(1.2) rotate(8deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-135px) scale(1.4) rotate(-5deg);
+      }
+    }
+
+    .floating-emoji {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 2rem;
+      animation: floatHeartUp 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 2004 Retro MSN / Yahoo Messenger Window Styling */
+    .retro-window {
+      background: #ECE9D8;
+      border: 3px solid #0055E5;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 45, 135, 0.18);
+      font-family: Tahoma, "Plus Jakarta Sans", sans-serif;
+    }
+
+    .retro-titlebar {
+      background: linear-gradient(180deg, #0997FF 0%, #0053EE 8%, #0050EE 40%, #06F 88%, #005BFF 93%, #003DD7 100%);
+      color: #FFFFFF;
+      text-shadow: 1px 1px 1px #001B6B;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+
+    .retro-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #ECE9D8 85%, #D6D2C2 100%);
+      border: 1px solid #003C74;
+      border-radius: 3px;
+      box-shadow: inset 1px 1px 0 #FFFFFF;
+      color: #000000;
+      transition: transform 0.05s ease;
+    }
+
+    .retro-btn:active {
+      background: linear-gradient(180deg, #D6D2C2 0%, #ECE9D8 100%);
+      transform: translateY(1px);
+    }
+
+    .retro-scrollbar::-webkit-scrollbar {
+      width: 14px;
+    }
+    .retro-scrollbar::-webkit-scrollbar-track {
+      background: #F1EFE2;
+      border-left: 1px solid #ACA899;
+    }
+    .retro-scrollbar::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #C8D6FB 0%, #9EB9F5 100%);
+      border: 1px solid #4B6EB5;
+      border-radius: 2px;
+    }
+
+    /* Portrait orientation warning when opening fullscreen horizontal game on mobile */
+    @media screen and (orientation: portrait) and (max-width: 900px) {
+      #portraitHint {
+        display: flex !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-roseSoft selection:text-charcoal">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed top-4 right-4 z-50 pointer-events-none opacity-0 translate-y-[-12px] transition-all duration-300">
+    <div class="bg-white/95 backdrop-blur-md border border-roseSoft px-4 py-2.5 rounded-2xl shadow-soft flex items-center gap-2.5 text-sm font-medium text-charcoal">
+      <span id="toastIcon" class="text-lg">💖</span>
+      <span id="toastText">Synced with love!</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-7">
+
+    <!-- ===================================================================== -->
+    <!-- 1. TOP HEADER: RELATIONSHIP LIVE TIMER (SINCE MAY 24, 2024) + ROLE    -->
+    <!-- ===================================================================== -->
+    <header class="bg-white/80 backdrop-blur-md border border-roseSoft/50 rounded-3xl p-5 sm:p-7 shadow-soft">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-roseSoft/30">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blush/80 text-roseDeep text-xs font-semibold tracking-wide uppercase mb-1.5">
+            <span>♥</span>
+            <span>Together Since May 24, 2024</span>
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-tight">
+            Our Little Universe
+          </h1>
+        </div>
+
+        <!-- Identity Selector + Online Sync Badge -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sage/60 text-charcoal text-xs font-medium">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="syncLabel">Connecting...</span>
+          </div>
+
+          <div class="bg-cream border border-roseSoft/60 p-1 rounded-full flex items-center text-xs font-semibold">
+            <span class="px-2.5 text-muted">I am:</span>
+            <button id="roleBtnHim" onclick="setRole('Him')" class="px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+              💙 Him
+            </button>
+            <button id="roleBtnHer" onclick="setRole('Her')" class="px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+              🩷 Her
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Ticking Days / Hours / Minutes / Seconds Counter -->
+      <div class="pt-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
+          <div class="bg-cream/90 border border-roseSoft/40 rounded-2xl p-3.5 sm:p-4">
+            <div id="timerDays" class="font-serif text-3xl sm:text-5xl font-bold text-roseDeep tabular-nums">0</div>
+            <div class="text-xs uppercase tracking-widest text-muted font-semibold mt-1">Days</div>
+          </div>
+          <div class="bg-cream/90 border border-roseSoft/40 rounded-2xl p-3.5 sm:p-4">
+            <div id="timerHours" class="font-serif text-3xl sm:text-5xl font-bold text-charcoal tabular-nums">00</div>
+            <div class="text-xs uppercase tracking-widest text-muted font-semibold mt-1">Hours</div>
+          </div>
+          <div class="bg-cream/90 border border-roseSoft/40 rounded-2xl p-3.5 sm:p-4">
+            <div id="timerMinutes" class="font-serif text-3xl sm:text-5xl font-bold text-charcoal tabular-nums">00</div>
+            <div class="text-xs uppercase tracking-widest text-muted font-semibold mt-1">Minutes</div>
+          </div>
+          <div class="bg-blush/55 border border-roseSoft/60 rounded-2xl p-3.5 sm:p-4">
+            <div id="timerSeconds" class="font-serif text-3xl sm:text-5xl font-bold text-roseDeep tabular-nums">00</div>
+            <div class="text-xs uppercase tracking-widest text-roseDeep font-semibold mt-1">Seconds</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. SYNCED AFFECTION BUTTONS: SEND HUG, SEND KISS, I MISS U            -->
+    <!-- ===================================================================== -->
+    <section aria-label="Send Affection">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="font-serif text-2xl font-semibold text-charcoal">Send Instant Love</h2>
+        <span class="text-xs text-muted">Synced live &amp; saved forever online</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Send Hug -->
+        <button onclick="sendAffection('hugs', '🤗', event)" class="group bg-white hover:bg-blush/40 active:scale-[0.98] border border-roseSoft/60 rounded-3xl p-5 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-2xl mb-1 group-hover:scale-110 transition-transform inline-block">🤗</div>
+            <div class="font-serif text-xl font-bold text-charcoal">Send Hug</div>
+            <div class="text-xs text-muted">Warm squeeze across miles</div>
+          </div>
+          <div class="text-right">
+            <div id="countHugs" class="font-serif text-3xl font-bold text-roseDeep tabular-nums">0</div>
+            <div class="text-[11px] font-medium text-muted uppercase tracking-wider">Total Hugs</div>
+          </div>
+        </button>
+
+        <!-- Send Kiss -->
+        <button onclick="sendAffection('kisses', '😘', event)" class="group bg-white hover:bg-blush/40 active:scale-[0.98] border border-roseSoft/60 rounded-3xl p-5 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-2xl mb-1 group-hover:scale-110 transition-transform inline-block">😘</div>
+            <div class="font-serif text-xl font-bold text-charcoal">Send Kiss</div>
+            <div class="text-xs text-muted">Sweetest forehead kiss</div>
+          </div>
+          <div class="text-right">
+            <div id="countKisses" class="font-serif text-3xl font-bold text-roseDeep tabular-nums">0</div>
+            <div class="text-[11px] font-medium text-muted uppercase tracking-wider">Total Kisses</div>
+          </div>
+        </button>
+
+        <!-- I Miss U -->
+        <button onclick="sendAffection('miss_you', '💭', event)" class="group bg-white hover:bg-blush/40 active:scale-[0.98] border border-roseSoft/60 rounded-3xl p-5 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-2xl mb-1 group-hover:scale-110 transition-transform inline-block">🥺</div>
+            <div class="font-serif text-xl font-bold text-charcoal">I Miss U</div>
+            <div class="text-xs text-muted">Thinking of you right now</div>
+          </div>
+          <div class="text-right">
+            <div id="countMissYou" class="font-serif text-3xl font-bold text-roseDeep tabular-nums">0</div>
+            <div class="text-[11px] font-medium text-muted uppercase tracking-wider">Miss You's</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. TWO-COLUMN LOWER GRID: 2004 RETRO CAT CHAT + MULTIPLAYER GAMES     -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT (7 Cols): 2004 RETRO CHATBOX WITH CAT STICKERS -->
+      <section class="lg:col-span-7 retro-window overflow-hidden">
+        <!-- Classic 2004 XP / MSN Titlebar -->
+        <div class="retro-titlebar px-3 py-1.5 flex items-center justify-between select-none">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-bold tracking-tight">
+            <span class="inline-block bg-white/20 px-1.5 py-0.5 rounded text-xs">🐱</span>
+            <span>PurrMessenger 2004 — Him &amp; Her (Online)</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="w-5 h-5 rounded-sm bg-[#245DDA] border border-white/70 flex items-center justify-center text-[11px] font-bold">_</span>
+            <span class="w-5 h-5 rounded-sm bg-[#245DDA] border border-white/70 flex items-center justify-center text-[11px] font-bold">□</span>
+            <span class="w-5 h-5 rounded-sm bg-[#E04328] border border-white/70 flex items-center justify-center text-[11px] font-bold">✕</span>
+          </div>
+        </div>
+
+        <!-- Classic 2004 Menu Bar -->
+        <div class="bg-[#ECE9D8] border-b border-[#ACA899] px-3 py-1 flex items-center justify-between text-[11px] text-gray-800">
+          <div class="flex items-center gap-3">
+            <span><u>F</u>ile</span>
+            <span><u>E</u>dit</span>
+            <span><u>A</u>ctions</span>
+            <span><u>C</u>at Stickers</span>
+          </div>
+          <span class="text-[#0055E5] font-semibold">History: Always Saved ✓</span>
+        </div>
+
+        <!-- Chat Transcript Area -->
+        <div id="retroChatLog" class="bg-white m-2.5 mb-2 h-80 sm:h-96 overflow-y-auto retro-scrollbar border-2 border-t-[#7F9DB9] border-l-[#7F9DB9] border-r-[#E3E9EF] border-b-[#E3E9EF] p-3 flex flex-col gap-2.5 text-[13px]">
+          <div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1 px-2 rounded">
+            *** Welcome to PurrMessenger 2004! Every message &amp; cat sticker is saved forever. ***
+          </div>
+        </div>
+
+        <!-- Cat Sticker Drawer (6 Custom Cute Cat Stickers) -->
+        <div id="catStickerDrawer" class="mx-2.5 mb-2 p-2 bg-[#F5F4EA] border border-[#ACA899] rounded-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-[#003C74]">🐾 Click a Cat Sticker to send immediately:</span>
+            <span class="text-[10px] text-gray-500">2004 Edition</span>
+          </div>
+          <div id="stickerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+            <!-- Populated by JS with custom inline SVG cat stickers -->
+          </div>
+        </div>
+
+        <!-- Message Input Bar -->
+        <form onsubmit="handleSendMessage(event)" class="p-2.5 pt-1 flex items-center gap-2">
+          <input
+            id="retroChatInput"
+            type="text"
+            placeholder="Type a sweet message like it's 2004..."
+            autocomplete="off"
+            class="flex-1 bg-white px-2.5 py-2 text-[13px] border-2 border-t-[#7F9DB9] border-l-[#7F9DB9] border-r-[#E3E9EF] border-b-[#E3E9EF] focus:outline-none"
+          />
+          <button type="submit" class="retro-btn px-4 py-2 text-xs font-bold cursor-pointer">
+            Send
+          </button>
+        </form>
+      </section>
+
+      <!-- RIGHT (5 Cols): MULTIPLAYER GAMES (TIC-TAC-TOE + 360° CAT COVER SHOOTER) -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- CARD A: MULTIPLAYER TIC-TAC-TOE -->
+        <div class="bg-white/90 backdrop-blur-md border border-roseSoft/60 rounded-3xl p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-serif text-2xl font-bold text-charcoal">Tic-Tac-Toe</h3>
+              <p class="text-xs text-muted">Live synced multiplayer board</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">💙 Him: <span id="tttScoreHim">0</span></span>
+              <span class="px-2.5 py-1 rounded-full bg-pink-50 text-roseDeep">🩷 Her: <span id="tttScoreHer">0</span></span>
+            </div>
+          </div>
+
+          <!-- Turn Status Pill -->
+          <div id="tttStatusBanner" class="mb-3 px-3 py-2 rounded-2xl bg-cream border border-roseSoft/40 text-center text-xs font-semibold text-charcoal">
+            Turn: 💙 Him (X)
+          </div>
+
+          <!-- 3x3 Board -->
+          <div id="tttBoard" class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto my-2">
+            <!-- 9 cells generated via JS -->
+          </div>
+
+          <div class="mt-3 flex justify-center">
+            <button onclick="resetTicTacToe()" class="px-4 py-1.5 rounded-full bg-cream hover:bg-blush text-xs font-semibold text-charcoal border border-roseSoft/50 transition cursor-pointer">
+              ↻ New Round
+            </button>
+          </div>
+        </div>
+
+        <!-- CARD B: 360° CAT COVER ARENA LAUNCHER -->
+        <div class="bg-gradient-to-br from-white to-blush/45 border border-roseSoft/70 rounded-3xl p-5 shadow-soft">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-roseDeep/10 text-roseDeep text-[11px] font-bold uppercase tracking-wider mb-1">
+                Fullscreen Horizontal • 360°
+              </span>
+              <h3 class="font-serif text-2xl font-bold text-charcoal">Cat Cover 360° Arena</h3>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Move 360° and shoot 360° in fullscreen landscape! Hide behind cute destructible cat cover obstacles—every hit chips them away with flying hearts.
+              </p>
+            </div>
+            <div class="text-3xl select-none">🐾</div>
+          </div>
+
+          <button onclick="openShooterGame()" class="mt-4 w-full py-3 px-4 rounded-2xl bg-roseDeep hover:bg-rose-600 active:scale-[0.99] text-white font-semibold text-sm shadow-soft transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>🎮</span>
+            <span>Launch Fullscreen 360° Shooter</span>
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
   <!-- Minimal Footer with Discrete DB Setup Helper -->
   <footer class="w-full max-w-5xl mx-auto px-4 py-6 mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted border-t border-roseSoft/30">
     <p>Made with love • Forever synced since May 24, 2024</p>
@@ -300,7 +660,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // Default relative paths for your real PNG photos & custom sound files.
-    // You can also customize these anytime in the "Photos & Sounds Paths" modal (saved in Supabase).
     const DEFAULT_ASSETS_CONFIG = {
       himPng: './assets/images/him.png',
       herPng: './assets/images/her.png',
@@ -317,7 +676,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     };
 
     let assetsConfig = { ...DEFAULT_ASSETS_CONFIG };
-    const loadedPngSprites = {}; // Caches loaded Image() objects with graceful vector fallback
+    const loadedPngSprites = {};
 
     function preloadCustomPngs() {
       const keys = ['himPng', 'herPng', 'cat1Png', 'cat2Png', 'cat3Png'];
@@ -333,7 +692,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           loadedPngSprites[key] = img;
         };
         img.onerror = () => {
-          // If the PNG file isn't uploaded at that path yet, fall back cleanly to cute drawn art
           delete loadedPngSprites[key];
         };
         img.src = src;
@@ -341,7 +699,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     }
 
     // =========================================================================
-    // 1B. CUSTOM SOUND ENGINE (Plays your custom MP3/WAV path OR built-in Tone.js)
+    // 1B. CUSTOM SOUND ENGINE (Plays custom MP3/WAV path OR built-in Tone.js)
     // =========================================================================
     function playBuiltInSynth(soundKey) {
       try {
@@ -367,7 +725,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         } else if (soundKey === 'catHit') {
           synth.triggerAttackRelease('A4', '32n', now);
         } else if (soundKey === 'catMeow') {
-          // Cute rising-then-falling cat meow glide
           const mono = new Tone.Synth().toDestination();
           mono.volume.value = -9;
           mono.triggerAttack('E5', now);
@@ -377,7 +734,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         } else if (soundKey === 'shoot') {
           synth.triggerAttackRelease('C5', '32n', now);
         } else if (soundKey === 'chat') {
-          // Nostalgic 2004 MSN-style double chime
           synth.triggerAttackRelease('E5', '16n', now);
           synth.triggerAttackRelease('A5', '16n', now + 0.08);
         }
@@ -411,7 +767,132 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     }
 
     let currentRole = localStorage.getItem('couple_role') || 'Him';
-// ... existing code ... -->
+    let dbConnected = false;
+    let arenaChannel = null;
+    let pollingInterval = null;
+    let lastKnownCounterTs = null;
+
+    // Detect if WebSockets are permitted in the current iframe/sandbox
+    function isWebSocketAllowed() {
+      try {
+        if (window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
+          return false;
+        }
+        return typeof WebSocket !== 'undefined';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Local fallback cache so nothing is ever lost even offline
+    const state = {
+      counters: JSON.parse(localStorage.getItem('couple_counters_cache') || '{"hugs":0,"kisses":0,"miss_you":0}'),
+      messages: JSON.parse(localStorage.getItem('couple_messages_cache') || '[]'),
+      ttt: JSON.parse(localStorage.getItem('couple_ttt_cache') || '{"board":["","","","","","","","",""],"turn":"Him","winner":null,"score_him":0,"score_her":0}')
+    };
+
+    function saveLocalCache() {
+      localStorage.setItem('couple_counters_cache', JSON.stringify(state.counters));
+      localStorage.setItem('couple_messages_cache', JSON.stringify(state.messages.slice(-200)));
+      localStorage.setItem('couple_ttt_cache', JSON.stringify(state.ttt));
+    }
+
+    // =========================================================================
+    // 2. LIVE RELATIONSHIP TIMER (SINCE MAY 24, 2024)
+    // =========================================================================
+    const ANNIVERSARY_START = new Date('2024-05-24T00:00:00');
+
+    function updateRelationshipTimer() {
+      const now = new Date();
+      let diffMs = Math.max(0, now - ANNIVERSARY_START);
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      document.getElementById('timerDays').textContent = days.toLocaleString();
+      document.getElementById('timerHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('timerMinutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('timerSeconds').textContent = String(seconds).padStart(2, '0');
+    }
+    setInterval(updateRelationshipTimer, 1000);
+    updateRelationshipTimer();
+
+    // =========================================================================
+    // 3. ROLE SWITCHER ("Him" vs "Her") & TOAST HELPERS
+    // =========================================================================
+    function setRole(role) {
+      currentRole = role;
+      localStorage.setItem('couple_role', role);
+
+      const btnHim = document.getElementById('roleBtnHim');
+      const btnHer = document.getElementById('roleBtnHer');
+
+      if (role === 'Him') {
+        btnHim.className = 'px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-sm transition-all cursor-pointer';
+        btnHer.className = 'px-3.5 py-1.5 rounded-full text-muted hover:text-charcoal transition-all cursor-pointer';
+      } else {
+        btnHer.className = 'px-3.5 py-1.5 rounded-full bg-roseDeep text-white shadow-sm transition-all cursor-pointer';
+        btnHim.className = 'px-3.5 py-1.5 rounded-full text-muted hover:text-charcoal transition-all cursor-pointer';
+      }
+      renderTicTacToe();
+    }
+
+    let toastTimeout;
+    function showToast(text, icon = '💖') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toastIcon').textContent = icon;
+      banner.classList.remove('opacity-0', 'translate-y-[-12px]');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-[-12px]');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function updateSyncStatus(online, label) {
+      dbConnected = online;
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncLabel');
+      dot.className = online ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+      txt.textContent = label;
+    }
+
+    // =========================================================================
+    // 4. SUPABASE INITIALIZATION, REST POLLING & REALTIME SUBSCRIPTIONS
+    // =========================================================================
+    function startRestPollingSync() {
+      if (pollingInterval) clearInterval(pollingInterval);
+      pollingInterval = setInterval(syncFromSupabaseRest, 2500);
+    }
+
+    async function syncFromSupabaseRest() {
+      if (!dbConnected) return;
+      try {
+        // 1. Sync Affection Counters
+        const { data: counterData } = await supabaseClient
+          .from('couple_counters')
+          .select('*')
+          .eq('id', 1)
+          .single();
+
+        if (counterData) {
+          const prevHugs = state.counters.hugs;
+          const prevKisses = state.counters.kisses;
+          const prevMiss = state.counters.miss_you;
+
+          state.counters = {
+            hugs: Number(counterData.hugs || 0),
+            kisses: Number(counterData.kisses || 0),
+            miss_you: Number(counterData.miss_you || 0)
+          };
+          renderCounters();
+
           if (
             lastKnownCounterTs &&
             counterData.updated_at !== lastKnownCounterTs &&
@@ -482,8 +963,16 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         }
 
         saveLocalCache();
-      } catch (e) {
-// ... existing code ... -->
+      } catch (e) {}
+    }
+
+    function setupRealtimeSubscriptions() {
+      if (!isWebSocketAllowed()) {
+        return;
+      }
+      try {
+        supabaseClient
+          .channel('couple-db-sync')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_counters' }, payload => {
             if (payload.new) {
               state.counters = {
@@ -532,7 +1021,100 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
             }
           })
           .subscribe();
-// ... existing code ... -->
+
+        arenaChannel = supabaseClient.channel('cat-arena-360', {
+          config: { broadcast: { self: false } }
+        });
+
+        arenaChannel
+          .on('broadcast', { event: 'player_state' }, ({ payload }) => {
+            if (payload && payload.role !== currentRole) {
+              partnerPlayer.active = true;
+              partnerPlayer.role = payload.role;
+              partnerPlayer.nx = payload.nx;
+              partnerPlayer.ny = payload.ny;
+              partnerPlayer.angle = payload.angle;
+              partnerPlayer.lastSeen = performance.now();
+              const statusEl = document.getElementById('arenaPartnerStatus');
+              if (statusEl) statusEl.textContent = `${payload.role} Online!`;
+            }
+          })
+          .on('broadcast', { event: 'shoot' }, ({ payload }) => {
+            if (payload && payload.role !== currentRole) {
+              bullets.push({
+                x: payload.nx * arenaW,
+                y: payload.ny * arenaH,
+                vx: Math.cos(payload.angle) * 650,
+                vy: Math.sin(payload.angle) * 650,
+                owner: payload.role,
+                isRemote: true
+              });
+            }
+          })
+          .on('broadcast', { event: 'cat_hit' }, ({ payload }) => {
+            const cat = catObstacles.find(c => c.id === payload.id);
+            if (cat) {
+              cat.hp = payload.hp;
+              cat.hitFlash = 6;
+              if (cat.hp <= 0) {
+                spawnHeartParticles(cat.nx * arenaW, cat.ny * arenaH);
+              }
+            }
+          })
+          .on('broadcast', { event: 'respawn_cats' }, () => {
+            initCatObstacles();
+          })
+          .subscribe();
+      } catch (e) {}
+    }
+
+    async function initSupabaseData() {
+      renderCounters();
+      renderChatMessages();
+      renderTicTacToe();
+
+      try {
+        // 1. Fetch Affection Counters
+        const { data: counterData, error: counterErr } = await supabaseClient
+          .from('couple_counters')
+          .select('*')
+          .eq('id', 1)
+          .single();
+
+        if (counterErr) {
+          updateSyncStatus(false, 'Run SQL Setup');
+          return;
+        }
+
+        if (counterData) {
+          state.counters = {
+            hugs: Number(counterData.hugs || 0),
+            kisses: Number(counterData.kisses || 0),
+            miss_you: Number(counterData.miss_you || 0)
+          };
+          lastKnownCounterTs = counterData.updated_at;
+          renderCounters();
+        }
+
+        // 2. Fetch Persistent Chat Messages
+        const { data: msgData, error: msgErr } = await supabaseClient
+          .from('couple_messages')
+          .select('*')
+          .order('created_at', { ascending: true })
+          .limit(200);
+
+        if (!msgErr && msgData) {
+          state.messages = msgData;
+          renderChatMessages();
+        }
+
+        // 3. Fetch Multiplayer Tic-Tac-Toe
+        const { data: tttData, error: tttErr } = await supabaseClient
+          .from('tictactoe_state')
+          .select('*')
+          .eq('id', 1)
+          .single();
+
         if (!tttErr && tttData) {
           state.ttt = {
             board: Array.isArray(tttData.board) ? tttData.board : JSON.parse(tttData.board),
@@ -544,7 +1126,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           renderTicTacToe();
         }
 
-        // 4. Fetch Saved Custom PNG & Sound Paths (so clearing browser history never loses them)
+        // 4. Fetch Saved Custom PNG & Sound Paths
         const { data: settingsData, error: settingsErr } = await supabaseClient
           .from('couple_settings')
           .select('assets')
@@ -558,8 +1140,34 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
         saveLocalCache();
         updateSyncStatus(true, 'Live & Saved');
+        startRestPollingSync();
+        setupRealtimeSubscriptions();
       } catch (err) {
-// ... existing code ... -->
+        updateSyncStatus(false, 'Offline Cache');
+      }
+    }
+
+    // =========================================================================
+    // 5. AFFECTION ACTIONS (HUG, KISS, I MISS U) — ALWAYS SAVED & SYNCED
+    // =========================================================================
+    function renderCounters() {
+      document.getElementById('countHugs').textContent = (state.counters.hugs || 0).toLocaleString();
+      document.getElementById('countKisses').textContent = (state.counters.kisses || 0).toLocaleString();
+      document.getElementById('countMissYou').textContent = (state.counters.miss_you || 0).toLocaleString();
+    }
+
+    function spawnFloatingEmoji(emoji, event) {
+      const el = document.createElement('div');
+      el.className = 'floating-emoji';
+      el.textContent = emoji;
+      const x = event?.clientX || window.innerWidth / 2;
+      const y = event?.clientY || window.innerHeight / 2;
+      el.style.left = `${x - 16}px`;
+      el.style.top = `${y - 16}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+
     async function sendAffection(type, emoji, event) {
       const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss' };
       playSoundEffect(sndMap[type] || 'hug');
@@ -567,14 +1175,333 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       state.counters[type] = (state.counters[type] || 0) + 1;
       renderCounters();
       saveLocalCache();
-// ... existing code ... -->
+
+      const labelMap = { hugs: 'Sent a warm Hug!', kisses: 'Sent a sweet Kiss!', miss_you: 'Sent "I Miss U"!' };
+      showToast(labelMap[type], emoji);
+
+      if (!dbConnected) return;
+
+      const { data: latest } = await supabaseClient
+        .from('couple_counters')
+        .select('hugs, kisses, miss_you')
+        .eq('id', 1)
+        .single();
+
+      const nextValues = {
+        hugs: Math.max(state.counters.hugs, Number(latest?.hugs || 0) + (type === 'hugs' ? 1 : 0)),
+        kisses: Math.max(state.counters.kisses, Number(latest?.kisses || 0) + (type === 'kisses' ? 1 : 0)),
+        miss_you: Math.max(state.counters.miss_you, Number(latest?.miss_you || 0) + (type === 'miss_you' ? 1 : 0)),
+        last_sender: currentRole,
+        last_action: type,
+        updated_at: new Date().toISOString()
+      };
+
+      state.counters = {
+        hugs: nextValues.hugs,
+        kisses: nextValues.kisses,
+        miss_you: nextValues.miss_you
+      };
+      renderCounters();
+      saveLocalCache();
+
+      await supabaseClient
+        .from('couple_counters')
+        .update(nextValues)
+        .eq('id', 1);
+    }
+
+    // =========================================================================
+    // 6. RETRO 2004 CHATBOX + CUTE CAT STICKERS (PERMANENTLY SAVED)
+    // =========================================================================
+    const CAT_STICKERS = [
+      {
+        id: 'love_cat',
+        label: 'Love Cat',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M22 33 C20 30, 16 32, 22 38 C28 32, 24 30, 22 33 Z" fill="#E15B78"/><path d="M42 33 C40 30, 36 32, 42 38 C48 32, 44 30, 42 33 Z" fill="#E15B78"/><path d="M29 42 Q32 45 35 42" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 'hug_cat',
+        label: 'Hug Cat',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M15 26 L19 9 L30 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><path d="M49 26 L45 9 L34 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FEF3C7" stroke="#333" stroke-width="2.5"/><path d="M20 35 Q23 31 26 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><path d="M38 35 Q41 31 44 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="40" r="3.5" fill="#FCA5A5"/><circle cx="46" cy="40" r="3.5" fill="#FCA5A5"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
+      },
+      {
+        id: 'blush_cat',
+        label: 'Shy Blush',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#F8FAFC" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="2.5" fill="#333"/><circle cx="41" cy="35" r="2.5" fill="#333"/><ellipse cx="17" cy="40" rx="4" ry="2.5" fill="#F472B6"/><ellipse cx="47" cy="40" rx="4" ry="2.5" fill="#F472B6"/><path d="M29 42 L32 40 L35 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
+      },
+      {
+        id: 'sleepy_cat',
+        label: 'Sleepy Zzz',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M19 36 Q23 39 27 36" fill="none" stroke="#333" stroke-width="2.2"/><path d="M37 36 Q41 39 45 36" fill="none" stroke="#333" stroke-width="2.2"/><circle cx="32" cy="43" r="2.5" fill="#FB7185"/><text x="46" y="16" font-size="11" font-weight="bold" fill="#3B82F6">zZ</text></svg>`
+      },
+      {
+        id: 'pout_cat',
+        label: 'Miss U Pout',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFEDD5" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="34" r="3.5" fill="#333"/><circle cx="24" cy="33" r="1.2" fill="#FFF"/><circle cx="41" cy="34" r="3.5" fill="#333"/><circle cx="42" cy="33" r="1.2" fill="#FFF"/><path d="M28 45 Q32 41 36 45" fill="none" stroke="#333" stroke-width="2.2"/></svg>`
+      },
+      {
+        id: 'paw_beans',
+        label: 'Toe Beans',
+        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><ellipse cx="32" cy="40" rx="14" ry="11" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><circle cx="17" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="27" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="38" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="47" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/></svg>`
+      }
+    ];
+
+    function renderStickerDrawer() {
+      const grid = document.getElementById('stickerGrid');
+      grid.innerHTML = CAT_STICKERS.map(st => `
+        <button type="button" onclick="sendCatSticker('${st.id}')" class="retro-btn p-1.5 flex flex-col items-center justify-center cursor-pointer hover:brightness-105" title="Send ${st.label}">
+          ${st.svg}
+          <span class="text-[10px] font-medium text-gray-800 mt-0.5">${st.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderChatMessages() {
+      const log = document.getElementById('retroChatLog');
+      const headerNotice = `
+        <div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1 px-2 rounded">
+          *** Welcome to PurrMessenger 2004! Every message &amp; cat sticker is saved forever. ***
+        </div>
+      `;
+
+      const html = state.messages.map(msg => {
+        const isHim = msg.sender === 'Him';
+        const nameColor = isHim ? 'text-[#003399]' : 'text-[#CC0066]';
+        const timeStr = msg.created_at
+          ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'now';
+
+        let bodyHtml = '';
+        if (msg.sticker) {
+          const foundSticker = CAT_STICKERS.find(s => s.id === msg.sticker);
+          bodyHtml = foundSticker
+            ? `<div class="mt-1 inline-block bg-[#FFF8FB] border border-[#F3C6D3] rounded px-3 py-1.5">${foundSticker.svg}<div class="text-[10px] text-center text-gray-600">${foundSticker.label}</div></div>`
+            : `<span class="italic text-gray-500">[Cat Sticker]</span>`;
+        } else {
+          bodyHtml = `<div class="pl-2 text-gray-900 break-words leading-snug">${escapeHtml(msg.content || '')}</div>`;
+        }
+
+        return `
+          <div class="border-b border-dotted border-gray-200 pb-1.5">
+            <div class="flex items-baseline justify-between">
+              <span class="font-bold ${nameColor} text-xs">${isHim ? '💙 Him' : '🩷 Her'} says:</span>
+              <span class="text-[10px] text-gray-400">(${timeStr})</span>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join('');
+
+      log.innerHTML = headerNotice + html;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function handleSendMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('retroChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await pushChatMessage({ sender: currentRole, content: text, sticker: null });
+    }
+
+    async function sendCatSticker(stickerId) {
+      await pushChatMessage({ sender: currentRole, content: null, sticker: stickerId });
+    }
+
     async function pushChatMessage({ sender, content, sticker }) {
       playSoundEffect('chat');
       const optimisticMsg = {
         id: 'local-' + Date.now(),
-// ... existing code ... -->
+        sender,
+        content,
+        sticker,
+        created_at: new Date().toISOString()
+      };
+      state.messages.push(optimisticMsg);
+      renderChatMessages();
+      saveLocalCache();
+
+      if (!dbConnected) return;
+
+      const { data, error } = await supabaseClient
+        .from('couple_messages')
+        .insert([{ sender, content, sticker }])
+        .select()
+        .single();
+
+      if (!error && data) {
+        const idx = state.messages.findIndex(m => m.id === optimisticMsg.id);
+        if (idx !== -1) state.messages[idx] = data;
+        saveLocalCache();
+      }
+    }
+
+    // =========================================================================
+    // 7. MULTIPLAYER TIC-TAC-TOE (SYNCED VIA SUPABASE)
+    // =========================================================================
+    const WIN_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    function checkTttWinner(board) {
+      for (const [a, b, c] of WIN_LINES) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return board[a];
+        }
+      }
+      if (board.every(cell => cell !== '')) return 'Draw';
+      return null;
+    }
+
+    function renderTicTacToe() {
+      const boardEl = document.getElementById('tttBoard');
+      const statusEl = document.getElementById('tttStatusBanner');
+      document.getElementById('tttScoreHim').textContent = state.ttt.score_him || 0;
+      document.getElementById('tttScoreHer').textContent = state.ttt.score_her || 0;
+
+      if (state.ttt.winner) {
+        if (state.ttt.winner === 'Draw') {
+          statusEl.textContent = "🤝 It's a Tie! Tap New Round";
+        } else {
+          statusEl.textContent = state.ttt.winner === 'Him'
+            ? '🎉 💙 Him (X) Won This Round!'
+            : '🎉 🩷 Her (O) Won This Round!';
+        }
+      } else {
+        const isMyTurn = state.ttt.turn === currentRole;
+        statusEl.textContent = state.ttt.turn === 'Him'
+          ? `Turn: 💙 Him (X) ${isMyTurn ? '• Your Move!' : ''}`
+          : `Turn: 🩷 Her (O) ${isMyTurn ? '• Your Move!' : ''}`;
+      }
+
+      boardEl.innerHTML = state.ttt.board.map((val, idx) => {
+        let display = '';
+        let colorClass = 'text-charcoal';
+        if (val === 'Him') {
+          display = '✕';
+          colorClass = 'text-blue-600';
+        } else if (val === 'Her') {
+          display = '♥';
+          colorClass = 'text-roseDeep';
+        }
+        return `
+          <button onclick="handleTttMove(${idx})" class="aspect-square rounded-2xl bg-cream hover:bg-blush/50 border border-roseSoft/50 flex items-center justify-center text-3xl font-bold ${colorClass} shadow-sm transition active:scale-95 cursor-pointer">
+            ${display}
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function handleTttMove(index) {
+      if (state.ttt.winner || state.ttt.board[index] !== '') return;
+
+      if (state.ttt.turn !== currentRole) {
+        showToast(`Waiting for ${state.ttt.turn}'s turn!`, '⏳');
+        return;
+      }
+
+      const nextBoard = [...state.ttt.board];
+      nextBoard[index] = currentRole;
+
+      const winner = checkTttWinner(nextBoard);
+      const nextTurn = currentRole === 'Him' ? 'Her' : 'Him';
+      const nextScoreHim = (state.ttt.score_him || 0) + (winner === 'Him' ? 1 : 0);
+      const nextScoreHer = (state.ttt.score_her || 0) + (winner === 'Her' ? 1 : 0);
+
+      state.ttt = {
+        board: nextBoard,
+        turn: nextTurn,
+        winner,
+        score_him: nextScoreHim,
+        score_her: nextScoreHer
+      };
+      renderTicTacToe();
+      saveLocalCache();
+
+      if (dbConnected) {
+        await supabaseClient
+          .from('tictactoe_state')
+          .update({
+            board: nextBoard,
+            turn: nextTurn,
+            winner,
+            score_him: nextScoreHim,
+            score_her: nextScoreHer,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', 1);
+      }
+    }
+
+    async function resetTicTacToe() {
+      const nextStarter = state.ttt.turn === 'Him' ? 'Her' : 'Him';
+      state.ttt = {
+        ...state.ttt,
+        board: ['', '', '', '', '', '', '', '', ''],
+        turn: nextStarter,
+        winner: null
+      };
+      renderTicTacToe();
+      saveLocalCache();
+
+      if (dbConnected) {
+        await supabaseClient
+          .from('tictactoe_state')
+          .update({
+            board: state.ttt.board,
+            turn: nextStarter,
+            winner: null,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', 1);
+      }
+    }
+
+    // =========================================================================
+    // 8. FULLSCREEN HORIZONTAL 360° SHOOTER WITH DESTRUCTIBLE CAT OBSTACLES
+    // =========================================================================
+    let shooterRunning = false;
+    let shooterAnimId = null;
+    let arenaW = 800;
+    let arenaH = 450;
+
+    const myPlayer = {
+      nx: 0.14,
+      ny: 0.5,
+      angle: 0,
+      speed: 240,
+      score: 0,
+      fireCooldown: 0
+    };
+
+    const partnerPlayer = {
+      active: false,
+      role: currentRole === 'Him' ? 'Her' : 'Him',
+      nx: 0.86,
+      ny: 0.5,
+      angle: Math.PI,
+      lastSeen: 0
+    };
+
+    let catObstacles = [];
+    let bullets = [];
+    let particles = [];
+
+    const keysDown = {};
+    let mousePos = { x: 400, y: 225, down: false };
+    let leftJoy = { active: false, dx: 0, dy: 0 };
+    let rightJoy = { active: false, dx: 0, dy: 0 };
+
     function initCatObstacles() {
-      // Scatter 9 cute destructible cat cover obstacles across the horizontal arena
       const layout = [
         { id: 1, nx: 0.32, ny: 0.25, color: '#FFE4E8', name: 'Mochi', spriteKey: 'cat1Png' },
         { id: 2, nx: 0.32, ny: 0.75, color: '#FFF3D6', name: 'Biscuit', spriteKey: 'cat2Png' },
@@ -587,34 +1514,280 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         { id: 9, nx: 0.78, ny: 0.50, color: '#DDD6FE', name: 'Taro', spriteKey: 'cat3Png' }
       ];
       catObstacles = layout.map(c => ({
-// ... existing code ... -->
+        ...c,
+        hp: 4,
+        maxHp: 4,
+        hitFlash: 0
+      }));
+    }
+
+    function resizeShooterCanvas() {
+      const container = document.getElementById('arenaContainer');
+      const canvas = document.getElementById('shooterCanvas');
+      if (!container || !canvas) return;
+      arenaW = container.clientWidth || window.innerWidth;
+      arenaH = container.clientHeight || window.innerHeight;
+      canvas.width = arenaW;
+      canvas.height = arenaH;
+    }
+
+    function openShooterGame() {
+      const overlay = document.getElementById('shooterOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+
+      myPlayer.nx = currentRole === 'Him' ? 0.12 : 0.88;
+      myPlayer.ny = 0.5;
+      myPlayer.angle = currentRole === 'Him' ? 0 : Math.PI;
+      myPlayer.score = 0;
+      document.getElementById('arenaMyScore').textContent = '0';
+
+      bullets = [];
+      particles = [];
+      if (catObstacles.length === 0) initCatObstacles();
+
+      resizeShooterCanvas();
+      shooterRunning = true;
+      lastFrameTime = performance.now();
+      shooterLoop(lastFrameTime);
+    }
+
+    function closeShooterGame() {
+      shooterRunning = false;
+      if (shooterAnimId) cancelAnimationFrame(shooterAnimId);
+
+      const overlay = document.getElementById('shooterOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function respawnCatsManual() {
+      initCatObstacles();
+      sendArenaEvent('respawn_cats', {});
+      showToast('Fresh sleepy cats spawned!', '🐱');
+    }
+
+    let lastBroadcastTime = 0;
+    function sendArenaEvent(event, payload) {
+      if (!arenaChannel) return;
+      try {
+        arenaChannel.send({ type: 'broadcast', event, payload });
+      } catch (e) {}
+    }
+
+    function spawnHeartParticles(x, y) {
+      const emojis = ['💖', '🐾', '✨', '🌸'];
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+        const spd = 70 + Math.random() * 140;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          emoji: emojis[i % emojis.length]
+        });
+      }
+    }
+
+    let lastFrameTime = 0;
+    function shooterLoop(now) {
+      if (!shooterRunning) return;
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      updateShooter(dt, now);
+      drawShooter();
+
+      shooterAnimId = requestAnimationFrame(shooterLoop);
+    }
+
+    function updateShooter(dt, now) {
+      let vx = 0;
+      let vy = 0;
+
+      if (keysDown['KeyW'] || keysDown['ArrowUp']) vy -= 1;
+      if (keysDown['KeyS'] || keysDown['ArrowDown']) vy += 1;
+      if (keysDown['KeyA'] || keysDown['ArrowLeft']) vx -= 1;
+      if (keysDown['KeyD'] || keysDown['ArrowRight']) vx += 1;
+
+      if (leftJoy.active) {
+        vx = leftJoy.dx;
+        vy = leftJoy.dy;
+      }
+
+      const len = Math.hypot(vx, vy);
+      if (len > 0.01) {
+        vx /= Math.max(1, len);
+        vy /= Math.max(1, len);
+
+        const nextX = myPlayer.nx * arenaW + vx * myPlayer.speed * dt;
+        const nextY = myPlayer.ny * arenaH + vy * myPlayer.speed * dt;
+        const playerRadius = Math.min(arenaW, arenaH) * 0.036;
+
+        let blocked = false;
+        for (const cat of catObstacles) {
+          if (cat.hp <= 0) continue;
+          const cx = cat.nx * arenaW;
+          const cy = cat.ny * arenaH;
+          const cr = Math.min(arenaW, arenaH) * 0.052;
+          if (Math.hypot(nextX - cx, nextY - cy) < playerRadius + cr) {
+            blocked = true;
+            break;
+          }
+        }
+
+        if (!blocked) {
+          myPlayer.nx = Math.min(0.96, Math.max(0.04, nextX / arenaW));
+          myPlayer.ny = Math.min(0.93, Math.max(0.07, nextY / arenaH));
+        }
+      }
+
+      let wantsToFire = false;
+      if (rightJoy.active && (Math.abs(rightJoy.dx) > 0.15 || Math.abs(rightJoy.dy) > 0.15)) {
+        myPlayer.angle = Math.atan2(rightJoy.dy, rightJoy.dx);
+        wantsToFire = true;
+      } else {
+        const px = myPlayer.nx * arenaW;
+        const py = myPlayer.ny * arenaH;
+        myPlayer.angle = Math.atan2(mousePos.y - py, mousePos.x - px);
+        wantsToFire = mousePos.down || keysDown['Space'];
+      }
+
       myPlayer.fireCooldown = Math.max(0, myPlayer.fireCooldown - dt);
       if (wantsToFire && myPlayer.fireCooldown <= 0) {
-        myPlayer.fireCooldown = 0.18; // Rapid heart shots
+        myPlayer.fireCooldown = 0.18;
         playSoundEffect('shoot');
         const muzzleDist = Math.min(arenaW, arenaH) * 0.04;
-// ... existing code ... -->
-            if (Math.hypot(b.x - cx, b.y - cy) < cr + 6) {
-              removeBullet = true;
-              if (!b.isRemote) {
-                cat.hp = Math.max(0, cat.hp - 1);
-                cat.hitFlash = 6;
-                myPlayer.score += cat.hp === 0 ? 50 : 10;
-                document.getElementById('arenaMyScore').textContent = myPlayer.score;
+        const bx = myPlayer.nx * arenaW + Math.cos(myPlayer.angle) * muzzleDist;
+        const by = myPlayer.ny * arenaH + Math.sin(myPlayer.angle) * muzzleDist;
 
-                if (cat.hp === 0) {
-                  playSoundEffect('catMeow');
-                  spawnHeartParticles(cx, cy);
-                } else {
-                  playSoundEffect('catHit');
-                }
+        bullets.push({
+          x: bx,
+          y: by,
+          vx: Math.cos(myPlayer.angle) * 680,
+          vy: Math.sin(myPlayer.angle) * 680,
+          owner: currentRole,
+          isRemote: false
+        });
 
-                sendArenaEvent('cat_hit', { id: cat.id, hp: cat.hp });
+        sendArenaEvent('shoot', {
+          role: currentRole,
+          nx: bx / arenaW,
+          ny: by / arenaH,
+          angle: myPlayer.angle
+        });
+      }
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        if (b.x < 0 || b.x > arenaW || b.y < 0 || b.y > arenaH) {
+          bullets.splice(i, 1);
+          continue;
+        }
+
+        let removeBullet = false;
+        for (const cat of catObstacles) {
+          if (cat.hp <= 0) continue;
+          const cx = cat.nx * arenaW;
+          const cy = cat.ny * arenaH;
+          const cr = Math.min(arenaW, arenaH) * 0.052;
+          if (Math.hypot(b.x - cx, b.y - cy) < cr + 6) {
+            removeBullet = true;
+            if (!b.isRemote) {
+              cat.hp = Math.max(0, cat.hp - 1);
+              cat.hitFlash = 6;
+              myPlayer.score += cat.hp === 0 ? 50 : 10;
+              document.getElementById('arenaMyScore').textContent = myPlayer.score;
+
+              if (cat.hp === 0) {
+                playSoundEffect('catMeow');
+                spawnHeartParticles(cx, cy);
+              } else {
+                playSoundEffect('catHit');
               }
-              break;
+
+              sendArenaEvent('cat_hit', { id: cat.id, hp: cat.hp });
             }
-// ... existing code ... -->
-        // Shadow
+            break;
+          }
+        }
+
+        if (removeBullet) {
+          bullets.splice(i, 1);
+        }
+      }
+
+      for (const cat of catObstacles) {
+        if (cat.hitFlash > 0) cat.hitFlash--;
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * 1.4;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (now - lastBroadcastTime > 65) {
+        lastBroadcastTime = now;
+        sendArenaEvent('player_state', {
+          role: currentRole,
+          nx: myPlayer.nx,
+          ny: myPlayer.ny,
+          angle: myPlayer.angle
+        });
+      }
+    }
+
+    function drawShooter() {
+      const canvas = document.getElementById('shooterCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, arenaW, arenaH);
+      grad.addColorStop(0, '#252131');
+      grad.addColorStop(0.5, '#2E2638');
+      grad.addColorStop(1, '#231F2E');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, arenaW, arenaH);
+
+      ctx.strokeStyle = 'rgba(255, 228, 232, 0.05)';
+      ctx.lineWidth = 1;
+      const gridStep = 48;
+      for (let x = 0; x < arenaW; x += gridStep) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, arenaH); ctx.stroke();
+      }
+      for (let y = 0; y < arenaH; y += gridStep) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(arenaW, y); ctx.stroke();
+      }
+
+      const catRadius = Math.min(arenaW, arenaH) * 0.052;
+      for (const cat of catObstacles) {
+        if (cat.hp <= 0) continue;
+        const cx = cat.nx * arenaW;
+        const cy = cat.ny * arenaH;
+        const scale = 0.72 + 0.28 * (cat.hp / cat.maxHp);
+        const r = catRadius * scale;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
         ctx.fillStyle = 'rgba(0,0,0,0.3)';
         ctx.beginPath();
         ctx.ellipse(0, r * 0.85, r * 0.9, r * 0.35, 0, 0, Math.PI * 2);
@@ -622,7 +1795,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
         const customCatImg = loadedPngSprites[cat.spriteKey];
         if (customCatImg && customCatImg.complete && customCatImg.naturalWidth > 0) {
-          // Draw your real Cat PNG photo inside a clean circular cover badge
           ctx.save();
           ctx.beginPath();
           ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
@@ -641,7 +1813,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
           ctx.stroke();
         } else {
-          // Fallback Cute Vector Cat Ears & Face
           ctx.fillStyle = cat.hitFlash > 0 ? '#FFFFFF' : cat.color;
           ctx.strokeStyle = '#2D2A2E';
           ctx.lineWidth = 2.5;
@@ -660,12 +1831,10 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           ctx.closePath();
           ctx.fill(); ctx.stroke();
 
-          // Chubby Cat Body/Head
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
           ctx.fill(); ctx.stroke();
 
-          // Cute Cat Face (changes expression as HP drops!)
           ctx.fillStyle = '#2D2A2E';
           if (cat.hp >= 3) {
             ctx.beginPath(); ctx.arc(-r * 0.32, -r * 0.1, 3, 0, Math.PI * 2); ctx.fill();
@@ -677,16 +1846,21 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
             ctx.fillText('<', r * 0.32, 0);
           }
 
-          // Little pink nose
           ctx.fillStyle = '#F43F5E';
           ctx.beginPath();
           ctx.arc(0, r * 0.12, 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // HP Bar above cat
-// ... existing code ... -->
-      // Draw Partner Player (if online in arena)
+        const barW = r * 1.4;
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(-barW / 2, r + 6, barW, 4);
+        ctx.fillStyle = '#FB7185';
+        ctx.fillRect(-barW / 2, r + 6, barW * (cat.hp / cat.maxHp), 4);
+
+        ctx.restore();
+      }
+
       if (partnerPlayer.active) {
         drawShooterPlayer(
           ctx,
@@ -699,7 +1873,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         );
       }
 
-      // Draw Local Player (360° rotatable turret/character)
       drawShooterPlayer(
         ctx,
         myPlayer.nx * arenaW,
@@ -710,14 +1883,32 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         currentRole === 'Him' ? 'himPng' : 'herPng'
       );
 
-      // Draw Heart/Star Bullets
-// ... existing code ... -->
+      for (const b of bullets) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.fillStyle = b.owner === 'Him' ? '#93C5FD' : '#F9A8D4';
+        ctx.shadowColor = b.owner === 'Him' ? '#3B82F6' : '#F43F5E';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.font = '18px sans-serif';
+        ctx.fillText(p.emoji, p.x, p.y);
+        ctx.restore();
+      }
+    }
+
     function drawShooterPlayer(ctx, x, y, angle, label, color, spriteKey) {
       const r = Math.min(arenaW, arenaH) * 0.036;
       ctx.save();
       ctx.translate(x, y);
 
-      // Aiming Laser Sight Line
       ctx.save();
       ctx.rotate(angle);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
@@ -728,7 +1919,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 360° Blaster Barrel
       ctx.fillStyle = '#F8FAFC';
       ctx.strokeStyle = '#1E293B';
       ctx.lineWidth = 2;
@@ -738,7 +1928,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
       const customAvatar = loadedPngSprites[spriteKey];
       if (customAvatar && customAvatar.complete && customAvatar.naturalWidth > 0) {
-        // Render your real PNG photo inside circular avatar token
         ctx.save();
         ctx.beginPath();
         ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
@@ -753,7 +1942,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
         ctx.stroke();
       } else {
-        // Fallback Player Circle Body
         ctx.fillStyle = color;
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2.5;
@@ -762,7 +1950,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         ctx.fill();
         ctx.stroke();
 
-        // Heart Core
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
@@ -770,7 +1957,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         ctx.fillText('♥', 0, 1);
       }
 
-      // Name Tag
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
       ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
@@ -778,6 +1964,93 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
       ctx.restore();
     }
+
+    // =========================================================================
+    // 9. SHOOTER KEYBOARD, MOUSE & DUAL TOUCH JOYSTICK LISTENERS
+    // =========================================================================
+    window.addEventListener('keydown', e => {
+      keysDown[e.code] = true;
+    });
+    window.addEventListener('keyup', e => {
+      keysDown[e.code] = false;
+    });
+    window.addEventListener('resize', () => {
+      if (shooterRunning) resizeShooterCanvas();
+    });
+
+    const shooterCanvasEl = document.getElementById('shooterCanvas');
+    shooterCanvasEl.addEventListener('mousemove', e => {
+      const rect = shooterCanvasEl.getBoundingClientRect();
+      mousePos.x = e.clientX - rect.left;
+      mousePos.y = e.clientY - rect.top;
+    });
+    shooterCanvasEl.addEventListener('mousedown', e => {
+      const rect = shooterCanvasEl.getBoundingClientRect();
+      mousePos.x = e.clientX - rect.left;
+      mousePos.y = e.clientY - rect.top;
+      mousePos.down = true;
+    });
+    window.addEventListener('mouseup', () => {
+      mousePos.down = false;
+    });
+
+    function bindVirtualJoystick(zoneId, knobId, stateObj) {
+      const zone = document.getElementById(zoneId);
+      const knob = document.getElementById(knobId);
+      let activeTouchId = null;
+
+      zone.addEventListener('touchstart', e => {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        activeTouchId = t.identifier;
+        stateObj.active = true;
+        updateStick(t);
+      }, { passive: false });
+
+      zone.addEventListener('touchmove', e => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier === activeTouchId) {
+            updateStick(t);
+          }
+        }
+      }, { passive: false });
+
+      const endTouch = e => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === activeTouchId) {
+            activeTouchId = null;
+            stateObj.active = false;
+            stateObj.dx = 0;
+            stateObj.dy = 0;
+            knob.style.transform = 'translate(0px, 0px)';
+          }
+        }
+      };
+
+      zone.addEventListener('touchend', endTouch);
+      zone.addEventListener('touchcancel', endTouch);
+
+      function updateStick(touch) {
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = touch.clientX - cx;
+        let dy = touch.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        stateObj.dx = dx / maxR;
+        stateObj.dy = dy / maxR;
+      }
+    }
+
+    bindVirtualJoystick('leftStickZone', 'leftStickKnob', leftJoy);
+    bindVirtualJoystick('rightStickZone', 'rightStickKnob', rightJoy);
 
     // =========================================================================
     // 10. CUSTOM PNG PHOTOS & SOUND PATHS MODAL HANDLERS (Synced to Supabase)
@@ -854,7 +2127,27 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     // =========================================================================
     // 11. SQL SETUP HELPER MODAL
     // =========================================================================
-// ... existing code ... -->
+    function toggleSqlModal(show) {
+      const modal = document.getElementById('sqlModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function copySqlCode() {
+      const box = document.getElementById('sqlSnippetBox');
+      box.select();
+      document.execCommand('copy');
+      showToast('SQL copied! Paste into Supabase SQL Editor.', '📋');
+    }
+
+    // =========================================================================
+    // 12. BOOT APPLICATION
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       setRole(currentRole);
       preloadCustomPngs();
