@@ -656,23 +656,23 @@
   <!-- FULLSCREEN HORIZONTAL 360° SHOOTER OVERLAY ("MUKTIJUDDHO")            -->
   <!-- ===================================================================== -->
   <div id="shooterOverlay" class="bg-[#1E1B24] hidden flex-col">
-    <!-- Top HUD Bar (Guaranteed Visible in Landscape via fixed flex-shrink-0 & high z-index) -->
-    <div id="muktijuddhoHud" class="w-full flex-shrink-0 px-3 sm:px-4 py-2 bg-black/80 backdrop-blur-md text-white flex items-center justify-between text-xs sm:text-sm z-30 border-b border-white/15">
-      <div class="flex items-center gap-2 sm:gap-3">
+    <!-- Top HUD Bar (Inset inside safe screen margins for easy landscape navigation) -->
+    <div id="muktijuddhoHud" class="w-full flex-shrink-0 px-5 sm:px-10 pt-3 pb-2 bg-black/85 backdrop-blur-md text-white flex items-center justify-between text-xs sm:text-sm z-30 border-b border-white/15">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <span class="font-serif text-base sm:text-lg font-bold text-roseSoft">⚔️ Muktijuddho</span>
-        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] sm:text-xs">
-          <strong id="arenaPlayerTag">Ragib</strong>: <strong id="arenaMyScore" class="text-amber-300">0</strong>
+        <span class="px-2.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-[11px] sm:text-xs">
+          <strong id="arenaPlayerTag">Ragib</strong>: <strong id="arenaMyHp" class="text-emerald-300">200</strong>/200 HP • <strong id="arenaMyScore" class="text-amber-300">0</strong> KOs
         </span>
-        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] sm:text-xs">
-          Partner: <strong id="arenaPartnerStatus" class="text-emerald-300">Ready</strong>
+        <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-[11px] sm:text-xs">
+          <strong id="arenaPartnerName">Tanha</strong>: <strong id="arenaPartnerHp" class="text-rose-300">200</strong>/200 HP (<span id="arenaPartnerStatus" class="text-emerald-300">Ready</span>)
         </span>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="respawnCatsManual()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold cursor-pointer">
+      <div class="flex items-center gap-2">
+        <button onclick="respawnCatsManual()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold cursor-pointer">
           🐱 Respawn
         </button>
-        <button onclick="closeShooterGame()" class="px-3 py-1.5 rounded-xl bg-roseDeep hover:bg-rose-600 text-white text-[11px] sm:text-xs font-bold cursor-pointer">
+        <button onclick="closeShooterGame()" class="px-3.5 py-1.5 rounded-xl bg-roseDeep hover:bg-rose-600 text-white text-[11px] sm:text-xs font-bold cursor-pointer">
           ✕ Finish &amp; Save
         </button>
       </div>
@@ -688,16 +688,16 @@
       <canvas id="shooterCanvas" class="block w-full h-full"></canvas>
 
       <!-- Desktop Controls Hint -->
-      <div class="hidden md:flex absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/55 text-white/90 px-4 py-1.5 rounded-full text-xs pointer-events-none backdrop-blur-sm z-20">
-        Move: <strong class="mx-1 text-white">WASD / Arrows</strong> • Aim &amp; Shoot 360°: <strong class="mx-1 text-white">Mouse + Click</strong>
+      <div class="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white/90 px-4 py-1.5 rounded-full text-xs pointer-events-none backdrop-blur-sm z-20">
+        Move: <strong class="mx-1 text-white">WASD / Arrows</strong> • Aim &amp; Shoot Opponent 360°: <strong class="mx-1 text-white">Mouse + Click</strong>
       </div>
 
-      <!-- Mobile Dual Virtual Joysticks (Always visible on mobile/tablet landscape & portrait) -->
-      <div id="leftStickZone" class="lg:hidden absolute bottom-4 left-4 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/15 border-2 border-white/35 flex items-center justify-center z-30 touch-none">
+      <!-- Mobile Dual Virtual Joysticks (Positioned slightly inside from edges for comfortable thumb reach) -->
+      <div id="leftStickZone" class="lg:hidden absolute bottom-7 left-7 sm:bottom-8 sm:left-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/15 border-2 border-white/35 flex items-center justify-center z-30 touch-none">
         <div id="leftStickKnob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/55 border border-white shadow-lg pointer-events-none"></div>
       </div>
 
-      <div id="rightStickZone" class="lg:hidden absolute bottom-4 right-4 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-roseSoft/20 border-2 border-roseSoft/55 flex items-center justify-center z-30 touch-none">
+      <div id="rightStickZone" class="lg:hidden absolute bottom-7 right-7 sm:bottom-8 sm:right-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-roseSoft/20 border-2 border-roseSoft/55 flex items-center justify-center z-30 touch-none">
         <div id="rightStickKnob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-roseDeep/90 border border-white shadow-lg pointer-events-none flex items-center justify-center text-white text-xs font-bold">
           ⚔️
         </div>
@@ -940,6 +940,7 @@ END $$;</textarea>
     let arenaChannel = null;
     let pollingInterval = null;
     let lastKnownCounterTs = null;
+    let lastAffectionClickAt = 0;
 
     function isWebSocketAllowed() {
       try {
@@ -1052,24 +1053,24 @@ END $$;</textarea>
     async function syncFromSupabaseRest() {
       if (!dbConnected) return;
       try {
-        // 1. Sync Affection Counters
+        // 1. Sync Affection Counters (Skip overwrite within 3s of local click so optimistic count never resets)
         const { data: counterData } = await supabaseClient
           .from('couple_counters')
           .select('*')
           .eq('id', 1)
           .maybeSingle();
 
-        if (counterData) {
+        if (counterData && Date.now() - lastAffectionClickAt > 3000) {
           const prevHugs = state.counters.hugs;
           const prevKisses = state.counters.kisses;
           const prevMiss = state.counters.miss_you;
           const prevLove = state.counters.love_you || 0;
 
           state.counters = {
-            hugs: Number(counterData.hugs || 0),
-            kisses: Number(counterData.kisses || 0),
-            miss_you: Number(counterData.miss_you || 0),
-            love_you: Number(counterData.love_you || 0)
+            hugs: Math.max(state.counters.hugs, Number(counterData.hugs || 0)),
+            kisses: Math.max(state.counters.kisses, Number(counterData.kisses || 0)),
+            miss_you: Math.max(state.counters.miss_you, Number(counterData.miss_you || 0)),
+            love_you: Math.max(state.counters.love_you || 0, Number(counterData.love_you || 0))
           };
           renderCounters();
 
@@ -1170,8 +1171,12 @@ END $$;</textarea>
               partnerPlayer.nx = pData.nx;
               partnerPlayer.ny = pData.ny;
               partnerPlayer.angle = pData.angle;
+              if (typeof pData.hp === 'number') {
+                partnerPlayer.hp = pData.hp;
+              }
               const statusEl = document.getElementById('arenaPartnerStatus');
               if (statusEl) statusEl.textContent = `${partnerName} Online!`;
+              updateArenaHud();
             }
             if (Array.isArray(arenaLive.catsHp)) {
               arenaLive.catsHp.forEach(remoteCat => {
@@ -1194,12 +1199,12 @@ END $$;</textarea>
         supabaseClient
           .channel('couple-db-sync')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_counters' }, payload => {
-            if (payload.new) {
+            if (payload.new && Date.now() - lastAffectionClickAt > 2000) {
               state.counters = {
-                hugs: Number(payload.new.hugs || 0),
-                kisses: Number(payload.new.kisses || 0),
-                miss_you: Number(payload.new.miss_you || 0),
-                love_you: Number(payload.new.love_you || 0)
+                hugs: Math.max(state.counters.hugs, Number(payload.new.hugs || 0)),
+                kisses: Math.max(state.counters.kisses, Number(payload.new.kisses || 0)),
+                miss_you: Math.max(state.counters.miss_you, Number(payload.new.miss_you || 0)),
+                love_you: Math.max(state.counters.love_you || 0, Number(payload.new.love_you || 0))
               };
               renderCounters();
               saveLocalCache();
@@ -1260,9 +1265,11 @@ END $$;</textarea>
               partnerPlayer.nx = payload.nx;
               partnerPlayer.ny = payload.ny;
               partnerPlayer.angle = payload.angle;
+              if (typeof payload.hp === 'number') partnerPlayer.hp = payload.hp;
               partnerPlayer.lastSeen = performance.now();
               const statusEl = document.getElementById('arenaPartnerStatus');
               if (statusEl) statusEl.textContent = `${getPersonName(payload.role)} Online!`;
+              updateArenaHud();
             }
           })
           .on('broadcast', { event: 'shoot' }, ({ payload }) => {
@@ -1275,6 +1282,25 @@ END $$;</textarea>
                 owner: payload.role,
                 isRemote: true
               });
+            }
+          })
+          .on('broadcast', { event: 'player_hit' }, ({ payload }) => {
+            if (payload && payload.targetRole === currentRole) {
+              myPlayer.hp = Math.max(0, payload.newHp);
+              myPlayer.hitFlash = 6;
+              playSoundEffect('catHit');
+              if (myPlayer.hp <= 0) {
+                spawnHeartParticles(myPlayer.nx * arenaW, myPlayer.ny * arenaH);
+                playSoundEffect('catMeow');
+                showToast(`${getPersonName(payload.attackerRole)} defeated you! Respawning...`, '💥');
+                setTimeout(() => {
+                  myPlayer.hp = PLAYER_MAX_HP;
+                  myPlayer.nx = currentRole === 'Him' ? 0.12 : 0.88;
+                  myPlayer.ny = 0.5;
+                  updateArenaHud();
+                }, 1200);
+              }
+              updateArenaHud();
             }
           })
           .on('broadcast', { event: 'cat_hit' }, ({ payload }) => {
@@ -1326,10 +1352,10 @@ END $$;</textarea>
 
         if (counterData) {
           state.counters = {
-            hugs: Number(counterData.hugs || 0),
-            kisses: Number(counterData.kisses || 0),
-            miss_you: Number(counterData.miss_you || 0),
-            love_you: Number(counterData.love_you || 0)
+            hugs: Math.max(state.counters.hugs || 0, Number(counterData.hugs || 0)),
+            kisses: Math.max(state.counters.kisses || 0, Number(counterData.kisses || 0)),
+            miss_you: Math.max(state.counters.miss_you || 0, Number(counterData.miss_you || 0)),
+            love_you: Math.max(state.counters.love_you || 0, Number(counterData.love_you || 0))
           };
           lastKnownCounterTs = counterData.updated_at;
           renderCounters();
@@ -1479,11 +1505,12 @@ END $$;</textarea>
     }
 
     async function sendAffection(type, emoji, event) {
+      lastAffectionClickAt = Date.now();
       const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
       playSoundEffect(sndMap[type] || 'hug');
       triggerAffectionEffect(type, event);
 
-      state.counters[type] = (state.counters[type] || 0) + 1;
+      state.counters[type] = Number(state.counters[type] || 0) + 1;
       renderCounters();
       saveLocalCache();
 
@@ -1498,35 +1525,52 @@ END $$;</textarea>
 
       if (!dbConnected) return;
 
-      const { data: latest } = await supabaseClient
-        .from('couple_counters')
-        .select('hugs, kisses, miss_you, love_you')
-        .eq('id', 1)
-        .maybeSingle();
+      try {
+        const { data: latest } = await supabaseClient
+          .from('couple_counters')
+          .select('hugs, kisses, miss_you, love_you')
+          .eq('id', 1)
+          .maybeSingle();
 
-      const nextValues = {
-        id: 1,
-        hugs: Math.max(state.counters.hugs, Number(latest?.hugs || 0) + (type === 'hugs' ? 1 : 0)),
-        kisses: Math.max(state.counters.kisses, Number(latest?.kisses || 0) + (type === 'kisses' ? 1 : 0)),
-        miss_you: Math.max(state.counters.miss_you, Number(latest?.miss_you || 0) + (type === 'miss_you' ? 1 : 0)),
-        love_you: Math.max(state.counters.love_you, Number(latest?.love_you || 0) + (type === 'love_you' ? 1 : 0)),
-        last_sender: currentRole,
-        last_action: type,
-        updated_at: new Date().toISOString()
-      };
+        const nextValues = {
+          id: 1,
+          hugs: Math.max(Number(state.counters.hugs || 0), Number(latest?.hugs || 0) + (type === 'hugs' ? 1 : 0)),
+          kisses: Math.max(Number(state.counters.kisses || 0), Number(latest?.kisses || 0) + (type === 'kisses' ? 1 : 0)),
+          miss_you: Math.max(Number(state.counters.miss_you || 0), Number(latest?.miss_you || 0) + (type === 'miss_you' ? 1 : 0)),
+          love_you: Math.max(Number(state.counters.love_you || 0), Number(latest?.love_you || 0) + (type === 'love_you' ? 1 : 0)),
+          last_sender: currentRole,
+          last_action: type,
+          updated_at: new Date().toISOString()
+        };
 
-      state.counters = {
-        hugs: nextValues.hugs,
-        kisses: nextValues.kisses,
-        miss_you: nextValues.miss_you,
-        love_you: nextValues.love_you
-      };
-      renderCounters();
-      saveLocalCache();
+        state.counters = {
+          hugs: nextValues.hugs,
+          kisses: nextValues.kisses,
+          miss_you: nextValues.miss_you,
+          love_you: nextValues.love_you
+        };
+        renderCounters();
+        saveLocalCache();
 
-      await supabaseClient
-        .from('couple_counters')
-        .upsert(nextValues);
+        const { error: upsertErr } = await supabaseClient
+          .from('couple_counters')
+          .upsert(nextValues);
+
+        // Fallback if 'love_you' column hasn't been added via SQL yet so hugs/kisses/miss_you still save
+        if (upsertErr && type !== 'love_you') {
+          await supabaseClient
+            .from('couple_counters')
+            .upsert({
+              id: 1,
+              hugs: nextValues.hugs,
+              kisses: nextValues.kisses,
+              miss_you: nextValues.miss_you,
+              last_sender: currentRole,
+              last_action: type,
+              updated_at: nextValues.updated_at
+            });
+        }
+      } catch (e) {}
     }
 
     // =========================================================================
@@ -1594,7 +1638,6 @@ END $$;</textarea>
       const html = state.messages.map(msg => {
         const isSenderMe = msg.sender === currentRole;
         const isRagib = msg.sender === 'Him';
-        const displayName = getPersonName(msg.sender);
         const nameColor = isRagib ? 'text-[#003399]' : 'text-[#CC0066]';
         const timeStr = msg.created_at
           ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -1920,18 +1963,24 @@ END $$;</textarea>
     }
 
     // =========================================================================
-    // 8. FULLSCREEN LANDSCAPE 360° SHOOTER ("MUKTIJUDDHO") — 500% CAT HP + HUD FIX
+    // 8. FULLSCREEN LANDSCAPE 360° PvP SHOOTER ("MUKTIJUDDHO") — 200 HP & 5 DMG
     // =========================================================================
     let shooterRunning = false;
     let shooterAnimId = null;
     let arenaW = 800;
     let arenaH = 450;
 
+    const PLAYER_MAX_HP = 200;
+    const BULLET_DAMAGE = 5;
+
     const myPlayer = {
       nx: 0.14,
       ny: 0.5,
       angle: 0,
       speed: 240,
+      hp: PLAYER_MAX_HP,
+      maxHp: PLAYER_MAX_HP,
+      hitFlash: 0,
       score: 0,
       fireCooldown: 0
     };
@@ -1942,6 +1991,9 @@ END $$;</textarea>
       nx: 0.86,
       ny: 0.5,
       angle: Math.PI,
+      hp: PLAYER_MAX_HP,
+      maxHp: PLAYER_MAX_HP,
+      hitFlash: 0,
       lastSeen: 0
     };
 
@@ -1954,8 +2006,19 @@ END $$;</textarea>
     let leftJoy = { active: false, dx: 0, dy: 0 };
     let rightJoy = { active: false, dx: 0, dy: 0 };
 
-    // 500% Cat Life: Increased from 4 HP to 20 HP!
+    // 500% Cat Cover HP: 20 HP
     const CAT_MAX_HP = 20;
+
+    function updateArenaHud() {
+      const myHpEl = document.getElementById('arenaMyHp');
+      const myScoreEl = document.getElementById('arenaMyScore');
+      const pNameEl = document.getElementById('arenaPartnerName');
+      const pHpEl = document.getElementById('arenaPartnerHp');
+      if (myHpEl) myHpEl.textContent = Math.max(0, myPlayer.hp);
+      if (myScoreEl) myScoreEl.textContent = myPlayer.score;
+      if (pNameEl) pNameEl.textContent = getPersonName(currentRole === 'Him' ? 'Her' : 'Him');
+      if (pHpEl) pHpEl.textContent = Math.max(0, partnerPlayer.hp);
+    }
 
     function initCatObstacles() {
       const layout = [
@@ -2003,14 +2066,22 @@ END $$;</textarea>
       }
 
       const meName = getPersonName(currentRole);
+      const partnerRole = currentRole === 'Him' ? 'Her' : 'Him';
       document.getElementById('arenaPlayerTag').textContent = meName;
-      document.getElementById('arenaPartnerStatus').textContent = `${getPersonName(currentRole === 'Him' ? 'Her' : 'Him')} Ready`;
+      document.getElementById('arenaPartnerName').textContent = getPersonName(partnerRole);
+      document.getElementById('arenaPartnerStatus').textContent = 'Ready';
 
       myPlayer.nx = currentRole === 'Him' ? 0.12 : 0.88;
       myPlayer.ny = 0.5;
       myPlayer.angle = currentRole === 'Him' ? 0 : Math.PI;
+      myPlayer.hp = PLAYER_MAX_HP;
       myPlayer.score = 0;
-      document.getElementById('arenaMyScore').textContent = '0';
+
+      partnerPlayer.role = partnerRole;
+      partnerPlayer.nx = partnerRole === 'Him' ? 0.12 : 0.88;
+      partnerPlayer.ny = 0.5;
+      partnerPlayer.hp = PLAYER_MAX_HP;
+      updateArenaHud();
 
       bullets = [];
       particles = [];
@@ -2033,11 +2104,7 @@ END $$;</textarea>
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
 
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
-
-      // Record Muktijuddho session in History & Statistics if points were scored
+      // Record Muktijuddho session in History & Statistics if opponent KOs were scored
       const meName = getPersonName(currentRole);
       if (myPlayer.score > 0) {
         if (myPlayer.score > (state.muktijuddhoBest[meName] || 0)) {
@@ -2046,16 +2113,19 @@ END $$;</textarea>
         await recordMatchHistory({
           game: 'Muktijuddho',
           winner: meName,
-          detail: `${meName} scored ${myPlayer.score} pts`
+          detail: `${meName} won ${myPlayer.score} KO(s) in PvP`
         });
-        showToast(`Muktijuddho score (${myPlayer.score} pts) saved to History!`, '🏆');
+        showToast(`Muktijuddho victory (${myPlayer.score} KOs) saved to History!`, '🏆');
       }
     }
 
     function respawnCatsManual() {
       initCatObstacles();
+      myPlayer.hp = PLAYER_MAX_HP;
+      partnerPlayer.hp = PLAYER_MAX_HP;
+      updateArenaHud();
       sendArenaEvent('respawn_cats', {});
-      showToast('Fresh 500% HP cats spawned!', '🐱');
+      showToast('Players healed to 200 HP & cat covers respawned!', '🐱');
     }
 
     let lastBroadcastTime = 0;
@@ -2068,7 +2138,7 @@ END $$;</textarea>
       }
 
       const now = Date.now();
-      if (dbConnected && now - lastRestArenaSync > 900 && (event === 'player_state' || event === 'cat_hit' || event === 'respawn_cats')) {
+      if (dbConnected && now - lastRestArenaSync > 900 && (event === 'player_state' || event === 'cat_hit' || event === 'respawn_cats' || event === 'player_hit')) {
         lastRestArenaSync = now;
         supabaseClient
           .from('couple_settings')
@@ -2082,6 +2152,7 @@ END $$;</textarea>
               nx: myPlayer.nx,
               ny: myPlayer.ny,
               angle: myPlayer.angle,
+              hp: myPlayer.hp,
               ts: Date.now()
             };
             arenaLive.catsHp = catObstacles.map(c => ({ id: c.id, hp: c.hp }));
@@ -2211,29 +2282,59 @@ END $$;</textarea>
         }
 
         let removeBullet = false;
-        for (const cat of catObstacles) {
-          if (cat.hp <= 0) continue;
-          const cx = cat.nx * arenaW;
-          const cy = cat.ny * arenaH;
-          const cr = Math.min(arenaW, arenaH) * 0.052;
-          if (Math.hypot(b.x - cx, b.y - cy) < cr + 6) {
-            removeBullet = true;
-            if (!b.isRemote) {
-              cat.hp = Math.max(0, cat.hp - 1);
-              cat.hitFlash = 5;
-              myPlayer.score += cat.hp === 0 ? 100 : 10;
-              document.getElementById('arenaMyScore').textContent = myPlayer.score;
 
-              if (cat.hp === 0) {
-                playSoundEffect('catMeow');
-                spawnHeartParticles(cx, cy);
-              } else {
-                playSoundEffect('catHit');
+        // 1. Check collision against Opponent Player (200 HP, 5 DMG per bullet!)
+        const oppX = partnerPlayer.nx * arenaW;
+        const oppY = partnerPlayer.ny * arenaH;
+        const playerRadius = Math.min(arenaW, arenaH) * 0.036;
+        if (!b.isRemote && Math.hypot(b.x - oppX, b.y - oppY) < playerRadius + 6) {
+          removeBullet = true;
+          partnerPlayer.hp = Math.max(0, partnerPlayer.hp - BULLET_DAMAGE);
+          partnerPlayer.hitFlash = 5;
+          playSoundEffect('catHit');
+
+          if (partnerPlayer.hp === 0) {
+            myPlayer.score += 1;
+            playSoundEffect('catMeow');
+            spawnHeartParticles(oppX, oppY);
+            showToast(`💥 ${getPersonName(currentRole)} defeated ${getPersonName(partnerPlayer.role)}! (+1 KO)`, '🏆');
+            partnerPlayer.hp = PLAYER_MAX_HP;
+            partnerPlayer.nx = partnerPlayer.role === 'Him' ? 0.12 : 0.88;
+            partnerPlayer.ny = 0.5;
+          }
+
+          updateArenaHud();
+          sendArenaEvent('player_hit', {
+            targetRole: partnerPlayer.role,
+            attackerRole: currentRole,
+            newHp: partnerPlayer.hp
+          });
+        }
+
+        // 2. Check collision against Destructible Cat Cover Obstacles (5 DMG per bullet)
+        if (!removeBullet) {
+          for (const cat of catObstacles) {
+            if (cat.hp <= 0) continue;
+            const cx = cat.nx * arenaW;
+            const cy = cat.ny * arenaH;
+            const cr = Math.min(arenaW, arenaH) * 0.052;
+            if (Math.hypot(b.x - cx, b.y - cy) < cr + 6) {
+              removeBullet = true;
+              if (!b.isRemote) {
+                cat.hp = Math.max(0, cat.hp - 1);
+                cat.hitFlash = 5;
+
+                if (cat.hp === 0) {
+                  playSoundEffect('catMeow');
+                  spawnHeartParticles(cx, cy);
+                } else {
+                  playSoundEffect('catHit');
+                }
+
+                sendArenaEvent('cat_hit', { id: cat.id, hp: cat.hp });
               }
-
-              sendArenaEvent('cat_hit', { id: cat.id, hp: cat.hp });
+              break;
             }
-            break;
           }
         }
 
@@ -2241,6 +2342,9 @@ END $$;</textarea>
           bullets.splice(i, 1);
         }
       }
+
+      if (myPlayer.hitFlash > 0) myPlayer.hitFlash--;
+      if (partnerPlayer.hitFlash > 0) partnerPlayer.hitFlash--;
 
       for (const cat of catObstacles) {
         if (cat.hitFlash > 0) cat.hitFlash--;
@@ -2260,7 +2364,8 @@ END $$;</textarea>
           role: currentRole,
           nx: myPlayer.nx,
           ny: myPlayer.ny,
-          angle: myPlayer.angle
+          angle: myPlayer.angle,
+          hp: myPlayer.hp
         });
       }
     }
@@ -2362,7 +2467,7 @@ END $$;</textarea>
           ctx.fill();
         }
 
-        // HP Bar + Numeric HP Indicator for 500% Cat Cover
+        // HP Bar for 500% Cat Cover
         const barW = r * 1.5;
         ctx.fillStyle = 'rgba(0,0,0,0.55)';
         ctx.fillRect(-barW / 2, r + 6, barW, 5);
@@ -2372,26 +2477,31 @@ END $$;</textarea>
         ctx.restore();
       }
 
-      if (partnerPlayer.active) {
-        drawShooterPlayer(
-          ctx,
-          partnerPlayer.nx * arenaW,
-          partnerPlayer.ny * arenaH,
-          partnerPlayer.angle,
-          getPersonName(partnerPlayer.role),
-          partnerPlayer.role === 'Him' ? '#60A5FA' : '#F472B6',
-          partnerPlayer.role === 'Him' ? 'himPng' : 'herPng'
-        );
-      }
+      // Always render Opponent Player in Arena (200 HP) so 1v1 PvP works immediately
+      drawShooterPlayer(
+        ctx,
+        partnerPlayer.nx * arenaW,
+        partnerPlayer.ny * arenaH,
+        partnerPlayer.angle,
+        `${getPersonName(partnerPlayer.role)} (${partnerPlayer.hp} HP)`,
+        partnerPlayer.role === 'Him' ? '#60A5FA' : '#F472B6',
+        partnerPlayer.role === 'Him' ? 'himPng' : 'herPng',
+        partnerPlayer.hp,
+        partnerPlayer.maxHp,
+        partnerPlayer.hitFlash
+      );
 
       drawShooterPlayer(
         ctx,
         myPlayer.nx * arenaW,
         myPlayer.ny * arenaH,
         myPlayer.angle,
-        `${getPersonName(currentRole)} (You)`,
+        `${getPersonName(currentRole)} (${myPlayer.hp} HP)`,
         currentRole === 'Him' ? '#3B82F6' : '#EC4899',
-        currentRole === 'Him' ? 'himPng' : 'herPng'
+        currentRole === 'Him' ? 'himPng' : 'herPng',
+        myPlayer.hp,
+        myPlayer.maxHp,
+        myPlayer.hitFlash
       );
 
       for (const b of bullets) {
@@ -2415,7 +2525,7 @@ END $$;</textarea>
       }
     }
 
-    function drawShooterPlayer(ctx, x, y, angle, label, color, spriteKey) {
+    function drawShooterPlayer(ctx, x, y, angle, label, color, spriteKey, hp = 200, maxHp = 200, hitFlash = 0) {
       const r = Math.min(arenaW, arenaH) * 0.036;
       ctx.save();
       ctx.translate(x, y);
@@ -2445,15 +2555,19 @@ END $$;</textarea>
         ctx.closePath();
         ctx.clip();
         ctx.drawImage(customAvatar, -r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
+        if (hitFlash > 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+          ctx.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4);
+        }
         ctx.restore();
 
-        ctx.strokeStyle = color;
+        ctx.strokeStyle = hitFlash > 0 ? '#FFFFFF' : color;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
         ctx.stroke();
       } else {
-        ctx.fillStyle = color;
+        ctx.fillStyle = hitFlash > 0 ? '#FFFFFF' : color;
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -2468,10 +2582,18 @@ END $$;</textarea>
         ctx.fillText('♥', 0, 1);
       }
 
+      // 200 HP Health Bar above Player
+      const hpBarW = r * 2.3;
+      const hpRatio = Math.max(0, Math.min(1, hp / maxHp));
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillRect(-hpBarW / 2, -r * 1.35 - 12, hpBarW, 5);
+      ctx.fillStyle = hpRatio > 0.35 ? '#34D399' : '#FB7185';
+      ctx.fillRect(-hpBarW / 2, -r * 1.35 - 12, hpBarW * hpRatio, 5);
+
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
       ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(label, 0, -r * 1.35 - 6);
+      ctx.fillText(label, 0, -r * 1.35 - 17);
 
       ctx.restore();
     }
