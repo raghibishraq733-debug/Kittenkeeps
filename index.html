@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>kittenkeeeps • Ragib & Tanha</title>
+  <title>kittenkeeeps • Ragib &amp; Tanha</title>
   
   <!-- Google Fonts: Cormorant Garamond (Romantic Serif), Plus Jakarta Sans (Clean UI), VT323 & Tahoma fallback (Retro 2004 Chat) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -381,13 +381,23 @@
           </div>
         </div>
 
-        <!-- Classic 2004 Menu Bar -->
+        <!-- Classic 2004 Menu Bar (Interactive 'Cat Stickers' Button) -->
         <div class="bg-[#ECE9D8] border-b border-[#ACA899] px-3 py-1 flex items-center justify-between text-[11px] text-gray-800">
           <div class="flex items-center gap-3">
             <span><u>F</u>ile</span>
             <span><u>E</u>dit</span>
             <span><u>A</u>ctions</span>
-            <span><u>C</u>at Stickers</span>
+            <button
+              type="button"
+              id="menuCatStickersBtn"
+              onclick="toggleCatStickerLibrary()"
+              class="px-2 py-0.5 rounded-xs bg-[#DCE6FA] hover:bg-[#C6D8FA] border border-[#5B7EC2] text-[#002B7F] font-bold cursor-pointer flex items-center gap-1 transition"
+              title="Open full categorized Cat Sticker Library"
+            >
+              <span>🐱</span>
+              <span><u>C</u>at Stickers</span>
+              <span id="libraryToggleChevron" class="text-[9px]">▼</span>
+            </button>
           </div>
           <span class="text-[#0055E5] font-semibold">Saved Forever ✓</span>
         </div>
@@ -399,14 +409,32 @@
           </div>
         </div>
 
-        <!-- Cat Sticker Drawer (6 Custom Cute Cat Stickers) -->
+        <!-- Expandable Multi-Category Cat Sticker Library (Triggered by 'Cat Stickers' button) -->
+        <div id="catStickerLibraryPanel" class="hidden mx-2 sm:mx-2.5 mb-2 p-2.5 bg-[#EEF3FC] border-2 border-[#6B8FD4] rounded-sm shadow-inner">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-[#B9C9E8]">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs">😻</span>
+              <span class="text-[11px] font-bold text-[#002B7F]">Cat Sticker Library (16 Stickers)</span>
+            </div>
+            <div id="stickerCategoryTabs" class="flex flex-wrap items-center gap-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div id="stickerLibraryGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-48 overflow-y-auto retro-scrollbar pr-0.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Speed Dial Strip: Automatically Ordered by Most-Used Cat Stickers -->
         <div id="catStickerDrawer" class="mx-2 sm:mx-2.5 mb-2 p-2 bg-[#F5F4EA] border border-[#ACA899] rounded-sm">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold text-[#003C74]">🐾 Tap a Cat Sticker to send:</span>
-            <span class="text-[10px] text-gray-500">2004 Edition</span>
+            <span class="text-[11px] font-bold text-[#003C74]">⚡ Speed Dial (Most Used Cats):</span>
+            <button type="button" onclick="toggleCatStickerLibrary()" class="text-[10px] font-bold text-[#0055E5] hover:underline cursor-pointer">
+              + All Categories ▾
+            </button>
           </div>
           <div id="stickerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-            <!-- Populated by JS with custom inline SVG cat stickers -->
+            <!-- Populated by JS with top most-used inline SVG cat stickers -->
           </div>
         </div>
 
@@ -467,7 +495,7 @@
               </span>
               <h3 class="font-serif text-2xl font-bold text-charcoal">Muktijuddho</h3>
               <p class="text-xs text-muted mt-1 leading-relaxed">
-                Move 360° &amp; shoot 360° in fullscreen landscape! Take cover behind tanky 500% HP cat obstacles and battle together.
+                Move 360° &amp; shoot 360° in fullscreen landscape! Take cover behind tanky cat obstacles, throw 5 grenades (35 radius DMG), and battle together.
               </p>
             </div>
             <div class="text-3xl select-none">⚔️</div>
@@ -658,7 +686,7 @@
               </div>
             </div>
             <div>
-              <label class="block font-semibold text-muted mb-1">Cat Destroyed / Meow Sound Path</label>
+              <label class="block font-semibold text-muted mb-1">Cat Destroyed / Blast Sound Path</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundCatMeow" type="text" placeholder="./assets/sounds/cat_meow.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
                 <button type="button" onclick="previewConfiguredSound('catMeow')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
@@ -698,7 +726,7 @@
   <!-- ===================================================================== -->
   <div id="shooterOverlay" class="bg-[#1E1B24] hidden flex-col">
     <!-- Top HUD Bar (Inset inside safe screen margins for easy landscape navigation) -->
-    <div id="muktijuddhoHud" class="w-full flex-shrink-0 px-5 sm:px-10 pt-3 pb-2 bg-black/85 backdrop-blur-md text-white flex items-center justify-between text-xs sm:text-sm z-30 border-b border-white/15">
+    <div id="muktijuddhoHud" class="w-full flex-shrink-0 px-4 sm:px-8 pt-2.5 pb-2 bg-black/85 backdrop-blur-md text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm z-30 border-b border-white/15">
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <span class="font-serif text-base sm:text-lg font-bold text-roseSoft">⚔️ Muktijuddho</span>
         <span class="px-2.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-[11px] sm:text-xs">
@@ -709,11 +737,22 @@
         </span>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="respawnCatsManual()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold cursor-pointer">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Grenade Button (5 Grenades per match, 35 radius DMG) -->
+        <button
+          id="throwGrenadeBtn"
+          type="button"
+          onclick="throwGrenade()"
+          class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-charcoal text-[11px] sm:text-xs font-extrabold shadow-sm transition flex items-center gap-1 cursor-pointer"
+          title="Throw Grenade (35 DMG in blast radius • Key: G)"
+        >
+          <span>💣</span>
+          <span>Grenade (<span id="arenaGrenadeCount">5</span>)</span>
+        </button>
+        <button type="button" onclick="respawnCatsManual()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold cursor-pointer">
           🔄 Rematch
         </button>
-        <button onclick="closeShooterGame()" class="px-3.5 py-1.5 rounded-xl bg-roseDeep hover:bg-rose-600 text-white text-[11px] sm:text-xs font-bold cursor-pointer">
+        <button type="button" onclick="closeShooterGame()" class="px-3.5 py-1.5 rounded-xl bg-roseDeep hover:bg-rose-600 text-white text-[11px] sm:text-xs font-bold cursor-pointer">
           ✕ Exit Arena
         </button>
       </div>
@@ -750,7 +789,7 @@
 
       <!-- Desktop Controls Hint -->
       <div class="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white/90 px-4 py-1.5 rounded-full text-xs pointer-events-none backdrop-blur-sm z-20">
-        Move: <strong class="mx-1 text-white">WASD / Arrows</strong> • Aim &amp; Shoot Opponent 360°: <strong class="mx-1 text-white">Mouse + Click</strong>
+        Move: <strong class="mx-1 text-white">WASD / Arrows</strong> • Aim &amp; Shoot: <strong class="mx-1 text-white">Mouse + Click</strong> • Grenade (35 DMG): <strong class="mx-1 text-amber-300">G</strong>
       </div>
 
       <!-- Mobile Dual Virtual Joysticks (Positioned slightly inside from edges for comfortable thumb reach) -->
@@ -925,51 +964,167 @@ END $$;</textarea>
     }
 
     // =========================================================================
-    // 1B. CUSTOM SOUND ENGINE (Plays custom MP3/WAV path OR built-in Tone.js)
+    // 1B. CRACK-FREE, MUTE-PROOF REUSABLE AUDIO ENGINE (Tone.js + Pooled Audio)
     // =========================================================================
-    function playBuiltInSynth(soundKey) {
+    const sharedAudioEngine = {
+      initialized: false,
+      melodySynth: null,
+      punchSynth: null,
+      blastSynth: null,
+      noiseSynth: null,
+      comedySynth: null,
+      audioPool: {},
+      lastPlayedAt: {}
+    };
+
+    function ensureSharedAudioReady() {
+      if (typeof Tone === 'undefined') return false;
       try {
-        if (typeof Tone === 'undefined') return;
-        if (Tone.context.state !== 'running') {
+        if (Tone.context && Tone.context.state !== 'running') {
           Tone.start();
         }
-        const synth = new Tone.PolySynth(Tone.Synth, {
-          envelope: { attack: 0.01, decay: 0.18, sustain: 0.05, release: 0.25 }
-        }).toDestination();
-        synth.volume.value = -10;
+        if (!sharedAudioEngine.initialized) {
+          // Single reusable melodic synth for UI / affection / chat
+          sharedAudioEngine.melodySynth = new Tone.Synth({
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.008, decay: 0.14, sustain: 0.04, release: 0.2 }
+          }).toDestination();
+          sharedAudioEngine.melodySynth.volume.value = -10;
 
+          // Punchy blaster / rifle transient synth (reused, never re-allocated per shot)
+          sharedAudioEngine.punchSynth = new Tone.MembraneSynth({
+            pitchDecay: 0.025,
+            octaves: 5,
+            oscillator: { type: 'sawtooth' },
+            envelope: { attack: 0.002, decay: 0.085, sustain: 0, release: 0.06 }
+          }).toDestination();
+          sharedAudioEngine.punchSynth.volume.value = -9;
+
+          // Deep explosion / blast body synth
+          sharedAudioEngine.blastSynth = new Tone.MembraneSynth({
+            pitchDecay: 0.09,
+            octaves: 6,
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.005, decay: 0.42, sustain: 0.02, release: 0.35 }
+          }).toDestination();
+          sharedAudioEngine.blastSynth.volume.value = -4;
+
+          // Filtered noise burst for crisp shots & explosions
+          const filter = new Tone.Filter({ frequency: 1400, type: 'bandpass', Q: 1.1 }).toDestination();
+          sharedAudioEngine.noiseSynth = new Tone.NoiseSynth({
+            noise: { type: 'white' },
+            envelope: { attack: 0.003, decay: 0.18, sustain: 0, release: 0.08 }
+          }).connect(filter);
+          sharedAudioEngine.noiseSynth.volume.value = -11;
+
+          // Funny retro cartoon trombone / wah-wah synth for Game Over
+          sharedAudioEngine.comedySynth = new Tone.Synth({
+            oscillator: { type: 'sawtooth' },
+            envelope: { attack: 0.02, decay: 0.22, sustain: 0.25, release: 0.2 }
+          }).toDestination();
+          sharedAudioEngine.comedySynth.volume.value = -8;
+
+          sharedAudioEngine.initialized = true;
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function playPooledCustomAudio(soundKey, customSrc) {
+      try {
+        let pool = sharedAudioEngine.audioPool[soundKey];
+        if (!pool || pool.src !== customSrc) {
+          // Create a small ring-buffer of 3 HTMLAudioElements per soundKey so rapid hits never crack or mute
+          const elements = [0, 1, 2].map(() => {
+            const el = new Audio(customSrc);
+            el.preload = 'auto';
+            el.volume = 0.85;
+            return el;
+          });
+          pool = { src: customSrc, idx: 0, elements };
+          sharedAudioEngine.audioPool[soundKey] = pool;
+        }
+        const el = pool.elements[pool.idx % pool.elements.length];
+        pool.idx = (pool.idx + 1) % pool.elements.length;
+        el.currentTime = 0;
+        const p = el.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => playBuiltInSynth(soundKey));
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function playBuiltInSynth(soundKey) {
+      if (!ensureSharedAudioReady()) return;
+      try {
         const now = Tone.now();
-        if (soundKey === 'hug') {
-          synth.triggerAttackRelease(['C4', 'E4', 'G4'], '8n', now);
-          synth.triggerAttackRelease(['C5'], '4n', now + 0.12);
-        } else if (soundKey === 'kiss') {
-          synth.triggerAttackRelease('G5', '16n', now);
-          synth.triggerAttackRelease('C6', '8n', now + 0.07);
-        } else if (soundKey === 'miss') {
-          synth.triggerAttackRelease('E5', '8n', now);
-          synth.triggerAttackRelease('B4', '4n', now + 0.14);
-        } else if (soundKey === 'love') {
-          synth.triggerAttackRelease(['E4', 'G#4', 'B4'], '8n', now);
-          synth.triggerAttackRelease(['B4', 'E5', 'G#5'], '4n', now + 0.11);
+        if (soundKey === 'shoot') {
+          // Crisp, punchy blaster/rifle firing sound (snappy transient + low punch)
+          sharedAudioEngine.punchSynth.triggerAttackRelease('G2', '32n', now);
+          sharedAudioEngine.noiseSynth.envelope.decay = 0.045;
+          sharedAudioEngine.noiseSynth.triggerAttackRelease('32n', now);
         } else if (soundKey === 'catHit') {
-          synth.triggerAttackRelease('A4', '32n', now);
-        } else if (soundKey === 'catMeow') {
-          const mono = new Tone.Synth().toDestination();
-          mono.volume.value = -9;
-          mono.triggerAttack('E5', now);
-          mono.frequency.exponentialRampToValueAtTime(780, now + 0.12);
-          mono.frequency.exponentialRampToValueAtTime(440, now + 0.34);
-          mono.triggerRelease(now + 0.36);
-        } else if (soundKey === 'shoot') {
-          synth.triggerAttackRelease('C5', '32n', now);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('A4', '32n', now);
+        } else if (soundKey === 'catMeow' || soundKey === 'grenadeBlast') {
+          // Deep blast / explosion sound + comical cat squeak on cat destruction
+          const isGrenade = soundKey === 'grenadeBlast';
+          sharedAudioEngine.blastSynth.envelope.decay = isGrenade ? 0.55 : 0.36;
+          sharedAudioEngine.blastSynth.triggerAttackRelease(isGrenade ? 'C1' : 'D1', isGrenade ? '4n' : '8n', now);
+          sharedAudioEngine.noiseSynth.envelope.decay = isGrenade ? 0.34 : 0.22;
+          sharedAudioEngine.noiseSynth.triggerAttackRelease(isGrenade ? '8n' : '16n', now);
+          if (!isGrenade) {
+            sharedAudioEngine.melodySynth.triggerAttackRelease('E5', '16n', now + 0.08);
+            sharedAudioEngine.melodySynth.triggerAttackRelease('B5', '16n', now + 0.14);
+          }
+        } else if (soundKey === 'gameOver') {
+          // Funny cartoon descending wah-wah-wah-waaa sound!
+          const notes = ['Eb4', 'D4', 'Db4', 'C4'];
+          const times = [0, 0.19, 0.38, 0.58];
+          const durs = ['8n', '8n', '8n', '2n'];
+          notes.forEach((n, idx) => {
+            sharedAudioEngine.comedySynth.triggerAttackRelease(n, durs[idx], now + times[idx]);
+          });
+        } else if (soundKey === 'hug') {
+          sharedAudioEngine.melodySynth.triggerAttackRelease('C4', '8n', now);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('G4', '8n', now + 0.1);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('C5', '4n', now + 0.2);
+        } else if (soundKey === 'kiss') {
+          sharedAudioEngine.melodySynth.triggerAttackRelease('G5', '16n', now);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('C6', '8n', now + 0.07);
+        } else if (soundKey === 'miss') {
+          sharedAudioEngine.melodySynth.triggerAttackRelease('E5', '8n', now);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('B4', '4n', now + 0.14);
+        } else if (soundKey === 'love') {
+          sharedAudioEngine.melodySynth.triggerAttackRelease('E4', '8n', now);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('B4', '8n', now + 0.1);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('E5', '4n', now + 0.2);
         } else if (soundKey === 'chat') {
-          synth.triggerAttackRelease('E5', '16n', now);
-          synth.triggerAttackRelease('A5', '16n', now + 0.08);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('E5', '16n', now);
+          sharedAudioEngine.melodySynth.triggerAttackRelease('A5', '16n', now + 0.08);
         }
       } catch (e) {}
     }
 
     function playSoundEffect(soundKey) {
+      // Rate-limit rapid-fire / hit sounds so sustained attacks stay crystal clear and never mute
+      const minGapMs = {
+        shoot: 85,
+        catHit: 75,
+        catMeow: 140,
+        grenadeBlast: 180,
+        gameOver: 400
+      };
+      const gap = minGapMs[soundKey] || 40;
+      const nowMs = Date.now();
+      const prevMs = sharedAudioEngine.lastPlayedAt[soundKey] || 0;
+      if (nowMs - prevMs < gap) return;
+      sharedAudioEngine.lastPlayedAt[soundKey] = nowMs;
+
       const pathMap = {
         hug: assetsConfig.soundHug,
         kiss: assetsConfig.soundKiss,
@@ -977,21 +1132,15 @@ END $$;</textarea>
         love: assetsConfig.soundLove,
         catHit: assetsConfig.soundCatHit,
         catMeow: assetsConfig.soundCatMeow,
+        grenadeBlast: assetsConfig.soundCatMeow,
+        gameOver: null,
         shoot: assetsConfig.soundShoot,
         chat: assetsConfig.soundChat
       };
 
       const customSrc = (pathMap[soundKey] || '').trim();
       if (customSrc) {
-        try {
-          const audio = new Audio(customSrc);
-          audio.volume = 0.85;
-          const p = audio.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => playBuiltInSynth(soundKey));
-          }
-          return;
-        } catch (e) {}
+        if (playPooledCustomAudio(soundKey, customSrc)) return;
       }
       playBuiltInSynth(soundKey);
     }
@@ -1020,7 +1169,8 @@ END $$;</textarea>
       messages: JSON.parse(localStorage.getItem('couple_messages_cache') || '[]'),
       ttt: JSON.parse(localStorage.getItem('couple_ttt_cache') || '{"board":["","","","","","","","",""],"turn":"Him","winner":null,"score_him":0,"score_her":0}'),
       gameHistory: JSON.parse(localStorage.getItem('couple_game_history_cache') || '[]'),
-      muktijuddhoBest: JSON.parse(localStorage.getItem('couple_muktijuddho_best') || '{"Ragib":0,"Tanha":0}')
+      muktijuddhoBest: JSON.parse(localStorage.getItem('couple_muktijuddho_best') || '{"Ragib":0,"Tanha":0}'),
+      stickerUsage: JSON.parse(localStorage.getItem('couple_sticker_usage') || '{}')
     };
 
     function saveLocalCache() {
@@ -1029,6 +1179,7 @@ END $$;</textarea>
       localStorage.setItem('couple_ttt_cache', JSON.stringify(state.ttt));
       localStorage.setItem('couple_game_history_cache', JSON.stringify(state.gameHistory.slice(0, 60)));
       localStorage.setItem('couple_muktijuddho_best', JSON.stringify(state.muktijuddhoBest));
+      localStorage.setItem('couple_sticker_usage', JSON.stringify(state.stickerUsage));
     }
 
     // =========================================================================
@@ -1423,6 +1574,49 @@ END $$;</textarea>
               });
             }
           })
+          .on('broadcast', { event: 'grenade_throw' }, ({ payload }) => {
+            if (payload && payload.role !== currentRole) {
+              grenades.push({
+                x: payload.nx * arenaW,
+                y: payload.ny * arenaH,
+                vx: Math.cos(payload.angle) * 380,
+                vy: Math.sin(payload.angle) * 380,
+                timer: payload.timer || 0.85,
+                maxTimer: 0.85,
+                owner: payload.role,
+                isRemote: true
+              });
+              showToast(`${getPersonName(payload.role)} threw a grenade! 💣`, '💣');
+            }
+          })
+          .on('broadcast', { event: 'grenade_explode' }, ({ payload }) => {
+            if (payload) {
+              const ex = payload.nx * arenaW;
+              const ey = payload.ny * arenaH;
+              detonateGrenadeVisual(ex, ey);
+              if (payload.role !== currentRole && !shooterGameOver) {
+                const dist = Math.hypot(myPlayer.nx * arenaW - ex, myPlayer.ny * arenaH - ey);
+                const radiusPx = getGrenadeBlastRadiusPx();
+                if (dist <= radiusPx) {
+                  myPlayer.hp = Math.max(0, myPlayer.hp - GRENADE_DAMAGE);
+                  myPlayer.hitFlash = 8;
+                  floatingTexts.push({
+                    x: myPlayer.nx * arenaW,
+                    y: myPlayer.ny * arenaH - 18,
+                    text: `-${GRENADE_DAMAGE} DMG`,
+                    color: '#FCA5A5',
+                    life: 1.0
+                  });
+                  updateArenaHud();
+                  if (myPlayer.hp <= 0) {
+                    spawnHeartParticles(myPlayer.nx * arenaW, myPlayer.ny * arenaH);
+                    playSoundEffect('gameOver');
+                    triggerMuktijuddhoGameOver(payload.role, false);
+                  }
+                }
+              }
+            }
+          })
           .on('broadcast', { event: 'player_hit' }, ({ payload }) => {
             if (payload && payload.targetRole === currentRole && !shooterGameOver) {
               myPlayer.hp = Math.max(0, payload.newHp);
@@ -1431,7 +1625,7 @@ END $$;</textarea>
               updateArenaHud();
               if (myPlayer.hp <= 0) {
                 spawnHeartParticles(myPlayer.nx * arenaW, myPlayer.ny * arenaH);
-                playSoundEffect('catMeow');
+                playSoundEffect('gameOver');
                 triggerMuktijuddhoGameOver(payload.attackerRole, false);
               }
             }
@@ -1439,9 +1633,11 @@ END $$;</textarea>
           .on('broadcast', { event: 'cat_hit' }, ({ payload }) => {
             const cat = catObstacles.find(c => c.id === payload.id);
             if (cat) {
+              const wasAlive = cat.hp > 0;
               cat.hp = payload.hp;
               cat.hitFlash = 6;
-              if (cat.hp <= 0) {
+              if (wasAlive && cat.hp <= 0) {
+                playSoundEffect('catMeow');
                 spawnHeartParticles(cat.nx * arenaW, cat.ny * arenaH);
               }
             }
@@ -1459,7 +1655,6 @@ END $$;</textarea>
       renderTicTacToe();
 
       try {
-        // 1. Fetch Affection Counters
         let { data: counterData, error: counterErr } = await supabaseClient
           .from('couple_counters')
           .select('*')
@@ -1483,7 +1678,6 @@ END $$;</textarea>
           counterData = seeded;
         }
 
-        // 4. Fetch Saved Custom PNG, Sound Paths, Backup Love Counter & Game History
         const { data: settingsData, error: settingsErr } = await supabaseClient
           .from('couple_settings')
           .select('assets')
@@ -1514,7 +1708,6 @@ END $$;</textarea>
           renderCounters();
         }
 
-        // 2. Fetch Persistent Chat Messages
         const { data: msgData, error: msgErr } = await supabaseClient
           .from('couple_messages')
           .select('*')
@@ -1526,7 +1719,6 @@ END $$;</textarea>
           renderChatMessages();
         }
 
-        // 3. Fetch Multiplayer Tic-Tac-Toe
         let { data: tttData, error: tttErr } = await supabaseClient
           .from('tictactoe_state')
           .select('*')
@@ -1623,12 +1815,10 @@ END $$;</textarea>
       const card = document.createElement('div');
       card.className = `affection-showcase-card ${cfg.bg}`;
 
-      // Single subtle breathing ring for a clean minimalist aesthetic
       const ring = document.createElement('div');
       ring.className = `affection-halo-ring ${cfg.halo}`;
       card.appendChild(ring);
 
-      // Gentle floating minimalist accents
       cfg.particles.forEach((sym, i) => {
         const p = document.createElement('div');
         p.className = 'affection-orbit-particle text-lg sm:text-xl opacity-80';
@@ -1644,7 +1834,6 @@ END $$;</textarea>
         card.appendChild(p);
       });
 
-      // Clean Editorial Typography & Centerpiece
       const content = document.createElement('div');
       content.className = 'relative z-10 flex flex-col items-center';
       content.innerHTML = `
@@ -1752,7 +1941,6 @@ END $$;</textarea>
             });
         }
 
-        // Persist lastAffectionEvent inside couple_settings JSONB so the partner's screen always triggers the visual & sound effect
         const { data: settingsRow } = await supabaseClient
           .from('couple_settings')
           .select('assets')
@@ -1786,49 +1974,200 @@ END $$;</textarea>
     }
 
     // =========================================================================
-    // 6. RETRO 2004 CHATBOX (SENDER ON RIGHT, RECEIVER ON LEFT, RAGIB & TANHA)
+    // 6. RETRO 2004 CHATBOX + CATEGORIZED CAT STICKERS + MOST-USED SPEED DIAL
     // =========================================================================
+    const STICKER_CATEGORIES = ['All', 'Love & Hugs', 'Moods & Drama', 'Silly & Paw'];
+    let activeStickerCategory = 'All';
+    let stickerLibraryOpen = false;
+
     const CAT_STICKERS = [
+      // Love & Hugs
       {
         id: 'love_cat',
         label: 'Love Cat',
+        category: 'Love & Hugs',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M22 33 C20 30, 16 32, 22 38 C28 32, 24 30, 22 33 Z" fill="#E15B78"/><path d="M42 33 C40 30, 36 32, 42 38 C48 32, 44 30, 42 33 Z" fill="#E15B78"/><path d="M29 42 Q32 45 35 42" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>`
       },
       {
         id: 'hug_cat',
         label: 'Hug Cat',
+        category: 'Love & Hugs',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M15 26 L19 9 L30 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><path d="M49 26 L45 9 L34 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FEF3C7" stroke="#333" stroke-width="2.5"/><path d="M20 35 Q23 31 26 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><path d="M38 35 Q41 31 44 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="40" r="3.5" fill="#FCA5A5"/><circle cx="46" cy="40" r="3.5" fill="#FCA5A5"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
       },
       {
+        id: 'kiss_cat',
+        label: 'Mwah Cat',
+        category: 'Love & Hugs',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FBCFE8" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FBCFE8" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF5F7" stroke="#333" stroke-width="2.5"/><circle cx="22" cy="35" r="2.5" fill="#333"/><path d="M38 35 Q41 32 44 35" fill="none" stroke="#333" stroke-width="2.2"/><ellipse cx="32" cy="42" rx="3.5" ry="2.2" fill="#E15B78"/><path d="M49 22 C47 19, 44 21, 49 26 C54 21, 51 19, 49 22 Z" fill="#F43F5E"/></svg>`
+      },
+      {
+        id: 'heart_hug_cat',
+        label: 'Heart Cuddle',
+        category: 'Love & Hugs',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="37" rx="21" ry="17" fill="#FFFBEB" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="34" r="2.3" fill="#333"/><circle cx="41" cy="34" r="2.3" fill="#333"/><path d="M32 48 C22 41, 24 34, 32 38 C40 34, 42 41, 32 48 Z" fill="#FB7185" stroke="#333" stroke-width="1.8"/></svg>`
+      },
+      {
+        id: 'purr_bae_cat',
+        label: 'Purr Bae',
+        category: 'Love & Hugs',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#F9A8D4" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#F9A8D4" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="2.5" fill="#333"/><circle cx="41" cy="35" r="2.5" fill="#333"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#333" stroke-width="2"/><text x="45" y="16" font-size="11" fill="#E15B78">♥</text></svg>`
+      },
+
+      // Moods & Drama
+      {
         id: 'blush_cat',
         label: 'Shy Blush',
+        category: 'Moods & Drama',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#F8FAFC" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="2.5" fill="#333"/><circle cx="41" cy="35" r="2.5" fill="#333"/><ellipse cx="17" cy="40" rx="4" ry="2.5" fill="#F472B6"/><ellipse cx="47" cy="40" rx="4" ry="2.5" fill="#F472B6"/><path d="M29 42 L32 40 L35 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
       },
       {
         id: 'sleepy_cat',
         label: 'Sleepy Zzz',
+        category: 'Moods & Drama',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M19 36 Q23 39 27 36" fill="none" stroke="#333" stroke-width="2.2"/><path d="M37 36 Q41 39 45 36" fill="none" stroke="#333" stroke-width="2.2"/><circle cx="32" cy="43" r="2.5" fill="#FB7185"/><text x="46" y="16" font-size="11" font-weight="bold" fill="#3B82F6">zZ</text></svg>`
       },
       {
         id: 'pout_cat',
         label: 'Miss U Pout',
+        category: 'Moods & Drama',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFEDD5" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="34" r="3.5" fill="#333"/><circle cx="24" cy="33" r="1.2" fill="#FFF"/><circle cx="41" cy="34" r="3.5" fill="#333"/><circle cx="42" cy="33" r="1.2" fill="#FFF"/><path d="M28 45 Q32 41 36 45" fill="none" stroke="#333" stroke-width="2.2"/></svg>`
       },
       {
+        id: 'cry_drama_cat',
+        label: 'Drama Cry',
+        category: 'Moods & Drama',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#BAE6FD" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#BAE6FD" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#F0F9FF" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="3" fill="#333"/><circle cx="41" cy="35" r="3" fill="#333"/><path d="M21 38 Q19 44 21 47" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/><path d="M43 38 Q45 44 43 47" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/><path d="M29 45 Q32 41 35 45" fill="none" stroke="#333" stroke-width="2"/></svg>`
+      },
+      {
+        id: 'angry_puffy_cat',
+        label: 'Puffy Mad',
+        category: 'Moods & Drama',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FECACA" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FECACA" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FEF2F2" stroke="#333" stroke-width="2.5"/><path d="M19 32 L26 35" stroke="#333" stroke-width="2.5"/><path d="M45 32 L38 35" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="36" r="2.5" fill="#333"/><circle cx="41" cy="36" r="2.5" fill="#333"/><path d="M28 44 Q32 41 36 44" fill="none" stroke="#E11D48" stroke-width="2.2"/></svg>`
+      },
+      {
+        id: 'shocked_cat',
+        label: 'Gasp Cat',
+        category: 'Moods & Drama',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#DDD6FE" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#DDD6FE" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FAF5FF" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="3.5" fill="#333"/><circle cx="41" cy="35" r="3.5" fill="#333"/><ellipse cx="32" cy="43" rx="3" ry="4" fill="#FB7185" stroke="#333" stroke-width="1.8"/></svg>`
+      },
+
+      // Silly & Paw
+      {
         id: 'paw_beans',
         label: 'Toe Beans',
+        category: 'Silly & Paw',
         svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><ellipse cx="32" cy="40" rx="14" ry="11" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><circle cx="17" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="27" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="38" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="47" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/></svg>`
+      },
+      {
+        id: 'blep_cat',
+        label: 'Silly Blep',
+        category: 'Silly & Paw',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="34" r="2.5" fill="#333"/><circle cx="41" cy="34" r="2.5" fill="#333"/><path d="M29 41 Q33 48 36 41 Z" fill="#FB7185" stroke="#333" stroke-width="1.8"/></svg>`
+      },
+      {
+        id: 'derp_cat',
+        label: 'Derp Eyes',
+        category: 'Silly & Paw',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#E9D5FF" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#E9D5FF" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><circle cx="22" cy="35" r="4" fill="#FFF" stroke="#333" stroke-width="2"/><circle cx="21" cy="35" r="1.5" fill="#333"/><circle cx="42" cy="35" r="4" fill="#FFF" stroke="#333" stroke-width="2"/><circle cx="44" cy="35" r="1.5" fill="#333"/><path d="M26 43 Q32 47 38 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
+      },
+      {
+        id: 'bonk_paw_cat',
+        label: 'Bonk Paw',
+        category: 'Silly & Paw',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><ellipse cx="28" cy="38" rx="18" ry="15" fill="#FEF3C7" stroke="#333" stroke-width="2.5"/><circle cx="22" cy="35" r="2.3" fill="#333"/><circle cx="34" cy="35" r="2.3" fill="#333"/><ellipse cx="47" cy="27" rx="8" ry="6" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><text x="43" y="16" font-size="10" font-weight="bold" fill="#E15B78">!</text></svg>`
+      },
+      {
+        id: 'party_cat',
+        label: 'Party Cat',
+        category: 'Silly & Paw',
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><polygon points="32,4 22,22 42,22" fill="#F472B6" stroke="#333" stroke-width="2"/><ellipse cx="32" cy="39" rx="21" ry="17" fill="#FFF" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="36" r="2.5" fill="#333"/><circle cx="41" cy="36" r="2.5" fill="#333"/><path d="M27 43 Q32 48 37 43" fill="none" stroke="#333" stroke-width="2"/><circle cx="13" cy="20" r="2.5" fill="#38BDF8"/><circle cx="51" cy="22" r="2.5" fill="#FACC15"/></svg>`
       }
     ];
 
+    function toggleCatStickerLibrary(forceState = null) {
+      stickerLibraryOpen = typeof forceState === 'boolean' ? forceState : !stickerLibraryOpen;
+      const panel = document.getElementById('catStickerLibraryPanel');
+      const chevron = document.getElementById('libraryToggleChevron');
+      if (panel) {
+        if (stickerLibraryOpen) {
+          panel.classList.remove('hidden');
+          renderStickerLibrary();
+        } else {
+          panel.classList.add('hidden');
+        }
+      }
+      if (chevron) {
+        chevron.textContent = stickerLibraryOpen ? '▲' : '▼';
+      }
+    }
+
+    function selectStickerCategory(cat) {
+      activeStickerCategory = cat;
+      renderStickerLibrary();
+    }
+
+    function renderStickerLibrary() {
+      const tabsEl = document.getElementById('stickerCategoryTabs');
+      const gridEl = document.getElementById('stickerLibraryGrid');
+      if (!tabsEl || !gridEl) return;
+
+      tabsEl.innerHTML = STICKER_CATEGORIES.map(cat => {
+        const active = cat === activeStickerCategory;
+        const cls = active
+          ? 'bg-[#0055E5] text-white border-[#002B7F]'
+          : 'bg-white text-gray-800 border-[#8BA6D9] hover:bg-[#DCE6FA]';
+        return `
+          <button type="button" onclick="selectStickerCategory('${cat}')" class="px-2 py-0.5 rounded-xs border text-[10px] font-bold cursor-pointer transition ${cls}">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      const filtered = activeStickerCategory === 'All'
+        ? CAT_STICKERS
+        : CAT_STICKERS.filter(s => s.category === activeStickerCategory);
+
+      gridEl.innerHTML = filtered.map(st => {
+        const usedCount = Number(state.stickerUsage[st.id] || 0);
+        return `
+          <button type="button" onclick="sendCatSticker('${st.id}')" class="retro-btn p-1.5 flex flex-col items-center justify-center cursor-pointer hover:brightness-105 relative" title="${st.label} (${st.category})">
+            ${usedCount > 0 ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-[#0055E5]">×${usedCount}</span>` : ''}
+            ${st.svg}
+            <span class="text-[10px] font-medium text-gray-800 mt-0.5 truncate w-full text-center">${st.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getSpeedDialStickers(limit = 6) {
+      return [...CAT_STICKERS]
+        .map((st, originalIdx) => ({
+          ...st,
+          usage: Number(state.stickerUsage[st.id] || 0),
+          originalIdx
+        }))
+        .sort((a, b) => {
+          if (b.usage !== a.usage) return b.usage - a.usage;
+          return a.originalIdx - b.originalIdx;
+        })
+        .slice(0, limit);
+    }
+
     function renderStickerDrawer() {
       const grid = document.getElementById('stickerGrid');
-      grid.innerHTML = CAT_STICKERS.map(st => `
-        <button type="button" onclick="sendCatSticker('${st.id}')" class="retro-btn p-1.5 flex flex-col items-center justify-center cursor-pointer hover:brightness-105" title="Send ${st.label}">
+      if (!grid) return;
+      const topStickers = getSpeedDialStickers(6);
+      grid.innerHTML = topStickers.map(st => `
+        <button type="button" onclick="sendCatSticker('${st.id}')" class="retro-btn p-1.5 flex flex-col items-center justify-center cursor-pointer hover:brightness-105 relative" title="Send ${st.label} (Used ${st.usage}x)">
+          ${st.usage > 0 ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-[#CC0066]">${st.usage}♥</span>` : ''}
           ${st.svg}
-          <span class="text-[10px] font-medium text-gray-800 mt-0.5">${st.label}</span>
+          <span class="text-[10px] font-medium text-gray-800 mt-0.5 truncate w-full text-center">${st.label}</span>
         </button>
       `).join('');
+
+      if (stickerLibraryOpen) {
+        renderStickerLibrary();
+      }
     }
 
     function escapeHtml(str) {
@@ -1895,6 +2234,9 @@ END $$;</textarea>
     }
 
     async function sendCatSticker(stickerId) {
+      state.stickerUsage[stickerId] = Number(state.stickerUsage[stickerId] || 0) + 1;
+      saveLocalCache();
+      renderStickerDrawer();
       await pushChatMessage({ sender: currentRole, content: null, sticker: stickerId });
     }
 
@@ -2174,7 +2516,7 @@ END $$;</textarea>
     }
 
     // =========================================================================
-    // 8. FULLSCREEN LANDSCAPE 360° PvP SHOOTER ("MUKTIJUDDHO") — 200 HP & 5 DMG
+    // 8. FULLSCREEN LANDSCAPE 360° PvP SHOOTER ("MUKTIJUDDHO") + 5 GRENADES
     // =========================================================================
     let shooterRunning = false;
     let shooterGameOver = false;
@@ -2184,6 +2526,12 @@ END $$;</textarea>
 
     const PLAYER_MAX_HP = 200;
     const BULLET_DAMAGE = 5;
+    const MAX_GRENADES = 5;
+    const GRENADE_DAMAGE = 35;
+
+    function getGrenadeBlastRadiusPx() {
+      return Math.max(95, Math.min(arenaW, arenaH) * 0.22);
+    }
 
     const myPlayer = {
       nx: 0.14,
@@ -2192,6 +2540,7 @@ END $$;</textarea>
       speed: 240,
       hp: PLAYER_MAX_HP,
       maxHp: PLAYER_MAX_HP,
+      grenades: MAX_GRENADES,
       hitFlash: 0,
       score: 0,
       fireCooldown: 0
@@ -2211,7 +2560,11 @@ END $$;</textarea>
 
     let catObstacles = [];
     let bullets = [];
+    let grenades = [];
+    let blastRings = [];
+    let floatingTexts = [];
     let particles = [];
+    let screenShake = 0;
 
     const keysDown = {};
     let mousePos = { x: 400, y: 225, down: false };
@@ -2225,10 +2578,157 @@ END $$;</textarea>
       const myScoreEl = document.getElementById('arenaMyScore');
       const pNameEl = document.getElementById('arenaPartnerName');
       const pHpEl = document.getElementById('arenaPartnerHp');
+      const gCountEl = document.getElementById('arenaGrenadeCount');
+      const gBtnEl = document.getElementById('throwGrenadeBtn');
+
       if (myHpEl) myHpEl.textContent = Math.max(0, myPlayer.hp);
       if (myScoreEl) myScoreEl.textContent = myPlayer.score;
       if (pNameEl) pNameEl.textContent = getPersonName(currentRole === 'Him' ? 'Her' : 'Him');
       if (pHpEl) pHpEl.textContent = Math.max(0, partnerPlayer.hp);
+      if (gCountEl) gCountEl.textContent = Math.max(0, myPlayer.grenades);
+      if (gBtnEl) gBtnEl.disabled = myPlayer.grenades <= 0 || shooterGameOver;
+    }
+
+    function throwGrenade() {
+      if (!shooterRunning || shooterGameOver) return;
+      if (myPlayer.grenades <= 0) {
+        showToast('No grenades left!', '💣');
+        return;
+      }
+
+      ensureSharedAudioReady();
+      myPlayer.grenades -= 1;
+      updateArenaHud();
+
+      const startX = myPlayer.nx * arenaW + Math.cos(myPlayer.angle) * 24;
+      const startY = myPlayer.ny * arenaH + Math.sin(myPlayer.angle) * 24;
+      const flightDuration = 0.85;
+
+      grenades.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(myPlayer.angle) * 390,
+        vy: Math.sin(myPlayer.angle) * 390,
+        timer: flightDuration,
+        maxTimer: flightDuration,
+        owner: currentRole,
+        isRemote: false
+      });
+
+      sendArenaEvent('grenade_throw', {
+        role: currentRole,
+        nx: startX / arenaW,
+        ny: startY / arenaH,
+        angle: myPlayer.angle,
+        timer: flightDuration
+      });
+    }
+
+    function detonateGrenadeVisual(ex, ey) {
+      playSoundEffect('grenadeBlast');
+      screenShake = 12;
+      blastRings.push({
+        x: ex,
+        y: ey,
+        maxRadius: getGrenadeBlastRadiusPx(),
+        life: 1.0
+      });
+
+      const boomEmojis = ['💥', '🔥', '💣', '✨'];
+      for (let i = 0; i < 16; i++) {
+        const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
+        const spd = 90 + Math.random() * 190;
+        particles.push({
+          x: ex,
+          y: ey,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          emoji: boomEmojis[i % boomEmojis.length]
+        });
+      }
+    }
+
+    function resolveGrenadeExplosion(g) {
+      const ex = g.x;
+      const ey = g.y;
+      const radiusPx = getGrenadeBlastRadiusPx();
+      detonateGrenadeVisual(ex, ey);
+
+      if (!g.isRemote) {
+        sendArenaEvent('grenade_explode', {
+          role: currentRole,
+          nx: ex / arenaW,
+          ny: ey / arenaH
+        });
+
+        // Check damage to Opponent Player within blast radius (35 DMG)
+        const oppX = partnerPlayer.nx * arenaW;
+        const oppY = partnerPlayer.ny * arenaH;
+        if (partnerPlayer.hp > 0 && Math.hypot(oppX - ex, oppY - ey) <= radiusPx) {
+          partnerPlayer.hp = Math.max(0, partnerPlayer.hp - GRENADE_DAMAGE);
+          partnerPlayer.hitFlash = 8;
+          floatingTexts.push({
+            x: oppX,
+            y: oppY - 18,
+            text: `-${GRENADE_DAMAGE} DMG`,
+            color: '#FBBF24',
+            life: 1.05
+          });
+          updateArenaHud();
+
+          sendArenaEvent('player_hit', {
+            targetRole: partnerPlayer.role,
+            attackerRole: currentRole,
+            newHp: partnerPlayer.hp
+          });
+
+          if (partnerPlayer.hp <= 0) {
+            spawnHeartParticles(oppX, oppY);
+            playSoundEffect('gameOver');
+            triggerMuktijuddhoGameOver(currentRole, true);
+          }
+        }
+
+        // Check damage to Self if standing too close to blast radius (35 DMG)
+        const myX = myPlayer.nx * arenaW;
+        const myY = myPlayer.ny * arenaH;
+        if (!shooterGameOver && myPlayer.hp > 0 && Math.hypot(myX - ex, myY - ey) <= radiusPx) {
+          myPlayer.hp = Math.max(0, myPlayer.hp - GRENADE_DAMAGE);
+          myPlayer.hitFlash = 8;
+          floatingTexts.push({
+            x: myX,
+            y: myY - 18,
+            text: `-${GRENADE_DAMAGE} DMG`,
+            color: '#FCA5A5',
+            life: 1.05
+          });
+          updateArenaHud();
+
+          if (myPlayer.hp <= 0) {
+            spawnHeartParticles(myX, myY);
+            playSoundEffect('gameOver');
+            const winnerRole = currentRole === 'Him' ? 'Her' : 'Him';
+            triggerMuktijuddhoGameOver(winnerRole, true);
+          }
+        }
+
+        // Check damage to Cat Cover Obstacles within blast radius
+        for (const cat of catObstacles) {
+          if (cat.hp <= 0) continue;
+          const cx = cat.nx * arenaW;
+          const cy = cat.ny * arenaH;
+          if (Math.hypot(cx - ex, cy - ey) <= radiusPx) {
+            cat.hp = Math.max(0, cat.hp - 12);
+            cat.hitFlash = 7;
+            if (cat.hp === 0) {
+              playSoundEffect('catMeow');
+              spawnHeartParticles(cx, cy);
+            }
+            sendArenaEvent('cat_hit', { id: cat.id, hp: cat.hp });
+          }
+        }
+      }
     }
 
     function initCatObstacles() {
@@ -2274,6 +2774,7 @@ END $$;</textarea>
       myPlayer.ny = 0.5;
       myPlayer.angle = currentRole === 'Him' ? 0 : Math.PI;
       myPlayer.hp = PLAYER_MAX_HP;
+      myPlayer.grenades = MAX_GRENADES;
 
       partnerPlayer.role = partnerRole;
       partnerPlayer.nx = partnerRole === 'Him' ? 0.12 : 0.88;
@@ -2281,7 +2782,11 @@ END $$;</textarea>
       partnerPlayer.hp = PLAYER_MAX_HP;
 
       bullets = [];
+      grenades = [];
+      blastRings = [];
+      floatingTexts = [];
       particles = [];
+      screenShake = 0;
       initCatObstacles();
       updateArenaHud();
     }
@@ -2290,6 +2795,7 @@ END $$;</textarea>
       if (shooterGameOver) return;
       shooterGameOver = true;
       mousePos.down = false;
+      playSoundEffect('gameOver');
 
       const winnerName = getPersonName(winnerRole);
       const loserName = getPersonName(winnerRole === 'Him' ? 'Her' : 'Him');
@@ -2323,6 +2829,7 @@ END $$;</textarea>
     }
 
     function openShooterGame() {
+      ensureSharedAudioReady();
       const overlay = document.getElementById('shooterOverlay');
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
@@ -2373,7 +2880,7 @@ END $$;</textarea>
     function respawnCatsManual() {
       resetMuktijuddhoRoundState();
       sendArenaEvent('respawn_cats', {});
-      showToast('New Muktijuddho duel started! Both players at 200 HP.', '⚔️');
+      showToast('New Muktijuddho duel! 200 HP & 5 Grenades ready.', '⚔️');
     }
 
     let lastBroadcastTime = 0;
@@ -2443,6 +2950,8 @@ END $$;</textarea>
     }
 
     function updateShooter(dt, now) {
+      if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 36);
+
       if (shooterGameOver) {
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
@@ -2450,6 +2959,10 @@ END $$;</textarea>
           p.y += p.vy * dt;
           p.life -= dt * 1.4;
           if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = blastRings.length - 1; i >= 0; i--) {
+          blastRings[i].life -= dt * 2.2;
+          if (blastRings[i].life <= 0) blastRings.splice(i, 1);
         }
         return;
       }
@@ -2530,6 +3043,23 @@ END $$;</textarea>
         });
       }
 
+      // Update active thrown grenades
+      for (let i = grenades.length - 1; i >= 0; i--) {
+        const g = grenades[i];
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        g.vx *= Math.pow(0.25, dt);
+        g.vy *= Math.pow(0.25, dt);
+        g.x = Math.min(arenaW - 14, Math.max(14, g.x));
+        g.y = Math.min(arenaH - 14, Math.max(14, g.y));
+        g.timer -= dt;
+
+        if (g.timer <= 0) {
+          grenades.splice(i, 1);
+          resolveGrenadeExplosion(g);
+        }
+      }
+
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         b.x += b.vx * dt;
@@ -2560,8 +3090,8 @@ END $$;</textarea>
           });
 
           if (partnerPlayer.hp <= 0) {
-            playSoundEffect('catMeow');
             spawnHeartParticles(oppX, oppY);
+            playSoundEffect('gameOver');
             triggerMuktijuddhoGameOver(currentRole, true);
           }
         }
@@ -2605,6 +3135,18 @@ END $$;</textarea>
         if (cat.hitFlash > 0) cat.hitFlash--;
       }
 
+      for (let i = blastRings.length - 1; i >= 0; i--) {
+        blastRings[i].life -= dt * 2.2;
+        if (blastRings[i].life <= 0) blastRings.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 34 * dt;
+        ft.life -= dt * 1.1;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt;
@@ -2630,6 +3172,13 @@ END $$;</textarea>
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
+      ctx.save();
+      if (screenShake > 0) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(sx, sy);
+      }
+
       const grad = ctx.createLinearGradient(0, 0, arenaW, arenaH);
       grad.addColorStop(0, '#252131');
       grad.addColorStop(0.5, '#2E2638');
@@ -2645,6 +3194,22 @@ END $$;</textarea>
       }
       for (let y = 0; y < arenaH; y += gridStep) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(arenaW, y); ctx.stroke();
+      }
+
+      // Draw Grenade Blast Radius Rings
+      for (const ring of blastRings) {
+        const progress = 1 - ring.life;
+        const curR = ring.maxRadius * (0.35 + 0.65 * progress);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ring.life * 0.75);
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.22)';
+        ctx.strokeStyle = '#F97316';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, curR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       }
 
       const catRadius = Math.min(arenaW, arenaH) * 0.052;
@@ -2731,6 +3296,37 @@ END $$;</textarea>
         ctx.restore();
       }
 
+      // Draw In-Flight Grenades + Blast Radius Preview
+      const blastR = getGrenadeBlastRadiusPx();
+      for (const g of grenades) {
+        ctx.save();
+        ctx.translate(g.x, g.y);
+
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.28)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, blastR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const pulse = 1 + 0.2 * Math.sin(g.timer * 24);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#FBBF24';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.arc(4, -5, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       if (partnerPlayer.hp > 0) {
         drawShooterPlayer(
           ctx,
@@ -2752,7 +3348,7 @@ END $$;</textarea>
           myPlayer.nx * arenaW,
           myPlayer.ny * arenaH,
           myPlayer.angle,
-          `${getPersonName(currentRole)} (${myPlayer.hp} HP)`,
+          `${getPersonName(currentRole)} (${myPlayer.hp} HP • 💣${myPlayer.grenades})`,
           currentRole === 'Him' ? '#3B82F6' : '#EC4899',
           currentRole === 'Him' ? 'himPng' : 'herPng',
           myPlayer.hp,
@@ -2773,6 +3369,16 @@ END $$;</textarea>
         ctx.restore();
       }
 
+      for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
       for (const p of particles) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life);
@@ -2780,6 +3386,8 @@ END $$;</textarea>
         ctx.fillText(p.emoji, p.x, p.y);
         ctx.restore();
       }
+
+      ctx.restore();
     }
 
     function drawShooterPlayer(ctx, x, y, angle, label, color, spriteKey, hp = 200, maxHp = 200, hitFlash = 0) {
@@ -2858,6 +3466,9 @@ END $$;</textarea>
     // 9. SHOOTER KEYBOARD, MOUSE, ORIENTATION & DUAL TOUCH JOYSTICK LISTENERS
     // =========================================================================
     window.addEventListener('keydown', e => {
+      if (!keysDown[e.code] && e.code === 'KeyG' && shooterRunning) {
+        throwGrenade();
+      }
       keysDown[e.code] = true;
     });
     window.addEventListener('keyup', e => {
@@ -2880,6 +3491,7 @@ END $$;</textarea>
       mousePos.y = e.clientY - rect.top;
     });
     shooterCanvasEl.addEventListener('mousedown', e => {
+      ensureSharedAudioReady();
       const rect = shooterCanvasEl.getBoundingClientRect();
       mousePos.x = e.clientX - rect.left;
       mousePos.y = e.clientY - rect.top;
@@ -2896,6 +3508,7 @@ END $$;</textarea>
 
       zone.addEventListener('touchstart', e => {
         e.preventDefault();
+        ensureSharedAudioReady();
         const t = e.changedTouches[0];
         activeTouchId = t.identifier;
         stateObj.active = true;
