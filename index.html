@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Our Little Universe • Since May 24, 2024</title>
+  <title>kittenkeeeps • Ragib & Tanha</title>
   
   <!-- Google Fonts: Cormorant Garamond (Romantic Serif), Plus Jakarta Sans (Clean UI), VT323 & Tahoma fallback (Retro 2004 Chat) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,29 +59,70 @@
         radial-gradient(circle at 88% 85%, rgba(220, 229, 221, 0.5) 0%, transparent 45%);
       color: #2D2A2E;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    @keyframes floatHeartUp {
-      0% {
-        opacity: 1;
-        transform: translateY(0) scale(0.7) rotate(-8deg);
-      }
-      50% {
-        opacity: 0.95;
-        transform: translateY(-65px) scale(1.2) rotate(8deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-135px) scale(1.4) rotate(-5deg);
-      }
+    /* Distinct & Aesthetic Affection Particle Animations */
+    @keyframes hugEmbraceRipple {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.3); }
+      60% { opacity: 0.65; transform: translate(-50%, -50%) scale(2.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.1); }
     }
 
-    .floating-emoji {
+    @keyframes kissPopFloat {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(-18deg); }
+      45% { opacity: 1; transform: translate(-50%, -95px) scale(1.45) rotate(12deg); }
+      100% { opacity: 0; transform: translate(-50%, -165px) scale(1.15) rotate(-8deg); }
+    }
+
+    @keyframes missDreamFloat {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6) translateX(0px); }
+      35% { opacity: 1; transform: translate(-50%, -85px) scale(1.2) translateX(-12px); }
+      70% { opacity: 0.9; transform: translate(-50%, -135px) scale(1.1) translateX(12px); }
+      100% { opacity: 0; transform: translate(-50%, -185px) scale(0.9) translateX(0px); }
+    }
+
+    @keyframes loveBurstParticle {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.35) rotate(25deg); }
+    }
+
+    .fx-hug-ring {
       position: fixed;
       pointer-events: none;
       z-index: 9999;
-      font-size: 2rem;
-      animation: floatHeartUp 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      border: 4px solid #F59E0B;
+      background: radial-gradient(circle, rgba(254, 243, 199, 0.55) 0%, rgba(251, 191, 36, 0) 70%);
+      animation: hugEmbraceRipple 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .fx-kiss-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 2.1rem;
+      filter: drop-shadow(0 4px 10px rgba(225, 91, 120, 0.35));
+      animation: kissPopFloat 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .fx-miss-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.9rem;
+      filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.3));
+      animation: missDreamFloat 1.65s ease-out forwards;
+    }
+
+    .fx-love-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.55rem;
+      animation: loveBurstParticle 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     /* 2004 Retro MSN / Yahoo Messenger Window Styling */
@@ -117,7 +158,7 @@
     }
 
     .retro-scrollbar::-webkit-scrollbar {
-      width: 14px;
+      width: 10px;
     }
     .retro-scrollbar::-webkit-scrollbar-track {
       background: #F1EFE2;
@@ -129,7 +170,17 @@
       border-radius: 2px;
     }
 
-    /* Portrait orientation warning when opening fullscreen horizontal game on mobile */
+    /* Fullscreen Muktijuddho Overlay: Guarantee HUDs & Joysticks always stay visible in Landscape */
+    #shooterOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      height: 100vh;
+      z-index: 9990;
+      overflow: hidden;
+    }
+
     @media screen and (orientation: portrait) and (max-width: 900px) {
       #portraitHint {
         display: flex !important;
@@ -140,119 +191,137 @@
 <body class="font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-roseSoft selection:text-charcoal">
 
   <!-- Toast Notification Banner -->
-  <div id="toastBanner" class="fixed top-4 right-4 z-50 pointer-events-none opacity-0 translate-y-[-12px] transition-all duration-300">
-    <div class="bg-white/95 backdrop-blur-md border border-roseSoft px-4 py-2.5 rounded-2xl shadow-soft flex items-center gap-2.5 text-sm font-medium text-charcoal">
-      <span id="toastIcon" class="text-lg">💖</span>
+  <div id="toastBanner" class="fixed top-3 right-3 left-3 sm:left-auto z-50 pointer-events-none opacity-0 translate-y-[-12px] transition-all duration-300 flex justify-center sm:justify-end">
+    <div class="bg-white/95 backdrop-blur-md border border-roseSoft px-4 py-2 rounded-2xl shadow-soft flex items-center gap-2 text-xs sm:text-sm font-medium text-charcoal">
+      <span id="toastIcon" class="text-base">💖</span>
       <span id="toastText">Synced with love!</span>
     </div>
   </div>
 
   <!-- MAIN CONTAINER -->
-  <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-7">
+  <div class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-7 flex flex-col gap-5 sm:gap-7">
 
     <!-- ===================================================================== -->
-    <!-- 1. TOP HEADER: RELATIONSHIP LIVE TIMER (SINCE MAY 24, 2024) + ROLE    -->
+    <!-- 1. TOP HEADER: KITTENKEEEPS + COMPACT 1-LINE LIVE TIMER + ROLE        -->
     <!-- ===================================================================== -->
-    <header class="bg-white/80 backdrop-blur-md border border-roseSoft/50 rounded-3xl p-5 sm:p-7 shadow-soft">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-roseSoft/30">
-        <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blush/80 text-roseDeep text-xs font-semibold tracking-wide uppercase mb-1.5">
-            <span>♥</span>
-            <span>Together Since May 24, 2024</span>
+    <header class="bg-white/85 backdrop-blur-md border border-roseSoft/50 rounded-3xl p-4 sm:p-6 shadow-soft">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3.5 border-b border-roseSoft/30">
+        <div class="flex items-center justify-between sm:block">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blush/80 text-roseDeep text-[11px] font-semibold tracking-wide uppercase mb-1">
+              <span>🐾</span>
+              <span>Ragib &amp; Tanha • May 24, 2024</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-tight lowercase">
+              kittenkeeeps
+            </h1>
           </div>
-          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-tight">
-            Our Little Universe
-          </h1>
+
+          <!-- Compact Sync Dot on Mobile -->
+          <div id="syncBadgeMobile" class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sage/60 text-charcoal text-[11px] font-medium">
+            <span id="syncDotMobile" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="syncLabelMobile">Live</span>
+          </div>
         </div>
 
-        <!-- Identity Selector + Online Sync Badge -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sage/60 text-charcoal text-xs font-medium">
+        <!-- Identity Selector ("I am: Him / Her") + Desktop Sync Badge -->
+        <div class="flex items-center justify-between sm:justify-end gap-2.5">
+          <div id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sage/60 text-charcoal text-xs font-medium">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span id="syncLabel">Connecting...</span>
           </div>
 
-          <div class="bg-cream border border-roseSoft/60 p-1 rounded-full flex items-center text-xs font-semibold">
+          <div class="w-full sm:w-auto bg-cream border border-roseSoft/60 p-1 rounded-full flex items-center justify-between sm:justify-start text-xs font-semibold">
             <span class="px-2.5 text-muted">I am:</span>
-            <button id="roleBtnHim" onclick="setRole('Him')" class="px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
-              💙 Him
-            </button>
-            <button id="roleBtnHer" onclick="setRole('Her')" class="px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
-              🩷 Her
-            </button>
+            <div class="flex items-center gap-1">
+              <button id="roleBtnHim" onclick="setRole('Him')" class="px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+                💙 Him (Ragib)
+              </button>
+              <button id="roleBtnHer" onclick="setRole('Her')" class="px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+                🩷 Her (Tanha)
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Live Ticking Days / Hours / Minutes / Seconds Counter -->
-      <div class="pt-5">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
-          <div class="bg-cream/90 border border-roseSoft/40 rounded-2xl p-3.5 sm:p-4">
-            <div id="timerDays" class="font-serif text-3xl sm:text-5xl font-bold text-roseDeep tabular-nums">0</div>
-            <div class="text-xs uppercase tracking-widest text-muted font-semibold mt-1">Days</div>
+      <!-- Compact Single-Line Aesthetic Timer (Fits 1 Line on Mobile & Desktop) -->
+      <div class="pt-3.5">
+        <div class="grid grid-cols-4 gap-1.5 sm:gap-3 text-center">
+          <div class="bg-gradient-to-b from-cream to-blush/35 border border-roseSoft/45 rounded-2xl py-2 px-1 sm:py-2.5 sm:px-3 shadow-card">
+            <div id="timerDays" class="font-serif text-xl sm:text-3xl font-bold text-roseDeep tabular-nums leading-none">0</div>
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-muted font-semibold mt-1">Days</div>
           </div>
-          <div class="bg-cream/90 border border-roseSoft/40 rounded-2xl p-3.5 sm:p-4">
-            <div id="timerHours" class="font-serif text-3xl sm:text-5xl font-bold text-charcoal tabular-nums">00</div>
-            <div class="text-xs uppercase tracking-widest text-muted font-semibold mt-1">Hours</div>
+          <div class="bg-gradient-to-b from-cream to-blush/25 border border-roseSoft/40 rounded-2xl py-2 px-1 sm:py-2.5 sm:px-3 shadow-card">
+            <div id="timerHours" class="font-serif text-xl sm:text-3xl font-bold text-charcoal tabular-nums leading-none">00</div>
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-muted font-semibold mt-1">Hours</div>
           </div>
-          <div class="bg-cream/90 border border-roseSoft/40 rounded-2xl p-3.5 sm:p-4">
-            <div id="timerMinutes" class="font-serif text-3xl sm:text-5xl font-bold text-charcoal tabular-nums">00</div>
-            <div class="text-xs uppercase tracking-widest text-muted font-semibold mt-1">Minutes</div>
+          <div class="bg-gradient-to-b from-cream to-blush/25 border border-roseSoft/40 rounded-2xl py-2 px-1 sm:py-2.5 sm:px-3 shadow-card">
+            <div id="timerMinutes" class="font-serif text-xl sm:text-3xl font-bold text-charcoal tabular-nums leading-none">00</div>
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-muted font-semibold mt-1">Mins</div>
           </div>
-          <div class="bg-blush/55 border border-roseSoft/60 rounded-2xl p-3.5 sm:p-4">
-            <div id="timerSeconds" class="font-serif text-3xl sm:text-5xl font-bold text-roseDeep tabular-nums">00</div>
-            <div class="text-xs uppercase tracking-widest text-roseDeep font-semibold mt-1">Seconds</div>
+          <div class="bg-gradient-to-b from-blush/70 to-roseSoft/30 border border-roseSoft/70 rounded-2xl py-2 px-1 sm:py-2.5 sm:px-3 shadow-card">
+            <div id="timerSeconds" class="font-serif text-xl sm:text-3xl font-bold text-roseDeep tabular-nums leading-none">00</div>
+            <div class="text-[9px] sm:text-[11px] uppercase tracking-wider text-roseDeep font-semibold mt-1">Secs</div>
           </div>
         </div>
       </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- 2. SYNCED AFFECTION BUTTONS: SEND HUG, SEND KISS, I MISS U            -->
+    <!-- 2. SYNCED AFFECTION BUTTONS: HUG, KISS (💋), I MISS U, I LOVE U        -->
     <!-- ===================================================================== -->
-    <section aria-label="Send Affection">
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h2 class="font-serif text-2xl font-semibold text-charcoal">Send Instant Love</h2>
-        <span class="text-xs text-muted">Synced live &amp; saved forever online</span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <section aria-label="Affection Counters">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
         <!-- Send Hug -->
-        <button onclick="sendAffection('hugs', '🤗', event)" class="group bg-white hover:bg-blush/40 active:scale-[0.98] border border-roseSoft/60 rounded-3xl p-5 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
+        <button onclick="sendAffection('hugs', '🤗', event)" class="group relative overflow-hidden bg-white hover:bg-amber-50/70 active:scale-[0.96] border border-amber-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
           <div>
-            <div class="text-2xl mb-1 group-hover:scale-110 transition-transform inline-block">🤗</div>
-            <div class="font-serif text-xl font-bold text-charcoal">Send Hug</div>
-            <div class="text-xs text-muted">Warm squeeze across miles</div>
+            <div class="text-xl sm:text-2xl mb-0.5 group-hover:scale-110 transition-transform inline-block">🤗</div>
+            <div class="font-serif text-lg sm:text-xl font-bold text-charcoal leading-tight">Send Hug</div>
+            <div class="text-[11px] text-muted">Warm squeeze</div>
           </div>
           <div class="text-right">
-            <div id="countHugs" class="font-serif text-3xl font-bold text-roseDeep tabular-nums">0</div>
-            <div class="text-[11px] font-medium text-muted uppercase tracking-wider">Total Hugs</div>
+            <div id="countHugs" class="font-serif text-2xl sm:text-3xl font-bold text-amber-600 tabular-nums">0</div>
+            <div class="text-[10px] font-semibold text-muted uppercase tracking-wider">Hugs</div>
           </div>
         </button>
 
-        <!-- Send Kiss -->
-        <button onclick="sendAffection('kisses', '😘', event)" class="group bg-white hover:bg-blush/40 active:scale-[0.98] border border-roseSoft/60 rounded-3xl p-5 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
+        <!-- Send Kiss (💋) -->
+        <button onclick="sendAffection('kisses', '💋', event)" class="group relative overflow-hidden bg-white hover:bg-rose-50/80 active:scale-[0.96] border border-roseSoft/70 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
           <div>
-            <div class="text-2xl mb-1 group-hover:scale-110 transition-transform inline-block">😘</div>
-            <div class="font-serif text-xl font-bold text-charcoal">Send Kiss</div>
-            <div class="text-xs text-muted">Sweetest forehead kiss</div>
+            <div class="text-xl sm:text-2xl mb-0.5 group-hover:scale-110 transition-transform inline-block">💋</div>
+            <div class="font-serif text-lg sm:text-xl font-bold text-charcoal leading-tight">Send Kiss</div>
+            <div class="text-[11px] text-muted">Sweetest kiss</div>
           </div>
           <div class="text-right">
-            <div id="countKisses" class="font-serif text-3xl font-bold text-roseDeep tabular-nums">0</div>
-            <div class="text-[11px] font-medium text-muted uppercase tracking-wider">Total Kisses</div>
+            <div id="countKisses" class="font-serif text-2xl sm:text-3xl font-bold text-roseDeep tabular-nums">0</div>
+            <div class="text-[10px] font-semibold text-muted uppercase tracking-wider">Kisses</div>
           </div>
         </button>
 
         <!-- I Miss U -->
-        <button onclick="sendAffection('miss_you', '💭', event)" class="group bg-white hover:bg-blush/40 active:scale-[0.98] border border-roseSoft/60 rounded-3xl p-5 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
+        <button onclick="sendAffection('miss_you', '🥺', event)" class="group relative overflow-hidden bg-white hover:bg-indigo-50/70 active:scale-[0.96] border border-indigo-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
           <div>
-            <div class="text-2xl mb-1 group-hover:scale-110 transition-transform inline-block">🥺</div>
-            <div class="font-serif text-xl font-bold text-charcoal">I Miss U</div>
-            <div class="text-xs text-muted">Thinking of you right now</div>
+            <div class="text-xl sm:text-2xl mb-0.5 group-hover:scale-110 transition-transform inline-block">🥺</div>
+            <div class="font-serif text-lg sm:text-xl font-bold text-charcoal leading-tight">I Miss U</div>
+            <div class="text-[11px] text-muted">Thinking of u</div>
           </div>
           <div class="text-right">
-            <div id="countMissYou" class="font-serif text-3xl font-bold text-roseDeep tabular-nums">0</div>
-            <div class="text-[11px] font-medium text-muted uppercase tracking-wider">Miss You's</div>
+            <div id="countMissYou" class="font-serif text-2xl sm:text-3xl font-bold text-indigo-600 tabular-nums">0</div>
+            <div class="text-[10px] font-semibold text-muted uppercase tracking-wider">Miss U</div>
+          </div>
+        </button>
+
+        <!-- I Love U -->
+        <button onclick="sendAffection('love_you', '💖', event)" class="group relative overflow-hidden bg-gradient-to-br from-white to-blush/55 hover:from-blush/40 hover:to-roseSoft/35 active:scale-[0.96] border border-roseDeep/40 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-xl sm:text-2xl mb-0.5 group-hover:scale-110 transition-transform inline-block">💖</div>
+            <div class="font-serif text-lg sm:text-xl font-bold text-roseDeep leading-tight">I Love U</div>
+            <div class="text-[11px] text-muted">Forever &amp; always</div>
+          </div>
+          <div class="text-right">
+            <div id="countLoveYou" class="font-serif text-2xl sm:text-3xl font-bold text-roseDeep tabular-nums">0</div>
+            <div class="text-[10px] font-semibold text-roseDeep/80 uppercase tracking-wider">Love U</div>
           </div>
         </button>
       </div>
@@ -261,15 +330,15 @@
     <!-- ===================================================================== -->
     <!-- 3. TWO-COLUMN LOWER GRID: 2004 RETRO CAT CHAT + MULTIPLAYER GAMES     -->
     <!-- ===================================================================== -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
-      <!-- LEFT (7 Cols): 2004 RETRO CHATBOX WITH CAT STICKERS -->
+      <!-- LEFT (7 Cols): 2004 RETRO CHATBOX WITH SENDER RIGHT & RECEIVER LEFT -->
       <section class="lg:col-span-7 retro-window overflow-hidden">
         <!-- Classic 2004 XP / MSN Titlebar -->
         <div class="retro-titlebar px-3 py-1.5 flex items-center justify-between select-none">
           <div class="flex items-center gap-2 text-xs sm:text-sm font-bold tracking-tight">
             <span class="inline-block bg-white/20 px-1.5 py-0.5 rounded text-xs">🐱</span>
-            <span>PurrMessenger 2004 — Him &amp; Her (Online)</span>
+            <span>PurrMessenger 2004 — Ragib &amp; Tanha</span>
           </div>
           <div class="flex items-center gap-1">
             <span class="w-5 h-5 rounded-sm bg-[#245DDA] border border-white/70 flex items-center justify-center text-[11px] font-bold">_</span>
@@ -286,20 +355,20 @@
             <span><u>A</u>ctions</span>
             <span><u>C</u>at Stickers</span>
           </div>
-          <span class="text-[#0055E5] font-semibold">History: Always Saved ✓</span>
+          <span class="text-[#0055E5] font-semibold">Saved Forever ✓</span>
         </div>
 
-        <!-- Chat Transcript Area -->
-        <div id="retroChatLog" class="bg-white m-2.5 mb-2 h-80 sm:h-96 overflow-y-auto retro-scrollbar border-2 border-t-[#7F9DB9] border-l-[#7F9DB9] border-r-[#E3E9EF] border-b-[#E3E9EF] p-3 flex flex-col gap-2.5 text-[13px]">
+        <!-- Chat Transcript Area (Sender on Right, Receiver on Left) -->
+        <div id="retroChatLog" class="bg-white m-2 sm:m-2.5 mb-2 h-80 sm:h-96 overflow-y-auto retro-scrollbar border-2 border-t-[#7F9DB9] border-l-[#7F9DB9] border-r-[#E3E9EF] border-b-[#E3E9EF] p-2.5 sm:p-3 flex flex-col gap-2 text-[13px]">
           <div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1 px-2 rounded">
-            *** Welcome to PurrMessenger 2004! Every message &amp; cat sticker is saved forever. ***
+            *** Welcome to PurrMessenger 2004! Ragib &amp; Tanha's chat is saved forever. ***
           </div>
         </div>
 
         <!-- Cat Sticker Drawer (6 Custom Cute Cat Stickers) -->
-        <div id="catStickerDrawer" class="mx-2.5 mb-2 p-2 bg-[#F5F4EA] border border-[#ACA899] rounded-sm">
+        <div id="catStickerDrawer" class="mx-2 sm:mx-2.5 mb-2 p-2 bg-[#F5F4EA] border border-[#ACA899] rounded-sm">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-bold text-[#003C74]">🐾 Click a Cat Sticker to send immediately:</span>
+            <span class="text-[11px] font-bold text-[#003C74]">🐾 Tap a Cat Sticker to send:</span>
             <span class="text-[10px] text-gray-500">2004 Edition</span>
           </div>
           <div id="stickerGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
@@ -308,11 +377,11 @@
         </div>
 
         <!-- Message Input Bar -->
-        <form onsubmit="handleSendMessage(event)" class="p-2.5 pt-1 flex items-center gap-2">
+        <form onsubmit="handleSendMessage(event)" class="p-2 sm:p-2.5 pt-1 flex items-center gap-2">
           <input
             id="retroChatInput"
             type="text"
-            placeholder="Type a sweet message like it's 2004..."
+            placeholder="Write a message to your favorite person..."
             autocomplete="off"
             class="flex-1 bg-white px-2.5 py-2 text-[13px] border-2 border-t-[#7F9DB9] border-l-[#7F9DB9] border-r-[#E3E9EF] border-b-[#E3E9EF] focus:outline-none"
           />
@@ -322,29 +391,29 @@
         </form>
       </section>
 
-      <!-- RIGHT (5 Cols): MULTIPLAYER GAMES (TIC-TAC-TOE + 360° CAT COVER SHOOTER) -->
-      <section class="lg:col-span-5 flex flex-col gap-6">
+      <!-- RIGHT (5 Cols): MULTIPLAYER GAMES (TIC-TAC-TOE + MUKTIJUDDHO + HISTORY) -->
+      <section class="lg:col-span-5 flex flex-col gap-5">
 
         <!-- CARD A: MULTIPLAYER TIC-TAC-TOE -->
-        <div class="bg-white/90 backdrop-blur-md border border-roseSoft/60 rounded-3xl p-5 shadow-card">
+        <div class="bg-white/90 backdrop-blur-md border border-roseSoft/60 rounded-3xl p-4 sm:p-5 shadow-card">
           <div class="flex items-center justify-between mb-3">
             <div>
               <h3 class="font-serif text-2xl font-bold text-charcoal">Tic-Tac-Toe</h3>
-              <p class="text-xs text-muted">Live synced multiplayer board</p>
+              <p class="text-xs text-muted">Ragib vs Tanha live board</p>
             </div>
-            <div class="flex items-center gap-2 text-xs font-semibold">
-              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">💙 Him: <span id="tttScoreHim">0</span></span>
-              <span class="px-2.5 py-1 rounded-full bg-pink-50 text-roseDeep">🩷 Her: <span id="tttScoreHer">0</span></span>
+            <div class="flex items-center gap-1.5 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">💙 Ragib: <span id="tttScoreHim">0</span></span>
+              <span class="px-2.5 py-1 rounded-full bg-pink-50 text-roseDeep">🩷 Tanha: <span id="tttScoreHer">0</span></span>
             </div>
           </div>
 
           <!-- Turn Status Pill -->
           <div id="tttStatusBanner" class="mb-3 px-3 py-2 rounded-2xl bg-cream border border-roseSoft/40 text-center text-xs font-semibold text-charcoal">
-            Turn: 💙 Him (X)
+            Turn: 💙 Ragib (X)
           </div>
 
           <!-- 3x3 Board -->
-          <div id="tttBoard" class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto my-2">
+          <div id="tttBoard" class="grid grid-cols-3 gap-2.5 max-w-[250px] mx-auto my-2">
             <!-- 9 cells generated via JS -->
           </div>
 
@@ -355,43 +424,107 @@
           </div>
         </div>
 
-        <!-- CARD B: 360° CAT COVER ARENA LAUNCHER -->
-        <div class="bg-gradient-to-br from-white to-blush/45 border border-roseSoft/70 rounded-3xl p-5 shadow-soft">
+        <!-- CARD B: MUKTIJUDDHO 360° ARENA LAUNCHER -->
+        <div class="bg-gradient-to-br from-white to-blush/45 border border-roseSoft/70 rounded-3xl p-4 sm:p-5 shadow-soft">
           <div class="flex items-start justify-between gap-3">
             <div>
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-roseDeep/10 text-roseDeep text-[11px] font-bold uppercase tracking-wider mb-1">
-                Fullscreen Horizontal • 360°
+                Fullscreen Landscape • 360°
               </span>
-              <h3 class="font-serif text-2xl font-bold text-charcoal">Cat Cover 360° Arena</h3>
+              <h3 class="font-serif text-2xl font-bold text-charcoal">Muktijuddho</h3>
               <p class="text-xs text-muted mt-1 leading-relaxed">
-                Move 360° and shoot 360° in fullscreen landscape! Hide behind cute destructible cat cover obstacles—every hit chips them away with flying hearts.
+                Move 360° &amp; shoot 360° in fullscreen landscape! Take cover behind tanky 500% HP cat obstacles and battle together.
               </p>
             </div>
-            <div class="text-3xl select-none">🐾</div>
+            <div class="text-3xl select-none">⚔️</div>
           </div>
 
-          <button onclick="openShooterGame()" class="mt-4 w-full py-3 px-4 rounded-2xl bg-roseDeep hover:bg-rose-600 active:scale-[0.99] text-white font-semibold text-sm shadow-soft transition flex items-center justify-center gap-2 cursor-pointer">
-            <span>🎮</span>
-            <span>Launch Fullscreen 360° Shooter</span>
-          </button>
+          <div class="mt-4 flex flex-col sm:flex-row gap-2">
+            <button onclick="openShooterGame()" class="flex-1 py-3 px-4 rounded-2xl bg-roseDeep hover:bg-rose-600 active:scale-[0.98] text-white font-semibold text-sm shadow-soft transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>🎮</span>
+              <span>Play Muktijuddho</span>
+            </button>
+            <button onclick="toggleHistoryModal(true)" class="py-3 px-4 rounded-2xl bg-white hover:bg-cream active:scale-[0.98] text-charcoal border border-roseSoft/70 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>🏆</span>
+              <span>History &amp; Stats</span>
+            </button>
+          </div>
         </div>
 
       </section>
     </div>
   </div>
 
-  <!-- Minimal Footer with Discrete DB Setup Helper -->
-  <footer class="w-full max-w-5xl mx-auto px-4 py-6 mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted border-t border-roseSoft/30">
-    <p>Made with love • Forever synced since May 24, 2024</p>
-    <div class="flex items-center gap-4">
+  <!-- Minimal Footer with Settings & SQL Helper -->
+  <footer class="w-full max-w-5xl mx-auto px-4 py-5 mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted border-t border-roseSoft/30">
+    <p>kittenkeeeps • Ragib &amp; Tanha since May 24, 2024</p>
+    <div class="flex items-center gap-3">
+      <button onclick="toggleHistoryModal(true)" class="px-3 py-1.5 rounded-full bg-cream hover:bg-blush text-charcoal border border-roseSoft/50 font-semibold transition cursor-pointer">
+        🏆 Game History
+      </button>
       <button onclick="toggleAssetsModal(true)" class="px-3 py-1.5 rounded-full bg-blush/80 hover:bg-roseSoft/50 text-roseDeep font-semibold transition cursor-pointer">
-        🖼️ Photos &amp; 🔊 Sounds Paths
+        🖼️ Photos &amp; 🔊 Sounds
       </button>
       <button onclick="toggleSqlModal(true)" class="underline hover:text-roseDeep transition cursor-pointer">
-        Supabase SQL Setup
+        SQL Setup
       </button>
     </div>
   </footer>
+
+  <!-- ===================================================================== -->
+  <!-- GAME HISTORY & STATISTICS MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="historyModal" class="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-roseSoft max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div>
+          <h3 class="font-serif text-2xl font-bold text-charcoal">🏆 Game History &amp; Statistics</h3>
+          <p class="text-[11px] text-muted">Ragib vs Tanha • Synced across Tic-Tac-Toe &amp; Muktijuddho</p>
+        </div>
+        <button onclick="toggleHistoryModal(false)" class="w-8 h-8 rounded-full bg-cream hover:bg-blush flex items-center justify-center text-charcoal font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Overall Statistics Cards -->
+      <div class="grid grid-cols-3 gap-2.5 my-4 text-center">
+        <div class="bg-blue-50/80 border border-blue-200/70 rounded-2xl p-3">
+          <div class="text-xs font-bold text-blue-700">💙 Ragib Wins</div>
+          <div id="statRagibWins" class="font-serif text-2xl sm:text-3xl font-bold text-blue-800 mt-0.5">0</div>
+          <div id="statRagibRate" class="text-[10px] text-blue-600 font-medium">0% win rate</div>
+        </div>
+        <div class="bg-pink-50/80 border border-roseSoft/70 rounded-2xl p-3">
+          <div class="text-xs font-bold text-roseDeep">🩷 Tanha Wins</div>
+          <div id="statTanhaWins" class="font-serif text-2xl sm:text-3xl font-bold text-roseDeep mt-0.5">0</div>
+          <div id="statTanhaRate" class="text-[10px] text-roseDeep/80 font-medium">0% win rate</div>
+        </div>
+        <div class="bg-cream border border-roseSoft/50 rounded-2xl p-3">
+          <div class="text-xs font-bold text-charcoal">⚔️ Total Games</div>
+          <div id="statTotalGames" class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-0.5">0</div>
+          <div id="statDrawsCount" class="text-[10px] text-muted font-medium">0 ties</div>
+        </div>
+      </div>
+
+      <!-- Muktijuddho Best Scores Strip -->
+      <div class="bg-gradient-to-r from-cream via-blush/45 to-cream border border-roseSoft/50 rounded-2xl px-4 py-2.5 mb-3 flex items-center justify-between text-xs">
+        <span class="font-bold text-charcoal">⚔️ Muktijuddho High Scores:</span>
+        <div class="flex items-center gap-3 font-semibold">
+          <span class="text-blue-700">Ragib: <strong id="statMuktijuddhoRagib">0</strong> pts</span>
+          <span class="text-roseDeep">Tanha: <strong id="statMuktijuddhoTanha">0</strong> pts</span>
+        </div>
+      </div>
+
+      <!-- Chronological Match History List -->
+      <div class="text-xs font-bold text-muted uppercase tracking-wider mb-1.5">Recent Matches</div>
+      <div id="matchHistoryList" class="flex-1 overflow-y-auto retro-scrollbar pr-1 flex flex-col gap-2 min-h-[160px]">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="pt-3 mt-3 border-t border-gray-100 flex justify-end">
+        <button onclick="toggleHistoryModal(false)" class="px-5 py-2 rounded-xl bg-roseDeep text-white text-xs font-semibold hover:bg-rose-700 transition cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- CUSTOM PNG PHOTOS & SOUND PATHS MODAL (Synced Online to Supabase)     -->
@@ -407,30 +540,26 @@
       </div>
 
       <div class="overflow-y-auto py-3 pr-1 flex flex-col gap-4 text-xs">
-        <!-- Folder Path Guide -->
         <div class="bg-cream/90 border border-roseSoft/50 rounded-2xl p-3.5 text-charcoal leading-relaxed">
-          <div class="font-bold text-roseDeep mb-1">📁 Recommended Folder Structure (when hosting online):</div>
+          <div class="font-bold text-roseDeep mb-1">📁 Recommended Folder Structure:</div>
           <code class="block bg-white px-2.5 py-2 rounded-xl border border-roseSoft/40 font-mono text-[11px] text-gray-700">
             your-website-folder/<br>
             ├── index.html<br>
             ├── assets/images/ &nbsp;&nbsp;(him.png, her.png, cat1.png, cat2.png, cat3.png)<br>
-            └── assets/sounds/ &nbsp;&nbsp;(hug.mp3, kiss.mp3, miss.mp3, cat_hit.mp3, cat_meow.mp3, shoot.mp3, chat.mp3)
+            └── assets/sounds/ &nbsp;&nbsp;(hug.mp3, kiss.mp3, miss.mp3, love.mp3, cat_hit.mp3, cat_meow.mp3, shoot.mp3, chat.mp3)
           </code>
-          <p class="text-[11px] text-muted mt-1.5">
-            You can enter relative paths like <strong>./assets/images/him.png</strong> or direct online URLs (e.g., Supabase Storage public URLs). Leave any sound blank to use our built-in cute chime/meow!
-          </p>
         </div>
 
         <!-- PNG Photo Paths -->
         <div>
-          <h4 class="font-serif text-lg font-bold text-charcoal mb-2">🖼️ Game Character &amp; Cat Obstacle PNG Paths</h4>
+          <h4 class="font-serif text-lg font-bold text-charcoal mb-2">🖼️ Muktijuddho Character &amp; Cat Obstacle PNG Paths</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-muted mb-1">Him Player PNG Path (360° Arena)</label>
+              <label class="block font-semibold text-muted mb-1">Ragib (Him) Player PNG Path</label>
               <input id="cfgHimPng" type="text" placeholder="./assets/images/him.png" class="w-full px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
             </div>
             <div>
-              <label class="block font-semibold text-muted mb-1">Her Player PNG Path (360° Arena)</label>
+              <label class="block font-semibold text-muted mb-1">Tanha (Her) Player PNG Path</label>
               <input id="cfgHerPng" type="text" placeholder="./assets/images/her.png" class="w-full px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
             </div>
             <div>
@@ -456,49 +585,56 @@
               <label class="block font-semibold text-muted mb-1">Send Hug Sound Path</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundHug" type="text" placeholder="./assets/sounds/hug.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
-                <button type="button" onclick="previewConfiguredSound('hug')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer" title="Test Sound">▶</button>
+                <button type="button" onclick="previewConfiguredSound('hug')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
               </div>
             </div>
             <div>
               <label class="block font-semibold text-muted mb-1">Send Kiss Sound Path</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundKiss" type="text" placeholder="./assets/sounds/kiss.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
-                <button type="button" onclick="previewConfiguredSound('kiss')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer" title="Test Sound">▶</button>
+                <button type="button" onclick="previewConfiguredSound('kiss')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
               </div>
             </div>
             <div>
               <label class="block font-semibold text-muted mb-1">I Miss U Sound Path</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundMiss" type="text" placeholder="./assets/sounds/miss.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
-                <button type="button" onclick="previewConfiguredSound('miss')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer" title="Test Sound">▶</button>
+                <button type="button" onclick="previewConfiguredSound('miss')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-muted mb-1">I Love U Sound Path</label>
+              <div class="flex gap-1.5">
+                <input id="cfgSoundLove" type="text" placeholder="./assets/sounds/love.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
+                <button type="button" onclick="previewConfiguredSound('love')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
               </div>
             </div>
             <div>
               <label class="block font-semibold text-muted mb-1">Cat Hit Sound Path</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundCatHit" type="text" placeholder="./assets/sounds/cat_hit.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
-                <button type="button" onclick="previewConfiguredSound('catHit')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer" title="Test Sound">▶</button>
+                <button type="button" onclick="previewConfiguredSound('catHit')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
               </div>
             </div>
             <div>
               <label class="block font-semibold text-muted mb-1">Cat Destroyed / Meow Sound Path</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundCatMeow" type="text" placeholder="./assets/sounds/cat_meow.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
-                <button type="button" onclick="previewConfiguredSound('catMeow')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer" title="Test Sound">▶</button>
+                <button type="button" onclick="previewConfiguredSound('catMeow')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
               </div>
             </div>
             <div>
               <label class="block font-semibold text-muted mb-1">360° Blaster Shoot Sound Path</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundShoot" type="text" placeholder="./assets/sounds/shoot.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
-                <button type="button" onclick="previewConfiguredSound('shoot')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer" title="Test Sound">▶</button>
+                <button type="button" onclick="previewConfiguredSound('shoot')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
               </div>
             </div>
-            <div class="sm:col-span-2">
-              <label class="block font-semibold text-muted mb-1">2004 Chat Message / Sticker Pop Sound Path</label>
+            <div>
+              <label class="block font-semibold text-muted mb-1">2004 Chat Message / Sticker Sound</label>
               <div class="flex gap-1.5">
                 <input id="cfgSoundChat" type="text" placeholder="./assets/sounds/chat.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
-                <button type="button" onclick="previewConfiguredSound('chat')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer" title="Test Sound">▶</button>
+                <button type="button" onclick="previewConfiguredSound('chat')" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
               </div>
             </div>
           </div>
@@ -509,70 +645,68 @@
         <button type="button" onclick="resetDefaultPaths()" class="px-3.5 py-2 rounded-xl bg-cream text-muted hover:text-charcoal text-xs font-semibold cursor-pointer">
           Reset Default Paths
         </button>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="saveCustomAssetsOnline()" class="px-5 py-2 rounded-xl bg-roseDeep hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
-            ☁️ Save &amp; Sync Paths Online
-          </button>
-        </div>
+        <button type="button" onclick="saveCustomAssetsOnline()" class="px-5 py-2 rounded-xl bg-roseDeep hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          ☁️ Save &amp; Sync Paths Online
+        </button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- FULLSCREEN HORIZONTAL 360° SHOOTER OVERLAY                            -->
+  <!-- FULLSCREEN HORIZONTAL 360° SHOOTER OVERLAY ("MUKTIJUDDHO")            -->
   <!-- ===================================================================== -->
-  <div id="shooterOverlay" class="fixed inset-0 z-50 bg-[#1E1B24] hidden flex-col">
-    <!-- Top HUD Bar -->
-    <div class="w-full px-4 py-2 bg-black/50 backdrop-blur-md text-white flex items-center justify-between text-xs sm:text-sm z-20 border-b border-white/10">
-      <div class="flex items-center gap-4">
-        <span class="font-serif text-lg font-bold text-roseSoft">🐾 Cat Cover 360°</span>
-        <span class="px-2.5 py-0.5 rounded-full bg-white/10">
-          Your Score: <strong id="arenaMyScore" class="text-amber-300">0</strong>
+  <div id="shooterOverlay" class="bg-[#1E1B24] hidden flex-col">
+    <!-- Top HUD Bar (Guaranteed Visible in Landscape via fixed flex-shrink-0 & high z-index) -->
+    <div id="muktijuddhoHud" class="w-full flex-shrink-0 px-3 sm:px-4 py-2 bg-black/80 backdrop-blur-md text-white flex items-center justify-between text-xs sm:text-sm z-30 border-b border-white/15">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="font-serif text-base sm:text-lg font-bold text-roseSoft">⚔️ Muktijuddho</span>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] sm:text-xs">
+          <strong id="arenaPlayerTag">Ragib</strong>: <strong id="arenaMyScore" class="text-amber-300">0</strong>
         </span>
-        <span class="px-2.5 py-0.5 rounded-full bg-white/10 hidden sm:inline-block">
-          Partner: <strong id="arenaPartnerStatus" class="text-emerald-300">Waiting / Bot Active</strong>
+        <span class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] sm:text-xs">
+          Partner: <strong id="arenaPartnerStatus" class="text-emerald-300">Ready</strong>
         </span>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="respawnCatsManual()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold cursor-pointer">
-          🐱 Respawn Cats
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="respawnCatsManual()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold cursor-pointer">
+          🐱 Respawn
         </button>
-        <button onclick="closeShooterGame()" class="px-3.5 py-1.5 rounded-xl bg-roseDeep hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">
-          ✕ Exit Arena
+        <button onclick="closeShooterGame()" class="px-3 py-1.5 rounded-xl bg-roseDeep hover:bg-rose-600 text-white text-[11px] sm:text-xs font-bold cursor-pointer">
+          ✕ Finish &amp; Save
         </button>
       </div>
     </div>
 
     <!-- Mobile Portrait Orientation Hint -->
-    <div id="portraitHint" class="hidden bg-amber-500/95 text-charcoal px-4 py-2 text-xs font-bold items-center justify-center gap-2 z-20">
-      <span>📱↻ Rotate your phone horizontally for the best fullscreen landscape arena!</span>
+    <div id="portraitHint" class="hidden flex-shrink-0 bg-amber-500/95 text-charcoal px-4 py-1.5 text-xs font-bold items-center justify-center gap-2 z-30">
+      <span>📱↻ Rotate your phone horizontally for fullscreen landscape Muktijuddho!</span>
     </div>
 
     <!-- Main Fullscreen Game Canvas Container -->
-    <div id="arenaContainer" class="relative flex-1 w-full h-full overflow-hidden">
+    <div id="arenaContainer" class="relative flex-1 w-full min-h-0 overflow-hidden">
       <canvas id="shooterCanvas" class="block w-full h-full"></canvas>
 
       <!-- Desktop Controls Hint -->
-      <div class="hidden md:flex absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/45 text-white/80 px-4 py-1.5 rounded-full text-xs pointer-events-none backdrop-blur-sm">
+      <div class="hidden md:flex absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/55 text-white/90 px-4 py-1.5 rounded-full text-xs pointer-events-none backdrop-blur-sm z-20">
         Move: <strong class="mx-1 text-white">WASD / Arrows</strong> • Aim &amp; Shoot 360°: <strong class="mx-1 text-white">Mouse + Click</strong>
       </div>
 
-      <!-- Mobile Dual Virtual Joysticks (Left: 360 Move, Right: 360 Aim & Fire) -->
-      <div id="leftStickZone" class="md:hidden absolute bottom-5 left-5 w-28 h-28 rounded-full bg-white/10 border border-white/25 flex items-center justify-center">
-        <div id="leftStickKnob" class="w-11 h-11 rounded-full bg-white/40 border border-white shadow-md pointer-events-none"></div>
+      <!-- Mobile Dual Virtual Joysticks (Always visible on mobile/tablet landscape & portrait) -->
+      <div id="leftStickZone" class="lg:hidden absolute bottom-4 left-4 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/15 border-2 border-white/35 flex items-center justify-center z-30 touch-none">
+        <div id="leftStickKnob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/55 border border-white shadow-lg pointer-events-none"></div>
       </div>
 
-      <div id="rightStickZone" class="md:hidden absolute bottom-5 right-5 w-28 h-28 rounded-full bg-roseSoft/15 border border-roseSoft/40 flex items-center justify-center">
-        <div id="rightStickKnob" class="w-11 h-11 rounded-full bg-roseDeep/80 border border-white shadow-md pointer-events-none flex items-center justify-center text-white text-xs">
-          ♥
+      <div id="rightStickZone" class="lg:hidden absolute bottom-4 right-4 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-roseSoft/20 border-2 border-roseSoft/55 flex items-center justify-center z-30 touch-none">
+        <div id="rightStickKnob" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-roseDeep/90 border border-white shadow-lg pointer-events-none flex items-center justify-center text-white text-xs font-bold">
+          ⚔️
         </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- SUPABASE SQL SETUP MODAL (If tables aren't created yet)               -->
+  <!-- SUPABASE SQL SETUP MODAL                                              -->
   <!-- ===================================================================== -->
   <div id="sqlModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-roseSoft max-h-[85vh] flex flex-col">
@@ -581,20 +715,22 @@
         <button onclick="toggleSqlModal(false)" class="w-8 h-8 rounded-full bg-cream hover:bg-blush flex items-center justify-center text-charcoal font-bold cursor-pointer">✕</button>
       </div>
       <p class="text-xs text-muted mt-3 mb-2">
-        Run this SQL once in your Supabase <strong>SQL Editor</strong> so Hugs, Kisses, Miss You counts, Retro Chat messages, and Tic-Tac-Toe state stay permanently saved and synced in real time:
+        Run this SQL once in your Supabase <strong>SQL Editor</strong> so Hugs, Kisses, Miss You, I Love U counts, Retro Chat messages, Tic-Tac-Toe, and Game History stay permanently saved:
       </p>
-      <textarea id="sqlSnippetBox" readonly class="w-full flex-1 min-h-[240px] p-3 rounded-xl bg-gray-900 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none">-- 1. Affection Counters Table
+      <textarea id="sqlSnippetBox" readonly class="w-full flex-1 min-h-[240px] p-3 rounded-xl bg-gray-900 text-emerald-300 font-mono text-xs leading-relaxed focus:outline-none">-- 1. Affection Counters Table (Includes love_you column)
 CREATE TABLE IF NOT EXISTS public.couple_counters (
   id int PRIMARY KEY DEFAULT 1,
   hugs bigint NOT NULL DEFAULT 0,
   kisses bigint NOT NULL DEFAULT 0,
   miss_you bigint NOT NULL DEFAULT 0,
+  love_you bigint NOT NULL DEFAULT 0,
   last_sender text,
   last_action text,
   updated_at timestamptz DEFAULT now()
 );
-INSERT INTO public.couple_counters (id, hugs, kisses, miss_you)
-VALUES (1, 0, 0, 0) ON CONFLICT (id) DO NOTHING;
+ALTER TABLE public.couple_counters ADD COLUMN IF NOT EXISTS love_you bigint NOT NULL DEFAULT 0;
+INSERT INTO public.couple_counters (id, hugs, kisses, miss_you, love_you)
+VALUES (1, 0, 0, 0, 0) ON CONFLICT (id) DO NOTHING;
 
 -- 2. Persistent Retro Chat Table
 CREATE TABLE IF NOT EXISTS public.couple_messages (
@@ -617,7 +753,7 @@ CREATE TABLE IF NOT EXISTS public.tictactoe_state (
 );
 INSERT INTO public.tictactoe_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
--- 4. Custom PNG Photos & Sound Paths Settings (Persists even after clearing browser history)
+-- 4. Custom PNG Photos, Sound Paths & Game Match History Settings
 CREATE TABLE IF NOT EXISTS public.couple_settings (
   id int PRIMARY KEY DEFAULT 1,
   assets jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -631,15 +767,29 @@ ALTER TABLE public.couple_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tictactoe_state ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.couple_settings ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Public couple access counters" ON public.couple_counters;
+DROP POLICY IF EXISTS "Public couple access messages" ON public.couple_messages;
+DROP POLICY IF EXISTS "Public couple access ttt" ON public.tictactoe_state;
+DROP POLICY IF EXISTS "Public couple access settings" ON public.couple_settings;
+
 CREATE POLICY "Public couple access counters" ON public.couple_counters FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public couple access messages" ON public.couple_messages FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public couple access ttt" ON public.tictactoe_state FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public couple access settings" ON public.couple_settings FOR ALL USING (true) WITH CHECK (true);
 
-ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_counters;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_messages;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.tictactoe_state;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON TABLE public.couple_counters TO anon, authenticated;
+GRANT ALL ON TABLE public.couple_messages TO anon, authenticated;
+GRANT ALL ON TABLE public.tictactoe_state TO anon, authenticated;
+GRANT ALL ON TABLE public.couple_settings TO anon, authenticated;
+
+DO $$
+BEGIN
+  BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_counters; EXCEPTION WHEN duplicate_object THEN NULL; END;
+  BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_messages; EXCEPTION WHEN duplicate_object THEN NULL; END;
+  BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.tictactoe_state; EXCEPTION WHEN duplicate_object THEN NULL; END;
+  BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings; EXCEPTION WHEN duplicate_object THEN NULL; END;
+END $$;</textarea>
       <div class="mt-4 flex items-center justify-end gap-2">
         <button onclick="copySqlCode()" class="px-4 py-2 rounded-xl bg-roseDeep text-white text-xs font-semibold hover:bg-rose-700 transition cursor-pointer">
           📋 Copy SQL
@@ -653,13 +803,27 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
   <script>
     // =========================================================================
-    // 1. SUPABASE CONFIGURATION, DEFAULT ASSET PATHS & GLOBAL STATE
+    // 1. SUPABASE CONFIGURATION, NAMES ("Ragib" & "Tanha") & GLOBAL STATE
     // =========================================================================
     const SUPABASE_URL = 'https://ckfnspddxqikaytagbbo.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_Qbmzesn1TwYRPf65TTL5JQ_nZQ5p87t';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+      },
+      global: {
+        headers: {
+          apikey: SUPABASE_KEY
+        }
+      }
+    });
 
-    // Default relative paths for your real PNG photos & custom sound files.
+    function getPersonName(role) {
+      return role === 'Him' ? 'Ragib' : 'Tanha';
+    }
+
     const DEFAULT_ASSETS_CONFIG = {
       himPng: './assets/images/him.png',
       herPng: './assets/images/her.png',
@@ -669,6 +833,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       soundHug: './assets/sounds/hug.mp3',
       soundKiss: './assets/sounds/kiss.mp3',
       soundMiss: './assets/sounds/miss.mp3',
+      soundLove: './assets/sounds/love.mp3',
       soundCatHit: './assets/sounds/cat_hit.mp3',
       soundCatMeow: './assets/sounds/cat_meow.mp3',
       soundShoot: './assets/sounds/shoot.mp3',
@@ -722,6 +887,9 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         } else if (soundKey === 'miss') {
           synth.triggerAttackRelease('E5', '8n', now);
           synth.triggerAttackRelease('B4', '4n', now + 0.14);
+        } else if (soundKey === 'love') {
+          synth.triggerAttackRelease(['E4', 'G#4', 'B4'], '8n', now);
+          synth.triggerAttackRelease(['B4', 'E5', 'G#5'], '4n', now + 0.11);
         } else if (soundKey === 'catHit') {
           synth.triggerAttackRelease('A4', '32n', now);
         } else if (soundKey === 'catMeow') {
@@ -745,6 +913,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         hug: assetsConfig.soundHug,
         kiss: assetsConfig.soundKiss,
         miss: assetsConfig.soundMiss,
+        love: assetsConfig.soundLove,
         catHit: assetsConfig.soundCatHit,
         catMeow: assetsConfig.soundCatMeow,
         shoot: assetsConfig.soundShoot,
@@ -772,7 +941,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     let pollingInterval = null;
     let lastKnownCounterTs = null;
 
-    // Detect if WebSockets are permitted in the current iframe/sandbox
     function isWebSocketAllowed() {
       try {
         if (window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
@@ -784,17 +952,21 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       }
     }
 
-    // Local fallback cache so nothing is ever lost even offline
+    // Local fallback cache + Game History & Stats
     const state = {
-      counters: JSON.parse(localStorage.getItem('couple_counters_cache') || '{"hugs":0,"kisses":0,"miss_you":0}'),
+      counters: JSON.parse(localStorage.getItem('couple_counters_cache') || '{"hugs":0,"kisses":0,"miss_you":0,"love_you":0}'),
       messages: JSON.parse(localStorage.getItem('couple_messages_cache') || '[]'),
-      ttt: JSON.parse(localStorage.getItem('couple_ttt_cache') || '{"board":["","","","","","","","",""],"turn":"Him","winner":null,"score_him":0,"score_her":0}')
+      ttt: JSON.parse(localStorage.getItem('couple_ttt_cache') || '{"board":["","","","","","","","",""],"turn":"Him","winner":null,"score_him":0,"score_her":0}'),
+      gameHistory: JSON.parse(localStorage.getItem('couple_game_history_cache') || '[]'),
+      muktijuddhoBest: JSON.parse(localStorage.getItem('couple_muktijuddho_best') || '{"Ragib":0,"Tanha":0}')
     };
 
     function saveLocalCache() {
       localStorage.setItem('couple_counters_cache', JSON.stringify(state.counters));
       localStorage.setItem('couple_messages_cache', JSON.stringify(state.messages.slice(-200)));
       localStorage.setItem('couple_ttt_cache', JSON.stringify(state.ttt));
+      localStorage.setItem('couple_game_history_cache', JSON.stringify(state.gameHistory.slice(0, 60)));
+      localStorage.setItem('couple_muktijuddho_best', JSON.stringify(state.muktijuddhoBest));
     }
 
     // =========================================================================
@@ -821,7 +993,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     updateRelationshipTimer();
 
     // =========================================================================
-    // 3. ROLE SWITCHER ("Him" vs "Her") & TOAST HELPERS
+    // 3. ROLE SWITCHER ("Him" = Ragib, "Her" = Tanha) & TOAST HELPERS
     // =========================================================================
     function setRole(role) {
       currentRole = role;
@@ -831,13 +1003,14 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       const btnHer = document.getElementById('roleBtnHer');
 
       if (role === 'Him') {
-        btnHim.className = 'px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-sm transition-all cursor-pointer';
-        btnHer.className = 'px-3.5 py-1.5 rounded-full text-muted hover:text-charcoal transition-all cursor-pointer';
+        btnHim.className = 'px-3 sm:px-3.5 py-1.5 rounded-full bg-blue-600 text-white shadow-sm transition-all cursor-pointer';
+        btnHer.className = 'px-3 sm:px-3.5 py-1.5 rounded-full text-muted hover:text-charcoal transition-all cursor-pointer';
       } else {
-        btnHer.className = 'px-3.5 py-1.5 rounded-full bg-roseDeep text-white shadow-sm transition-all cursor-pointer';
-        btnHim.className = 'px-3.5 py-1.5 rounded-full text-muted hover:text-charcoal transition-all cursor-pointer';
+        btnHer.className = 'px-3 sm:px-3.5 py-1.5 rounded-full bg-roseDeep text-white shadow-sm transition-all cursor-pointer';
+        btnHim.className = 'px-3 sm:px-3.5 py-1.5 rounded-full text-muted hover:text-charcoal transition-all cursor-pointer';
       }
       renderTicTacToe();
+      renderChatMessages();
     }
 
     let toastTimeout;
@@ -859,8 +1032,13 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       dbConnected = online;
       const dot = document.getElementById('syncDot');
       const txt = document.getElementById('syncLabel');
-      dot.className = online ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
-      txt.textContent = label;
+      const dotM = document.getElementById('syncDotMobile');
+      const txtM = document.getElementById('syncLabelMobile');
+      const cls = online ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+      if (dot) dot.className = cls;
+      if (txt) txt.textContent = label;
+      if (dotM) dotM.className = cls;
+      if (txtM) txtM.textContent = online ? 'Live' : 'Offline';
     }
 
     // =========================================================================
@@ -879,17 +1057,19 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           .from('couple_counters')
           .select('*')
           .eq('id', 1)
-          .single();
+          .maybeSingle();
 
         if (counterData) {
           const prevHugs = state.counters.hugs;
           const prevKisses = state.counters.kisses;
           const prevMiss = state.counters.miss_you;
+          const prevLove = state.counters.love_you || 0;
 
           state.counters = {
             hugs: Number(counterData.hugs || 0),
             kisses: Number(counterData.kisses || 0),
-            miss_you: Number(counterData.miss_you || 0)
+            miss_you: Number(counterData.miss_you || 0),
+            love_you: Number(counterData.love_you || 0)
           };
           renderCounters();
 
@@ -898,12 +1078,14 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
             counterData.updated_at !== lastKnownCounterTs &&
             counterData.last_sender &&
             counterData.last_sender !== currentRole &&
-            (state.counters.hugs > prevHugs || state.counters.kisses > prevKisses || state.counters.miss_you > prevMiss)
+            (state.counters.hugs > prevHugs || state.counters.kisses > prevKisses || state.counters.miss_you > prevMiss || state.counters.love_you > prevLove)
           ) {
-            const map = { hugs: '🤗 Hug', kisses: '😘 Kiss', miss_you: '💭 I Miss U' };
-            const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss' };
+            const senderName = getPersonName(counterData.last_sender);
+            const map = { hugs: '🤗 Hug', kisses: '💋 Kiss', miss_you: '🥺 I Miss U', love_you: '💖 I Love U' };
+            const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
             playSoundEffect(sndMap[counterData.last_action] || 'hug');
-            showToast(`${counterData.last_sender} sent ${map[counterData.last_action] || 'love'}!`, '💖');
+            triggerAffectionEffect(counterData.last_action || 'love_you');
+            showToast(`${senderName} sent ${map[counterData.last_action] || 'love'}!`, '💖');
           }
           lastKnownCounterTs = counterData.updated_at;
         }
@@ -915,14 +1097,18 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           .order('created_at', { ascending: true })
           .limit(200);
 
-        if (msgData && msgData.length !== state.messages.length) {
-          const newest = msgData[msgData.length - 1];
-          const hadMessages = state.messages.length > 0;
-          state.messages = msgData;
-          renderChatMessages();
-          if (hadMessages && newest && newest.sender !== currentRole) {
-            playSoundEffect('chat');
-            showToast(`New message from ${newest.sender}`, '💬');
+        if (msgData) {
+          const remoteLastId = msgData.length ? msgData[msgData.length - 1].id : null;
+          const localLastId = state.messages.length ? state.messages[state.messages.length - 1].id : null;
+          if (msgData.length !== state.messages.length || remoteLastId !== localLastId) {
+            const newest = msgData[msgData.length - 1];
+            const hadMessages = state.messages.length > 0;
+            state.messages = msgData;
+            renderChatMessages();
+            if (hadMessages && newest && newest.sender !== currentRole && newest.id !== localLastId) {
+              playSoundEffect('chat');
+              showToast(`New message from ${getPersonName(newest.sender)}`, '💬');
+            }
           }
         }
 
@@ -931,7 +1117,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           .from('tictactoe_state')
           .select('*')
           .eq('id', 1)
-          .single();
+          .maybeSingle();
 
         if (tttData) {
           const parsedBoard = Array.isArray(tttData.board) ? tttData.board : JSON.parse(tttData.board);
@@ -947,18 +1133,54 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           }
         }
 
-        // 4. Sync Custom PNG & Sound Paths
+        // 4. Sync Custom PNG/Sound Paths, Game History & Live 360 Arena
         const { data: cfgData } = await supabaseClient
           .from('couple_settings')
           .select('assets')
           .eq('id', 1)
-          .single();
+          .maybeSingle();
 
         if (cfgData && cfgData.assets) {
-          const merged = { ...DEFAULT_ASSETS_CONFIG, ...cfgData.assets };
+          const { arenaLive, gameHistory, muktijuddhoBest, ...onlyPaths } = cfgData.assets;
+          const merged = { ...DEFAULT_ASSETS_CONFIG, ...onlyPaths };
           if (JSON.stringify(merged) !== JSON.stringify(assetsConfig)) {
             assetsConfig = merged;
             preloadCustomPngs();
+          }
+
+          if (Array.isArray(gameHistory) && JSON.stringify(gameHistory) !== JSON.stringify(state.gameHistory)) {
+            state.gameHistory = gameHistory;
+            renderGameHistoryModal();
+          }
+
+          if (muktijuddhoBest) {
+            state.muktijuddhoBest = {
+              Ragib: Math.max(state.muktijuddhoBest.Ragib || 0, muktijuddhoBest.Ragib || 0),
+              Tanha: Math.max(state.muktijuddhoBest.Tanha || 0, muktijuddhoBest.Tanha || 0)
+            };
+          }
+
+          if (shooterRunning && arenaLive) {
+            const partnerRole = currentRole === 'Him' ? 'Her' : 'Him';
+            const partnerName = getPersonName(partnerRole);
+            const pData = arenaLive[partnerRole];
+            if (pData && Date.now() - pData.ts < 8000) {
+              partnerPlayer.active = true;
+              partnerPlayer.role = partnerRole;
+              partnerPlayer.nx = pData.nx;
+              partnerPlayer.ny = pData.ny;
+              partnerPlayer.angle = pData.angle;
+              const statusEl = document.getElementById('arenaPartnerStatus');
+              if (statusEl) statusEl.textContent = `${partnerName} Online!`;
+            }
+            if (Array.isArray(arenaLive.catsHp)) {
+              arenaLive.catsHp.forEach(remoteCat => {
+                const localCat = catObstacles.find(c => c.id === remoteCat.id);
+                if (localCat && remoteCat.hp < localCat.hp) {
+                  localCat.hp = remoteCat.hp;
+                }
+              });
+            }
           }
         }
 
@@ -967,9 +1189,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     }
 
     function setupRealtimeSubscriptions() {
-      if (!isWebSocketAllowed()) {
-        return;
-      }
+      if (!isWebSocketAllowed()) return;
       try {
         supabaseClient
           .channel('couple-db-sync')
@@ -978,15 +1198,18 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
               state.counters = {
                 hugs: Number(payload.new.hugs || 0),
                 kisses: Number(payload.new.kisses || 0),
-                miss_you: Number(payload.new.miss_you || 0)
+                miss_you: Number(payload.new.miss_you || 0),
+                love_you: Number(payload.new.love_you || 0)
               };
               renderCounters();
               saveLocalCache();
               if (payload.new.last_sender && payload.new.last_sender !== currentRole) {
-                const map = { hugs: '🤗 Hug', kisses: '😘 Kiss', miss_you: '💭 I Miss U' };
-                const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss' };
+                const senderName = getPersonName(payload.new.last_sender);
+                const map = { hugs: '🤗 Hug', kisses: '💋 Kiss', miss_you: '🥺 I Miss U', love_you: '💖 I Love U' };
+                const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
                 playSoundEffect(sndMap[payload.new.last_action] || 'hug');
-                showToast(`${payload.new.last_sender} sent ${map[payload.new.last_action] || 'love'}!`, '💖');
+                triggerAffectionEffect(payload.new.last_action || 'love_you');
+                showToast(`${senderName} sent ${map[payload.new.last_action] || 'love'}!`, '💖');
               }
             }
           })
@@ -997,7 +1220,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
               saveLocalCache();
               if (payload.new.sender !== currentRole) {
                 playSoundEffect('chat');
-                showToast(`New message from ${payload.new.sender}`, '💬');
+                showToast(`New message from ${getPersonName(payload.new.sender)}`, '💬');
               }
             }
           })
@@ -1016,7 +1239,10 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_settings' }, payload => {
             if (payload.new && payload.new.assets) {
-              assetsConfig = { ...DEFAULT_ASSETS_CONFIG, ...payload.new.assets };
+              const { arenaLive, gameHistory, muktijuddhoBest, ...onlyPaths } = payload.new.assets;
+              assetsConfig = { ...DEFAULT_ASSETS_CONFIG, ...onlyPaths };
+              if (Array.isArray(gameHistory)) state.gameHistory = gameHistory;
+              if (muktijuddhoBest) state.muktijuddhoBest = muktijuddhoBest;
               preloadCustomPngs();
             }
           })
@@ -1036,7 +1262,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
               partnerPlayer.angle = payload.angle;
               partnerPlayer.lastSeen = performance.now();
               const statusEl = document.getElementById('arenaPartnerStatus');
-              if (statusEl) statusEl.textContent = `${payload.role} Online!`;
+              if (statusEl) statusEl.textContent = `${getPersonName(payload.role)} Online!`;
             }
           })
           .on('broadcast', { event: 'shoot' }, ({ payload }) => {
@@ -1075,22 +1301,35 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
       try {
         // 1. Fetch Affection Counters
-        const { data: counterData, error: counterErr } = await supabaseClient
+        let { data: counterData, error: counterErr } = await supabaseClient
           .from('couple_counters')
           .select('*')
           .eq('id', 1)
-          .single();
+          .maybeSingle();
 
         if (counterErr) {
-          updateSyncStatus(false, 'Run SQL Setup');
+          const errLabel = counterErr.code === '42P01'
+            ? 'Run SQL Setup First'
+            : `DB Err: ${counterErr.code || counterErr.message}`;
+          updateSyncStatus(false, errLabel);
           return;
+        }
+
+        if (!counterData) {
+          const { data: seeded } = await supabaseClient
+            .from('couple_counters')
+            .upsert({ id: 1, hugs: 0, kisses: 0, miss_you: 0, love_you: 0 })
+            .select()
+            .single();
+          counterData = seeded;
         }
 
         if (counterData) {
           state.counters = {
             hugs: Number(counterData.hugs || 0),
             kisses: Number(counterData.kisses || 0),
-            miss_you: Number(counterData.miss_you || 0)
+            miss_you: Number(counterData.miss_you || 0),
+            love_you: Number(counterData.love_you || 0)
           };
           lastKnownCounterTs = counterData.updated_at;
           renderCounters();
@@ -1109,11 +1348,20 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         }
 
         // 3. Fetch Multiplayer Tic-Tac-Toe
-        const { data: tttData, error: tttErr } = await supabaseClient
+        let { data: tttData, error: tttErr } = await supabaseClient
           .from('tictactoe_state')
           .select('*')
           .eq('id', 1)
-          .single();
+          .maybeSingle();
+
+        if (!tttErr && !tttData) {
+          const { data: seededTtt } = await supabaseClient
+            .from('tictactoe_state')
+            .upsert({ id: 1 })
+            .select()
+            .single();
+          tttData = seededTtt;
+        }
 
         if (!tttErr && tttData) {
           state.ttt = {
@@ -1126,15 +1374,18 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           renderTicTacToe();
         }
 
-        // 4. Fetch Saved Custom PNG & Sound Paths
+        // 4. Fetch Saved Custom PNG, Sound Paths & Game History
         const { data: settingsData, error: settingsErr } = await supabaseClient
           .from('couple_settings')
           .select('assets')
           .eq('id', 1)
-          .single();
+          .maybeSingle();
 
         if (!settingsErr && settingsData && settingsData.assets) {
-          assetsConfig = { ...DEFAULT_ASSETS_CONFIG, ...settingsData.assets };
+          const { arenaLive, gameHistory, muktijuddhoBest, ...onlyPaths } = settingsData.assets;
+          assetsConfig = { ...DEFAULT_ASSETS_CONFIG, ...onlyPaths };
+          if (Array.isArray(gameHistory)) state.gameHistory = gameHistory;
+          if (muktijuddhoBest) state.muktijuddhoBest = muktijuddhoBest;
           preloadCustomPngs();
         }
 
@@ -1148,49 +1399,117 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     }
 
     // =========================================================================
-    // 5. AFFECTION ACTIONS (HUG, KISS, I MISS U) — ALWAYS SAVED & SYNCED
+    // 5. AFFECTION ACTIONS (HUG, KISS 💋, I MISS U, I LOVE U) + DISTINCT FX
     // =========================================================================
     function renderCounters() {
       document.getElementById('countHugs').textContent = (state.counters.hugs || 0).toLocaleString();
       document.getElementById('countKisses').textContent = (state.counters.kisses || 0).toLocaleString();
       document.getElementById('countMissYou').textContent = (state.counters.miss_you || 0).toLocaleString();
+      document.getElementById('countLoveYou').textContent = (state.counters.love_you || 0).toLocaleString();
     }
 
-    function spawnFloatingEmoji(emoji, event) {
-      const el = document.createElement('div');
-      el.className = 'floating-emoji';
-      el.textContent = emoji;
-      const x = event?.clientX || window.innerWidth / 2;
-      const y = event?.clientY || window.innerHeight / 2;
-      el.style.left = `${x - 16}px`;
-      el.style.top = `${y - 16}px`;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1500);
+    function triggerAffectionEffect(type, event) {
+      const cx = event?.clientX || window.innerWidth / 2;
+      const cy = event?.clientY || window.innerHeight * 0.42;
+
+      if (type === 'hugs') {
+        // Warm Golden Embrace Ripples + Floating Hugs
+        for (let i = 0; i < 2; i++) {
+          setTimeout(() => {
+            const ring = document.createElement('div');
+            ring.className = 'fx-hug-ring';
+            ring.style.left = `${cx}px`;
+            ring.style.top = `${cy}px`;
+            document.body.appendChild(ring);
+            setTimeout(() => ring.remove(), 1200);
+          }, i * 160);
+        }
+        const hugEl = document.createElement('div');
+        hugEl.className = 'fx-kiss-float';
+        hugEl.textContent = '🤗';
+        hugEl.style.left = `${cx}px`;
+        hugEl.style.top = `${cy}px`;
+        document.body.appendChild(hugEl);
+        setTimeout(() => hugEl.remove(), 1400);
+      } else if (type === 'kisses') {
+        // 💋 Lipstick Kiss Marks Floating & Popping
+        const kissIcons = ['💋', '😘', '💋'];
+        kissIcons.forEach((ic, idx) => {
+          setTimeout(() => {
+            const el = document.createElement('div');
+            el.className = 'fx-kiss-float';
+            el.textContent = ic;
+            el.style.left = `${cx + (idx - 1) * 28}px`;
+            el.style.top = `${cy}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1400);
+          }, idx * 95);
+        });
+      } else if (type === 'miss_you') {
+        // Dreamy Thought Bubbles & Stars Swaying Upward
+        const missIcons = ['🥺', '💭', '✨'];
+        missIcons.forEach((ic, idx) => {
+          setTimeout(() => {
+            const el = document.createElement('div');
+            el.className = 'fx-miss-float';
+            el.textContent = ic;
+            el.style.left = `${cx + (idx - 1) * 24}px`;
+            el.style.top = `${cy}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1700);
+          }, idx * 120);
+        });
+      } else if (type === 'love_you') {
+        // 8-Way Radial Heart Explosion
+        const hearts = ['💖', '❤️', '💕', '💗', '💓', '💘', '✨', '🌸'];
+        hearts.forEach((h, i) => {
+          const angle = (Math.PI * 2 * i) / hearts.length;
+          const dist = 85 + Math.random() * 45;
+          const el = document.createElement('div');
+          el.className = 'fx-love-burst';
+          el.textContent = h;
+          el.style.left = `${cx}px`;
+          el.style.top = `${cy}px`;
+          el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+          el.style.setProperty('--ty', `${Math.sin(angle) * dist - 30}px`);
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1300);
+        });
+      }
     }
 
     async function sendAffection(type, emoji, event) {
-      const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss' };
+      const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
       playSoundEffect(sndMap[type] || 'hug');
-      spawnFloatingEmoji(emoji, event);
+      triggerAffectionEffect(type, event);
+
       state.counters[type] = (state.counters[type] || 0) + 1;
       renderCounters();
       saveLocalCache();
 
-      const labelMap = { hugs: 'Sent a warm Hug!', kisses: 'Sent a sweet Kiss!', miss_you: 'Sent "I Miss U"!' };
+      const meName = getPersonName(currentRole);
+      const labelMap = {
+        hugs: `${meName} sent a warm Hug!`,
+        kisses: `${meName} sent a sweet Kiss!`,
+        miss_you: `${meName} says "I Miss U"!`,
+        love_you: `${meName} says "I Love U"!`
+      };
       showToast(labelMap[type], emoji);
 
       if (!dbConnected) return;
 
       const { data: latest } = await supabaseClient
         .from('couple_counters')
-        .select('hugs, kisses, miss_you')
+        .select('hugs, kisses, miss_you, love_you')
         .eq('id', 1)
-        .single();
+        .maybeSingle();
 
       const nextValues = {
+        id: 1,
         hugs: Math.max(state.counters.hugs, Number(latest?.hugs || 0) + (type === 'hugs' ? 1 : 0)),
         kisses: Math.max(state.counters.kisses, Number(latest?.kisses || 0) + (type === 'kisses' ? 1 : 0)),
         miss_you: Math.max(state.counters.miss_you, Number(latest?.miss_you || 0) + (type === 'miss_you' ? 1 : 0)),
+        love_you: Math.max(state.counters.love_you, Number(latest?.love_you || 0) + (type === 'love_you' ? 1 : 0)),
         last_sender: currentRole,
         last_action: type,
         updated_at: new Date().toISOString()
@@ -1199,50 +1518,50 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       state.counters = {
         hugs: nextValues.hugs,
         kisses: nextValues.kisses,
-        miss_you: nextValues.miss_you
+        miss_you: nextValues.miss_you,
+        love_you: nextValues.love_you
       };
       renderCounters();
       saveLocalCache();
 
       await supabaseClient
         .from('couple_counters')
-        .update(nextValues)
-        .eq('id', 1);
+        .upsert(nextValues);
     }
 
     // =========================================================================
-    // 6. RETRO 2004 CHATBOX + CUTE CAT STICKERS (PERMANENTLY SAVED)
+    // 6. RETRO 2004 CHATBOX (SENDER ON RIGHT, RECEIVER ON LEFT, RAGIB & TANHA)
     // =========================================================================
     const CAT_STICKERS = [
       {
         id: 'love_cat',
         label: 'Love Cat',
-        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M22 33 C20 30, 16 32, 22 38 C28 32, 24 30, 22 33 Z" fill="#E15B78"/><path d="M42 33 C40 30, 36 32, 42 38 C48 32, 44 30, 42 33 Z" fill="#E15B78"/><path d="M29 42 Q32 45 35 42" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>`
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M22 33 C20 30, 16 32, 22 38 C28 32, 24 30, 22 33 Z" fill="#E15B78"/><path d="M42 33 C40 30, 36 32, 42 38 C48 32, 44 30, 42 33 Z" fill="#E15B78"/><path d="M29 42 Q32 45 35 42" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round"/></svg>`
       },
       {
         id: 'hug_cat',
         label: 'Hug Cat',
-        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M15 26 L19 9 L30 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><path d="M49 26 L45 9 L34 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FEF3C7" stroke="#333" stroke-width="2.5"/><path d="M20 35 Q23 31 26 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><path d="M38 35 Q41 31 44 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="40" r="3.5" fill="#FCA5A5"/><circle cx="46" cy="40" r="3.5" fill="#FCA5A5"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M15 26 L19 9 L30 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><path d="M49 26 L45 9 L34 20 Z" fill="#FDE68A" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FEF3C7" stroke="#333" stroke-width="2.5"/><path d="M20 35 Q23 31 26 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><path d="M38 35 Q41 31 44 35" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="40" r="3.5" fill="#FCA5A5"/><circle cx="46" cy="40" r="3.5" fill="#FCA5A5"/><path d="M28 42 Q32 46 36 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
       },
       {
         id: 'blush_cat',
         label: 'Shy Blush',
-        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#F8FAFC" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="2.5" fill="#333"/><circle cx="41" cy="35" r="2.5" fill="#333"/><ellipse cx="17" cy="40" rx="4" ry="2.5" fill="#F472B6"/><ellipse cx="47" cy="40" rx="4" ry="2.5" fill="#F472B6"/><path d="M29 42 L32 40 L35 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#E2E8F0" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#F8FAFC" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="35" r="2.5" fill="#333"/><circle cx="41" cy="35" r="2.5" fill="#333"/><ellipse cx="17" cy="40" rx="4" ry="2.5" fill="#F472B6"/><ellipse cx="47" cy="40" rx="4" ry="2.5" fill="#F472B6"/><path d="M29 42 L32 40 L35 42" fill="none" stroke="#333" stroke-width="2"/></svg>`
       },
       {
         id: 'sleepy_cat',
         label: 'Sleepy Zzz',
-        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M19 36 Q23 39 27 36" fill="none" stroke="#333" stroke-width="2.2"/><path d="M37 36 Q41 39 45 36" fill="none" stroke="#333" stroke-width="2.2"/><circle cx="32" cy="43" r="2.5" fill="#FB7185"/><text x="46" y="16" font-size="11" font-weight="bold" fill="#3B82F6">zZ</text></svg>`
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#CBD5E1" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFF" stroke="#333" stroke-width="2.5"/><path d="M19 36 Q23 39 27 36" fill="none" stroke="#333" stroke-width="2.2"/><path d="M37 36 Q41 39 45 36" fill="none" stroke="#333" stroke-width="2.2"/><circle cx="32" cy="43" r="2.5" fill="#FB7185"/><text x="46" y="16" font-size="11" font-weight="bold" fill="#3B82F6">zZ</text></svg>`
       },
       {
         id: 'pout_cat',
         label: 'Miss U Pout',
-        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFEDD5" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="34" r="3.5" fill="#333"/><circle cx="24" cy="33" r="1.2" fill="#FFF"/><circle cx="41" cy="34" r="3.5" fill="#333"/><circle cx="42" cy="33" r="1.2" fill="#FFF"/><path d="M28 45 Q32 41 36 45" fill="none" stroke="#333" stroke-width="2.2"/></svg>`
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><path d="M14 26 L18 8 L30 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><path d="M50 26 L46 8 L34 20 Z" fill="#FED7AA" stroke="#333" stroke-width="2.5"/><ellipse cx="32" cy="38" rx="22" ry="18" fill="#FFEDD5" stroke="#333" stroke-width="2.5"/><circle cx="23" cy="34" r="3.5" fill="#333"/><circle cx="24" cy="33" r="1.2" fill="#FFF"/><circle cx="41" cy="34" r="3.5" fill="#333"/><circle cx="42" cy="33" r="1.2" fill="#FFF"/><path d="M28 45 Q32 41 36 45" fill="none" stroke="#333" stroke-width="2.2"/></svg>`
       },
       {
         id: 'paw_beans',
         label: 'Toe Beans',
-        svg: `<svg viewBox="0 0 64 64" class="w-11 h-11 mx-auto"><ellipse cx="32" cy="40" rx="14" ry="11" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><circle cx="17" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="27" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="38" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="47" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/></svg>`
+        svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-11 sm:h-11 mx-auto"><ellipse cx="32" cy="40" rx="14" ry="11" fill="#FFB6C1" stroke="#333" stroke-width="2.5"/><circle cx="17" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="27" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="38" cy="20" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/><circle cx="47" cy="26" r="5.5" fill="#FFB6C1" stroke="#333" stroke-width="2.2"/></svg>`
       }
     ];
 
@@ -1264,33 +1583,43 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
     function renderChatMessages() {
       const log = document.getElementById('retroChatLog');
+      if (!log) return;
+
       const headerNotice = `
-        <div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1 px-2 rounded">
-          *** Welcome to PurrMessenger 2004! Every message &amp; cat sticker is saved forever. ***
+        <div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1 px-2 rounded mb-1">
+          *** Welcome to PurrMessenger 2004! Ragib &amp; Tanha's chat is saved forever. ***
         </div>
       `;
 
       const html = state.messages.map(msg => {
-        const isHim = msg.sender === 'Him';
-        const nameColor = isHim ? 'text-[#003399]' : 'text-[#CC0066]';
+        const isSenderMe = msg.sender === currentRole;
+        const isRagib = msg.sender === 'Him';
+        const displayName = getPersonName(msg.sender);
+        const nameColor = isRagib ? 'text-[#003399]' : 'text-[#CC0066]';
         const timeStr = msg.created_at
           ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           : 'now';
+
+        // Sender on RIGHT, Receiver on LEFT
+        const alignRow = isSenderMe ? 'items-end' : 'items-start';
+        const bubbleStyle = isSenderMe
+          ? (isRagib ? 'bg-[#E6F0FF] border-[#99C2FF] text-gray-900 rounded-l-xl rounded-tr-xl' : 'bg-[#FFEBF2] border-[#F5B5CA] text-gray-900 rounded-l-xl rounded-tr-xl')
+          : 'bg-[#F4F4F6] border-[#D4D4DC] text-gray-900 rounded-r-xl rounded-tl-xl';
 
         let bodyHtml = '';
         if (msg.sticker) {
           const foundSticker = CAT_STICKERS.find(s => s.id === msg.sticker);
           bodyHtml = foundSticker
-            ? `<div class="mt-1 inline-block bg-[#FFF8FB] border border-[#F3C6D3] rounded px-3 py-1.5">${foundSticker.svg}<div class="text-[10px] text-center text-gray-600">${foundSticker.label}</div></div>`
+            ? `<div class="mt-0.5 inline-block bg-[#FFF8FB] border border-[#F3C6D3] rounded-xl px-3 py-1.5 shadow-sm">${foundSticker.svg}<div class="text-[10px] text-center text-gray-600">${foundSticker.label}</div></div>`
             : `<span class="italic text-gray-500">[Cat Sticker]</span>`;
         } else {
-          bodyHtml = `<div class="pl-2 text-gray-900 break-words leading-snug">${escapeHtml(msg.content || '')}</div>`;
+          bodyHtml = `<div class="px-3 py-1.5 border ${bubbleStyle} max-w-[82%] sm:max-w-[75%] break-words leading-snug shadow-xs">${escapeHtml(msg.content || '')}</div>`;
         }
 
         return `
-          <div class="border-b border-dotted border-gray-200 pb-1.5">
-            <div class="flex items-baseline justify-between">
-              <span class="font-bold ${nameColor} text-xs">${isHim ? '💙 Him' : '🩷 Her'} says:</span>
+          <div class="flex flex-col ${alignRow} w-full">
+            <div class="flex items-center gap-1.5 mb-0.5 px-1">
+              <span class="font-bold ${nameColor} text-[11px]">${isRagib ? '💙 Ragib' : '🩷 Tanha'}</span>
               <span class="text-[10px] text-gray-400">(${timeStr})</span>
             </div>
             ${bodyHtml}
@@ -1344,7 +1673,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     }
 
     // =========================================================================
-    // 7. MULTIPLAYER TIC-TAC-TOE (SYNCED VIA SUPABASE)
+    // 7. MULTIPLAYER TIC-TAC-TOE (RAGIB vs TANHA + MATCH HISTORY LOGGING)
     // =========================================================================
     const WIN_LINES = [
       [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -1373,14 +1702,14 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           statusEl.textContent = "🤝 It's a Tie! Tap New Round";
         } else {
           statusEl.textContent = state.ttt.winner === 'Him'
-            ? '🎉 💙 Him (X) Won This Round!'
-            : '🎉 🩷 Her (O) Won This Round!';
+            ? '🎉 💙 Ragib (X) Won This Round!'
+            : '🎉 🩷 Tanha (O) Won This Round!';
         }
       } else {
         const isMyTurn = state.ttt.turn === currentRole;
         statusEl.textContent = state.ttt.turn === 'Him'
-          ? `Turn: 💙 Him (X) ${isMyTurn ? '• Your Move!' : ''}`
-          : `Turn: 🩷 Her (O) ${isMyTurn ? '• Your Move!' : ''}`;
+          ? `Turn: 💙 Ragib (X) ${isMyTurn ? '• Your Move!' : ''}`
+          : `Turn: 🩷 Tanha (O) ${isMyTurn ? '• Your Move!' : ''}`;
       }
 
       boardEl.innerHTML = state.ttt.board.map((val, idx) => {
@@ -1405,7 +1734,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       if (state.ttt.winner || state.ttt.board[index] !== '') return;
 
       if (state.ttt.turn !== currentRole) {
-        showToast(`Waiting for ${state.ttt.turn}'s turn!`, '⏳');
+        showToast(`Waiting for ${getPersonName(state.ttt.turn)}'s turn!`, '⏳');
         return;
       }
 
@@ -1427,18 +1756,27 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       renderTicTacToe();
       saveLocalCache();
 
+      if (winner) {
+        const winnerName = winner === 'Draw' ? 'Tie' : getPersonName(winner);
+        await recordMatchHistory({
+          game: 'Tic-Tac-Toe',
+          winner: winnerName,
+          detail: winner === 'Draw' ? 'Friendly Draw' : `${winnerName} won the round`
+        });
+      }
+
       if (dbConnected) {
         await supabaseClient
           .from('tictactoe_state')
-          .update({
+          .upsert({
+            id: 1,
             board: nextBoard,
             turn: nextTurn,
             winner,
             score_him: nextScoreHim,
             score_her: nextScoreHer,
             updated_at: new Date().toISOString()
-          })
-          .eq('id', 1);
+          });
       }
     }
 
@@ -1456,18 +1794,133 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       if (dbConnected) {
         await supabaseClient
           .from('tictactoe_state')
-          .update({
+          .upsert({
+            id: 1,
             board: state.ttt.board,
             turn: nextStarter,
             winner: null,
+            score_him: state.ttt.score_him || 0,
+            score_her: state.ttt.score_her || 0,
             updated_at: new Date().toISOString()
-          })
-          .eq('id', 1);
+          });
       }
     }
 
     // =========================================================================
-    // 8. FULLSCREEN HORIZONTAL 360° SHOOTER WITH DESTRUCTIBLE CAT OBSTACLES
+    // 7B. GAME HISTORY & STATISTICS SYSTEM (SYNCED TO SUPABASE)
+    // =========================================================================
+    async function recordMatchHistory(entry) {
+      const record = {
+        id: 'match-' + Date.now(),
+        game: entry.game,
+        winner: entry.winner,
+        detail: entry.detail,
+        playedAt: new Date().toISOString()
+      };
+
+      state.gameHistory.unshift(record);
+      state.gameHistory = state.gameHistory.slice(0, 60);
+      saveLocalCache();
+      renderGameHistoryModal();
+
+      if (!dbConnected) return;
+
+      const { data } = await supabaseClient
+        .from('couple_settings')
+        .select('assets')
+        .eq('id', 1)
+        .maybeSingle();
+
+      const currentAssets = (data && data.assets) ? data.assets : { ...assetsConfig };
+      const existingHist = Array.isArray(currentAssets.gameHistory) ? currentAssets.gameHistory : [];
+      const mergedHist = [record, ...existingHist].slice(0, 60);
+      state.gameHistory = mergedHist;
+      saveLocalCache();
+
+      await supabaseClient
+        .from('couple_settings')
+        .upsert({
+          id: 1,
+          assets: {
+            ...currentAssets,
+            gameHistory: mergedHist,
+            muktijuddhoBest: state.muktijuddhoBest
+          },
+          updated_at: new Date().toISOString()
+        });
+    }
+
+    function toggleHistoryModal(show) {
+      const modal = document.getElementById('historyModal');
+      if (show) {
+        renderGameHistoryModal();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function renderGameHistoryModal() {
+      const ragibWins = state.gameHistory.filter(h => h.winner === 'Ragib').length;
+      const tanhaWins = state.gameHistory.filter(h => h.winner === 'Tanha').length;
+      const ties = state.gameHistory.filter(h => h.winner === 'Tie').length;
+      const total = state.gameHistory.length;
+
+      const ragibRate = total > 0 ? Math.round((ragibWins / total) * 100) : 0;
+      const tanhaRate = total > 0 ? Math.round((tanhaWins / total) * 100) : 0;
+
+      document.getElementById('statRagibWins').textContent = ragibWins;
+      document.getElementById('statRagibRate').textContent = `${ragibRate}% win rate`;
+      document.getElementById('statTanhaWins').textContent = tanhaWins;
+      document.getElementById('statTanhaRate').textContent = `${tanhaRate}% win rate`;
+      document.getElementById('statTotalGames').textContent = total;
+      document.getElementById('statDrawsCount').textContent = `${ties} ties`;
+
+      document.getElementById('statMuktijuddhoRagib').textContent = (state.muktijuddhoBest.Ragib || 0).toLocaleString();
+      document.getElementById('statMuktijuddhoTanha').textContent = (state.muktijuddhoBest.Tanha || 0).toLocaleString();
+
+      const listEl = document.getElementById('matchHistoryList');
+      if (state.gameHistory.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 text-xs text-muted bg-cream/60 rounded-2xl border border-roseSoft/40">
+            No completed games recorded yet! Play Tic-Tac-Toe or Muktijuddho to see your history here.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.gameHistory.map(item => {
+        const dateLabel = new Date(item.playedAt).toLocaleString([], {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+        const badgeClass = item.winner === 'Ragib'
+          ? 'bg-blue-100 text-blue-800'
+          : item.winner === 'Tanha'
+            ? 'bg-pink-100 text-roseDeep'
+            : 'bg-gray-100 text-gray-700';
+        const icon = item.game === 'Muktijuddho' ? '⚔️' : '⭕';
+
+        return `
+          <div class="flex items-center justify-between bg-cream/70 border border-roseSoft/40 rounded-2xl px-3.5 py-2.5 text-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="text-base">${icon}</span>
+              <div>
+                <div class="font-bold text-charcoal">${escapeHtml(item.game)}</div>
+                <div class="text-[11px] text-muted">${escapeHtml(item.detail || '')} • ${dateLabel}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${badgeClass}">
+              ${item.winner === 'Tie' ? '🤝 Tie' : `🏆 ${escapeHtml(item.winner)}`}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. FULLSCREEN LANDSCAPE 360° SHOOTER ("MUKTIJUDDHO") — 500% CAT HP + HUD FIX
     // =========================================================================
     let shooterRunning = false;
     let shooterAnimId = null;
@@ -1501,6 +1954,9 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     let leftJoy = { active: false, dx: 0, dy: 0 };
     let rightJoy = { active: false, dx: 0, dy: 0 };
 
+    // 500% Cat Life: Increased from 4 HP to 20 HP!
+    const CAT_MAX_HP = 20;
+
     function initCatObstacles() {
       const layout = [
         { id: 1, nx: 0.32, ny: 0.25, color: '#FFE4E8', name: 'Mochi', spriteKey: 'cat1Png' },
@@ -1515,8 +1971,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       ];
       catObstacles = layout.map(c => ({
         ...c,
-        hp: 4,
-        maxHp: 4,
+        hp: CAT_MAX_HP,
+        maxHp: CAT_MAX_HP,
         hitFlash: 0
       }));
     }
@@ -1526,7 +1982,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       const canvas = document.getElementById('shooterCanvas');
       if (!container || !canvas) return;
       arenaW = container.clientWidth || window.innerWidth;
-      arenaH = container.clientHeight || window.innerHeight;
+      arenaH = container.clientHeight || (window.innerHeight - 48);
       canvas.width = arenaW;
       canvas.height = arenaH;
     }
@@ -1536,12 +1992,19 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
 
-      if (document.documentElement.requestFullscreen) {
+      // Request fullscreen on the overlay element so HUDs & joysticks remain inside the fullscreen layer
+      if (overlay.requestFullscreen) {
+        overlay.requestFullscreen().catch(() => {});
+      } else if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
       if (screen.orientation && screen.orientation.lock) {
         screen.orientation.lock('landscape').catch(() => {});
       }
+
+      const meName = getPersonName(currentRole);
+      document.getElementById('arenaPlayerTag').textContent = meName;
+      document.getElementById('arenaPartnerStatus').textContent = `${getPersonName(currentRole === 'Him' ? 'Her' : 'Him')} Ready`;
 
       myPlayer.nx = currentRole === 'Him' ? 0.12 : 0.88;
       myPlayer.ny = 0.5;
@@ -1554,12 +2017,15 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       if (catObstacles.length === 0) initCatObstacles();
 
       resizeShooterCanvas();
+      setTimeout(resizeShooterCanvas, 150);
+      setTimeout(resizeShooterCanvas, 450);
+
       shooterRunning = true;
       lastFrameTime = performance.now();
       shooterLoop(lastFrameTime);
     }
 
-    function closeShooterGame() {
+    async function closeShooterGame() {
       shooterRunning = false;
       if (shooterAnimId) cancelAnimationFrame(shooterAnimId);
 
@@ -1570,27 +2036,71 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
+
+      // Record Muktijuddho session in History & Statistics if points were scored
+      const meName = getPersonName(currentRole);
+      if (myPlayer.score > 0) {
+        if (myPlayer.score > (state.muktijuddhoBest[meName] || 0)) {
+          state.muktijuddhoBest[meName] = myPlayer.score;
+        }
+        await recordMatchHistory({
+          game: 'Muktijuddho',
+          winner: meName,
+          detail: `${meName} scored ${myPlayer.score} pts`
+        });
+        showToast(`Muktijuddho score (${myPlayer.score} pts) saved to History!`, '🏆');
+      }
     }
 
     function respawnCatsManual() {
       initCatObstacles();
       sendArenaEvent('respawn_cats', {});
-      showToast('Fresh sleepy cats spawned!', '🐱');
+      showToast('Fresh 500% HP cats spawned!', '🐱');
     }
 
     let lastBroadcastTime = 0;
+    let lastRestArenaSync = 0;
     function sendArenaEvent(event, payload) {
-      if (!arenaChannel) return;
-      try {
-        arenaChannel.send({ type: 'broadcast', event, payload });
-      } catch (e) {}
+      if (arenaChannel) {
+        try {
+          arenaChannel.send({ type: 'broadcast', event, payload });
+        } catch (e) {}
+      }
+
+      const now = Date.now();
+      if (dbConnected && now - lastRestArenaSync > 900 && (event === 'player_state' || event === 'cat_hit' || event === 'respawn_cats')) {
+        lastRestArenaSync = now;
+        supabaseClient
+          .from('couple_settings')
+          .select('assets')
+          .eq('id', 1)
+          .maybeSingle()
+          .then(({ data }) => {
+            const currentAssets = (data && data.assets) ? data.assets : { ...assetsConfig };
+            const arenaLive = currentAssets.arenaLive || {};
+            arenaLive[currentRole] = {
+              nx: myPlayer.nx,
+              ny: myPlayer.ny,
+              angle: myPlayer.angle,
+              ts: Date.now()
+            };
+            arenaLive.catsHp = catObstacles.map(c => ({ id: c.id, hp: c.hp }));
+            supabaseClient
+              .from('couple_settings')
+              .upsert({
+                id: 1,
+                assets: { ...currentAssets, arenaLive },
+                updated_at: new Date().toISOString()
+              });
+          });
+      }
     }
 
     function spawnHeartParticles(x, y) {
       const emojis = ['💖', '🐾', '✨', '🌸'];
-      for (let i = 0; i < 10; i++) {
-        const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
-        const spd = 70 + Math.random() * 140;
+      for (let i = 0; i < 12; i++) {
+        const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
+        const spd = 75 + Math.random() * 145;
         particles.push({
           x, y,
           vx: Math.cos(ang) * spd,
@@ -1667,7 +2177,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
 
       myPlayer.fireCooldown = Math.max(0, myPlayer.fireCooldown - dt);
       if (wantsToFire && myPlayer.fireCooldown <= 0) {
-        myPlayer.fireCooldown = 0.18;
+        myPlayer.fireCooldown = 0.16;
         playSoundEffect('shoot');
         const muzzleDist = Math.min(arenaW, arenaH) * 0.04;
         const bx = myPlayer.nx * arenaW + Math.cos(myPlayer.angle) * muzzleDist;
@@ -1676,8 +2186,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         bullets.push({
           x: bx,
           y: by,
-          vx: Math.cos(myPlayer.angle) * 680,
-          vy: Math.sin(myPlayer.angle) * 680,
+          vx: Math.cos(myPlayer.angle) * 690,
+          vy: Math.sin(myPlayer.angle) * 690,
           owner: currentRole,
           isRemote: false
         });
@@ -1710,8 +2220,8 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
             removeBullet = true;
             if (!b.isRemote) {
               cat.hp = Math.max(0, cat.hp - 1);
-              cat.hitFlash = 6;
-              myPlayer.score += cat.hp === 0 ? 50 : 10;
+              cat.hitFlash = 5;
+              myPlayer.score += cat.hp === 0 ? 100 : 10;
               document.getElementById('arenaMyScore').textContent = myPlayer.score;
 
               if (cat.hp === 0) {
@@ -1782,7 +2292,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         if (cat.hp <= 0) continue;
         const cx = cat.nx * arenaW;
         const cy = cat.ny * arenaH;
-        const scale = 0.72 + 0.28 * (cat.hp / cat.maxHp);
+        const scale = 0.78 + 0.22 * (cat.hp / cat.maxHp);
         const r = catRadius * scale;
 
         ctx.save();
@@ -1836,7 +2346,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           ctx.fill(); ctx.stroke();
 
           ctx.fillStyle = '#2D2A2E';
-          if (cat.hp >= 3) {
+          if (cat.hp >= cat.maxHp * 0.5) {
             ctx.beginPath(); ctx.arc(-r * 0.32, -r * 0.1, 3, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.arc(r * 0.32, -r * 0.1, 3, 0, Math.PI * 2); ctx.fill();
           } else {
@@ -1852,11 +2362,12 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           ctx.fill();
         }
 
-        const barW = r * 1.4;
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(-barW / 2, r + 6, barW, 4);
+        // HP Bar + Numeric HP Indicator for 500% Cat Cover
+        const barW = r * 1.5;
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fillRect(-barW / 2, r + 6, barW, 5);
         ctx.fillStyle = '#FB7185';
-        ctx.fillRect(-barW / 2, r + 6, barW * (cat.hp / cat.maxHp), 4);
+        ctx.fillRect(-barW / 2, r + 6, barW * (cat.hp / cat.maxHp), 5);
 
         ctx.restore();
       }
@@ -1867,7 +2378,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
           partnerPlayer.nx * arenaW,
           partnerPlayer.ny * arenaH,
           partnerPlayer.angle,
-          partnerPlayer.role,
+          getPersonName(partnerPlayer.role),
           partnerPlayer.role === 'Him' ? '#60A5FA' : '#F472B6',
           partnerPlayer.role === 'Him' ? 'himPng' : 'herPng'
         );
@@ -1878,7 +2389,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         myPlayer.nx * arenaW,
         myPlayer.ny * arenaH,
         myPlayer.angle,
-        `${currentRole} (You)`,
+        `${getPersonName(currentRole)} (You)`,
         currentRole === 'Him' ? '#3B82F6' : '#EC4899',
         currentRole === 'Him' ? 'himPng' : 'herPng'
       );
@@ -1966,7 +2477,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     }
 
     // =========================================================================
-    // 9. SHOOTER KEYBOARD, MOUSE & DUAL TOUCH JOYSTICK LISTENERS
+    // 9. SHOOTER KEYBOARD, MOUSE, ORIENTATION & DUAL TOUCH JOYSTICK LISTENERS
     // =========================================================================
     window.addEventListener('keydown', e => {
       keysDown[e.code] = true;
@@ -1976,6 +2487,12 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
     });
     window.addEventListener('resize', () => {
       if (shooterRunning) resizeShooterCanvas();
+    });
+    window.addEventListener('orientationchange', () => {
+      if (shooterRunning) {
+        setTimeout(resizeShooterCanvas, 120);
+        setTimeout(resizeShooterCanvas, 350);
+      }
     });
 
     const shooterCanvasEl = document.getElementById('shooterCanvas');
@@ -2066,6 +2583,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         document.getElementById('cfgSoundHug').value = assetsConfig.soundHug || '';
         document.getElementById('cfgSoundKiss').value = assetsConfig.soundKiss || '';
         document.getElementById('cfgSoundMiss').value = assetsConfig.soundMiss || '';
+        document.getElementById('cfgSoundLove').value = assetsConfig.soundLove || '';
         document.getElementById('cfgSoundCatHit').value = assetsConfig.soundCatHit || '';
         document.getElementById('cfgSoundCatMeow').value = assetsConfig.soundCatMeow || '';
         document.getElementById('cfgSoundShoot').value = assetsConfig.soundShoot || '';
@@ -2088,6 +2606,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         soundHug: document.getElementById('cfgSoundHug').value.trim(),
         soundKiss: document.getElementById('cfgSoundKiss').value.trim(),
         soundMiss: document.getElementById('cfgSoundMiss').value.trim(),
+        soundLove: document.getElementById('cfgSoundLove').value.trim(),
         soundCatHit: document.getElementById('cfgSoundCatHit').value.trim(),
         soundCatMeow: document.getElementById('cfgSoundCatMeow').value.trim(),
         soundShoot: document.getElementById('cfgSoundShoot').value.trim(),
@@ -2119,7 +2638,11 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.couple_settings;</textarea>
         .from('couple_settings')
         .upsert({
           id: 1,
-          assets: assetsConfig,
+          assets: {
+            ...assetsConfig,
+            gameHistory: state.gameHistory,
+            muktijuddhoBest: state.muktijuddhoBest
+          },
           updated_at: new Date().toISOString()
         });
     }
