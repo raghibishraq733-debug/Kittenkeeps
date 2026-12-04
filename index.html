@@ -87,6 +87,73 @@
       100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.35) rotate(25deg); }
     }
 
+    @keyframes affectionStageReveal {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      15% { opacity: 1; transform: translateY(0px) scale(1); }
+      85% { opacity: 1; transform: translateY(0px) scale(1); }
+      100% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    }
+
+    @keyframes affectionPulseHalo {
+      0% { opacity: 0.45; transform: scale(0.82); }
+      50% { opacity: 0.18; transform: scale(1.12); }
+      100% { opacity: 0; transform: scale(1.28); }
+    }
+
+    @keyframes affectionFloatSymbol {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); }
+      25% { opacity: 0.85; transform: translate(calc(-50% + var(--fx-x1)), calc(-50% + var(--fx-y1))) scale(1); }
+      85% { opacity: 0.7; transform: translate(calc(-50% + var(--fx-x2)), calc(-50% + var(--fx-y2))) scale(1.05); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--fx-x2)), calc(-50% + var(--fx-y2) - 14px)) scale(0.9); }
+    }
+
+    .affection-showcase-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      animation: affectionStageReveal 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .affection-showcase-card {
+      position: relative;
+      width: min(88vw, 440px);
+      min-height: 230px;
+      border-radius: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.75rem;
+      overflow: hidden;
+      box-shadow: 0 20px 50px -15px rgba(45, 42, 46, 0.14);
+    }
+
+    .affection-halo-ring {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: affectionPulseHalo 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    .affection-orbit-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      user-select: none;
+      animation: affectionFloatSymbol 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     .fx-hug-ring {
       position: fixed;
       pointer-events: none;
@@ -269,10 +336,10 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- 2. SYNCED AFFECTION BUTTONS: HUG, KISS (💋), I MISS U, I LOVE U        -->
+    <!-- 2. SYNCED AFFECTION BUTTONS: HUG, KISS (💋), I MISS U                 -->
     <!-- ===================================================================== -->
     <section aria-label="Affection Counters">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
         <!-- Send Hug -->
         <button onclick="sendAffection('hugs', '🤗', event)" class="group relative overflow-hidden bg-white hover:bg-amber-50/70 active:scale-[0.96] border border-amber-200/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
           <div>
@@ -309,19 +376,6 @@
           <div class="text-right">
             <div id="countMissYou" class="font-serif text-2xl sm:text-3xl font-bold text-indigo-600 tabular-nums">0</div>
             <div class="text-[10px] font-semibold text-muted uppercase tracking-wider">Miss U</div>
-          </div>
-        </button>
-
-        <!-- I Love U -->
-        <button onclick="sendAffection('love_you', '💖', event)" class="group relative overflow-hidden bg-gradient-to-br from-white to-blush/55 hover:from-blush/40 hover:to-roseSoft/35 active:scale-[0.96] border border-roseDeep/40 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 shadow-card hover:shadow-soft transition-all flex items-center justify-between text-left cursor-pointer">
-          <div>
-            <div class="text-xl sm:text-2xl mb-0.5 group-hover:scale-110 transition-transform inline-block">💖</div>
-            <div class="font-serif text-lg sm:text-xl font-bold text-roseDeep leading-tight">I Love U</div>
-            <div class="text-[11px] text-muted">Forever &amp; always</div>
-          </div>
-          <div class="text-right">
-            <div id="countLoveYou" class="font-serif text-2xl sm:text-3xl font-bold text-roseDeep tabular-nums">0</div>
-            <div class="text-[10px] font-semibold text-roseDeep/80 uppercase tracking-wider">Love U</div>
           </div>
         </button>
       </div>
@@ -455,8 +509,15 @@
     </div>
   </div>
 
+  <!-- Minimalist Aesthetic Closing Note -->
+  <section class="w-full max-w-2xl mx-auto px-6 pt-6 pb-3 text-center">
+    <p class="font-serif italic text-lg sm:text-2xl text-charcoal/80 tracking-wide leading-relaxed">
+      Out of all the places in the universe, somehow, we became each other's favourite little corner♡
+    </p>
+  </section>
+
   <!-- Minimal Footer with Settings & SQL Helper -->
-  <footer class="w-full max-w-5xl mx-auto px-4 py-5 mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted border-t border-roseSoft/30">
+  <footer class="w-full max-w-5xl mx-auto px-4 py-5 mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted border-t border-roseSoft/30">
     <p>kittenkeeeps • Ragib &amp; Tanha since May 24, 2024</p>
     <div class="flex items-center gap-3">
       <button onclick="toggleHistoryModal(true)" class="px-3 py-1.5 rounded-full bg-cream hover:bg-blush text-charcoal border border-roseSoft/50 font-semibold transition cursor-pointer">
@@ -661,7 +722,7 @@
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <span class="font-serif text-base sm:text-lg font-bold text-roseSoft">⚔️ Muktijuddho</span>
         <span class="px-2.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-[11px] sm:text-xs">
-          <strong id="arenaPlayerTag">Ragib</strong>: <strong id="arenaMyHp" class="text-emerald-300">200</strong>/200 HP • <strong id="arenaMyScore" class="text-amber-300">0</strong> KOs
+          <strong id="arenaPlayerTag">Ragib</strong>: <strong id="arenaMyHp" class="text-emerald-300">200</strong>/200 HP • <strong id="arenaMyScore" class="text-amber-300">0</strong> Wins
         </span>
         <span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-[11px] sm:text-xs">
           <strong id="arenaPartnerName">Tanha</strong>: <strong id="arenaPartnerHp" class="text-rose-300">200</strong>/200 HP (<span id="arenaPartnerStatus" class="text-emerald-300">Ready</span>)
@@ -670,10 +731,10 @@
 
       <div class="flex items-center gap-2">
         <button onclick="respawnCatsManual()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] sm:text-xs font-semibold cursor-pointer">
-          🐱 Respawn
+          🔄 Rematch
         </button>
         <button onclick="closeShooterGame()" class="px-3.5 py-1.5 rounded-xl bg-roseDeep hover:bg-rose-600 text-white text-[11px] sm:text-xs font-bold cursor-pointer">
-          ✕ Finish &amp; Save
+          ✕ Exit Arena
         </button>
       </div>
     </div>
@@ -686,6 +747,26 @@
     <!-- Main Fullscreen Game Canvas Container -->
     <div id="arenaContainer" class="relative flex-1 w-full min-h-0 overflow-hidden">
       <canvas id="shooterCanvas" class="block w-full h-full"></canvas>
+
+      <!-- Game Over Match Result Overlay -->
+      <div id="muktijuddhoGameOverModal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-md z-40 items-center justify-center p-4">
+        <div class="bg-[#252131] border-2 border-roseSoft/70 rounded-3xl max-w-md w-full p-6 text-center text-white shadow-2xl">
+          <div id="gameOverCrown" class="text-5xl mb-2">🏆</div>
+          <div class="text-[11px] uppercase tracking-widest text-roseSoft font-bold">Match Over</div>
+          <h3 id="gameOverTitle" class="font-serif text-3xl font-bold mt-1">Ragib Wins!</h3>
+          <p id="gameOverSubtitle" class="text-xs text-white/80 mt-2 leading-relaxed">
+            Tanha's HP reached 0! Match result saved to Game History.
+          </p>
+          <div class="mt-5 flex items-center justify-center gap-3">
+            <button onclick="respawnCatsManual()" class="px-5 py-2.5 rounded-2xl bg-roseDeep hover:bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-soft transition cursor-pointer">
+              ⚔️ Play Again
+            </button>
+            <button onclick="closeShooterGame()" class="px-5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+              ✕ Exit
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- Desktop Controls Hint -->
       <div class="hidden md:flex absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 text-white/90 px-4 py-1.5 rounded-full text-xs pointer-events-none backdrop-blur-sm z-20">
@@ -976,6 +1057,12 @@ END $$;</textarea>
     const ANNIVERSARY_START = new Date('2024-05-24T00:00:00');
 
     function updateRelationshipTimer() {
+      const daysEl = document.getElementById('timerDays');
+      const hoursEl = document.getElementById('timerHours');
+      const minutesEl = document.getElementById('timerMinutes');
+      const secondsEl = document.getElementById('timerSeconds');
+      if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
+
       const now = new Date();
       let diffMs = Math.max(0, now - ANNIVERSARY_START);
 
@@ -985,10 +1072,10 @@ END $$;</textarea>
       const minutes = Math.floor((totalSeconds % 3600) / 60);
       const seconds = totalSeconds % 60;
 
-      document.getElementById('timerDays').textContent = days.toLocaleString();
-      document.getElementById('timerHours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('timerMinutes').textContent = String(minutes).padStart(2, '0');
-      document.getElementById('timerSeconds').textContent = String(seconds).padStart(2, '0');
+      daysEl.textContent = days.toLocaleString();
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minutesEl.textContent = String(minutes).padStart(2, '0');
+      secondsEl.textContent = String(seconds).padStart(2, '0');
     }
     setInterval(updateRelationshipTimer, 1000);
     updateRelationshipTimer();
@@ -1082,11 +1169,11 @@ END $$;</textarea>
             (state.counters.hugs > prevHugs || state.counters.kisses > prevKisses || state.counters.miss_you > prevMiss || state.counters.love_you > prevLove)
           ) {
             const senderName = getPersonName(counterData.last_sender);
-            const map = { hugs: '🤗 Hug', kisses: '💋 Kiss', miss_you: '🥺 I Miss U', love_you: '💖 I Love U' };
+            const map = { hugs: 'tiggghhhtttt hugggg ughh', kisses: 'mumumummum', miss_you: 'miss u babu🥺', love_you: '💖 I Love U' };
             const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
             playSoundEffect(sndMap[counterData.last_action] || 'hug');
-            triggerAffectionEffect(counterData.last_action || 'love_you');
-            showToast(`${senderName} sent ${map[counterData.last_action] || 'love'}!`, '💖');
+            triggerAffectionEffect(counterData.last_action || 'hugs', null, counterData.last_sender);
+            showToast(`${senderName}: ${map[counterData.last_action] || 'tiggghhhtttt hugggg ughh'}`, '💖');
           }
           lastKnownCounterTs = counterData.updated_at;
         }
@@ -1142,11 +1229,32 @@ END $$;</textarea>
           .maybeSingle();
 
         if (cfgData && cfgData.assets) {
-          const { arenaLive, gameHistory, muktijuddhoBest, ...onlyPaths } = cfgData.assets;
+          const { arenaLive, gameHistory, muktijuddhoBest, backupLoveYou, lastAffectionEvent, ...onlyPaths } = cfgData.assets;
           const merged = { ...DEFAULT_ASSETS_CONFIG, ...onlyPaths };
           if (JSON.stringify(merged) !== JSON.stringify(assetsConfig)) {
             assetsConfig = merged;
             preloadCustomPngs();
+          }
+
+          // Reliable synced fallback for "I Love U" counter & incoming affection showcase
+          if (typeof backupLoveYou === 'number' && Date.now() - lastAffectionClickAt > 2500) {
+            if (backupLoveYou > (state.counters.love_you || 0)) {
+              state.counters.love_you = backupLoveYou;
+              renderCounters();
+            }
+          }
+
+          if (
+            lastAffectionEvent &&
+            lastAffectionEvent.id &&
+            lastAffectionEvent.id !== lastShownAffectionEventId &&
+            lastAffectionEvent.sender !== currentRole &&
+            Date.now() - (lastAffectionEvent.ts || 0) < 15000
+          ) {
+            lastShownAffectionEventId = lastAffectionEvent.id;
+            const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
+            playSoundEffect(sndMap[lastAffectionEvent.type] || 'love');
+            triggerAffectionEffect(lastAffectionEvent.type, null, lastAffectionEvent.sender);
           }
 
           if (Array.isArray(gameHistory) && JSON.stringify(gameHistory) !== JSON.stringify(state.gameHistory)) {
@@ -1210,11 +1318,11 @@ END $$;</textarea>
               saveLocalCache();
               if (payload.new.last_sender && payload.new.last_sender !== currentRole) {
                 const senderName = getPersonName(payload.new.last_sender);
-                const map = { hugs: '🤗 Hug', kisses: '💋 Kiss', miss_you: '🥺 I Miss U', love_you: '💖 I Love U' };
+                const map = { hugs: 'tiggghhhtttt hugggg ughh', kisses: 'mumumummum', miss_you: 'miss u babu🥺', love_you: '💖 I Love U' };
                 const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
                 playSoundEffect(sndMap[payload.new.last_action] || 'hug');
-                triggerAffectionEffect(payload.new.last_action || 'love_you');
-                showToast(`${senderName} sent ${map[payload.new.last_action] || 'love'}!`, '💖');
+                triggerAffectionEffect(payload.new.last_action || 'hugs', null, payload.new.last_sender);
+                showToast(`${senderName}: ${map[payload.new.last_action] || 'tiggghhhtttt hugggg ughh'}`, '💖');
               }
             }
           })
@@ -1244,8 +1352,23 @@ END $$;</textarea>
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_settings' }, payload => {
             if (payload.new && payload.new.assets) {
-              const { arenaLive, gameHistory, muktijuddhoBest, ...onlyPaths } = payload.new.assets;
+              const { arenaLive, gameHistory, muktijuddhoBest, backupLoveYou, lastAffectionEvent, ...onlyPaths } = payload.new.assets;
               assetsConfig = { ...DEFAULT_ASSETS_CONFIG, ...onlyPaths };
+              if (typeof backupLoveYou === 'number' && backupLoveYou > (state.counters.love_you || 0)) {
+                state.counters.love_you = backupLoveYou;
+                renderCounters();
+              }
+              if (
+                lastAffectionEvent &&
+                lastAffectionEvent.id &&
+                lastAffectionEvent.id !== lastShownAffectionEventId &&
+                lastAffectionEvent.sender !== currentRole
+              ) {
+                lastShownAffectionEventId = lastAffectionEvent.id;
+                const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
+                playSoundEffect(sndMap[lastAffectionEvent.type] || 'love');
+                triggerAffectionEffect(lastAffectionEvent.type, null, lastAffectionEvent.sender);
+              }
               if (Array.isArray(gameHistory)) state.gameHistory = gameHistory;
               if (muktijuddhoBest) state.muktijuddhoBest = muktijuddhoBest;
               preloadCustomPngs();
@@ -1258,6 +1381,19 @@ END $$;</textarea>
         });
 
         arenaChannel
+          .on('broadcast', { event: 'affection_popup' }, ({ payload }) => {
+            if (payload && payload.sender !== currentRole && payload.id !== lastShownAffectionEventId) {
+              lastShownAffectionEventId = payload.id;
+              if (payload.type === 'love_you' && typeof payload.newCount === 'number') {
+                state.counters.love_you = Math.max(state.counters.love_you || 0, payload.newCount);
+                renderCounters();
+                saveLocalCache();
+              }
+              const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
+              playSoundEffect(sndMap[payload.type] || 'love');
+              triggerAffectionEffect(payload.type, null, payload.sender);
+            }
+          })
           .on('broadcast', { event: 'player_state' }, ({ payload }) => {
             if (payload && payload.role !== currentRole) {
               partnerPlayer.active = true;
@@ -1285,22 +1421,16 @@ END $$;</textarea>
             }
           })
           .on('broadcast', { event: 'player_hit' }, ({ payload }) => {
-            if (payload && payload.targetRole === currentRole) {
+            if (payload && payload.targetRole === currentRole && !shooterGameOver) {
               myPlayer.hp = Math.max(0, payload.newHp);
               myPlayer.hitFlash = 6;
               playSoundEffect('catHit');
+              updateArenaHud();
               if (myPlayer.hp <= 0) {
                 spawnHeartParticles(myPlayer.nx * arenaW, myPlayer.ny * arenaH);
                 playSoundEffect('catMeow');
-                showToast(`${getPersonName(payload.attackerRole)} defeated you! Respawning...`, '💥');
-                setTimeout(() => {
-                  myPlayer.hp = PLAYER_MAX_HP;
-                  myPlayer.nx = currentRole === 'Him' ? 0.12 : 0.88;
-                  myPlayer.ny = 0.5;
-                  updateArenaHud();
-                }, 1200);
+                triggerMuktijuddhoGameOver(payload.attackerRole, false);
               }
-              updateArenaHud();
             }
           })
           .on('broadcast', { event: 'cat_hit' }, ({ payload }) => {
@@ -1314,7 +1444,7 @@ END $$;</textarea>
             }
           })
           .on('broadcast', { event: 'respawn_cats' }, () => {
-            initCatObstacles();
+            resetMuktijuddhoRoundState();
           })
           .subscribe();
       } catch (e) {}
@@ -1344,10 +1474,27 @@ END $$;</textarea>
         if (!counterData) {
           const { data: seeded } = await supabaseClient
             .from('couple_counters')
-            .upsert({ id: 1, hugs: 0, kisses: 0, miss_you: 0, love_you: 0 })
+            .upsert({ id: 1, hugs: 0, kisses: 0, miss_you: 0 })
             .select()
             .single();
           counterData = seeded;
+        }
+
+        // 4. Fetch Saved Custom PNG, Sound Paths, Backup Love Counter & Game History
+        const { data: settingsData, error: settingsErr } = await supabaseClient
+          .from('couple_settings')
+          .select('assets')
+          .eq('id', 1)
+          .maybeSingle();
+
+        let savedLoveYou = 0;
+        if (!settingsErr && settingsData && settingsData.assets) {
+          const { arenaLive, gameHistory, muktijuddhoBest, backupLoveYou, lastAffectionEvent, ...onlyPaths } = settingsData.assets;
+          assetsConfig = { ...DEFAULT_ASSETS_CONFIG, ...onlyPaths };
+          if (typeof backupLoveYou === 'number') savedLoveYou = backupLoveYou;
+          if (Array.isArray(gameHistory)) state.gameHistory = gameHistory;
+          if (muktijuddhoBest) state.muktijuddhoBest = muktijuddhoBest;
+          preloadCustomPngs();
         }
 
         if (counterData) {
@@ -1355,7 +1502,7 @@ END $$;</textarea>
             hugs: Math.max(state.counters.hugs || 0, Number(counterData.hugs || 0)),
             kisses: Math.max(state.counters.kisses || 0, Number(counterData.kisses || 0)),
             miss_you: Math.max(state.counters.miss_you || 0, Number(counterData.miss_you || 0)),
-            love_you: Math.max(state.counters.love_you || 0, Number(counterData.love_you || 0))
+            love_you: Math.max(state.counters.love_you || 0, Number(counterData.love_you || 0), savedLoveYou)
           };
           lastKnownCounterTs = counterData.updated_at;
           renderCounters();
@@ -1400,21 +1547,6 @@ END $$;</textarea>
           renderTicTacToe();
         }
 
-        // 4. Fetch Saved Custom PNG, Sound Paths & Game History
-        const { data: settingsData, error: settingsErr } = await supabaseClient
-          .from('couple_settings')
-          .select('assets')
-          .eq('id', 1)
-          .maybeSingle();
-
-        if (!settingsErr && settingsData && settingsData.assets) {
-          const { arenaLive, gameHistory, muktijuddhoBest, ...onlyPaths } = settingsData.assets;
-          assetsConfig = { ...DEFAULT_ASSETS_CONFIG, ...onlyPaths };
-          if (Array.isArray(gameHistory)) state.gameHistory = gameHistory;
-          if (muktijuddhoBest) state.muktijuddhoBest = muktijuddhoBest;
-          preloadCustomPngs();
-        }
-
         saveLocalCache();
         updateSyncStatus(true, 'Live & Saved');
         startRestPollingSync();
@@ -1425,151 +1557,226 @@ END $$;</textarea>
     }
 
     // =========================================================================
-    // 5. AFFECTION ACTIONS (HUG, KISS 💋, I MISS U, I LOVE U) + DISTINCT FX
+    // 5. AFFECTION ACTIONS (HUG, KISS 💋, I MISS U) + MINIMALIST SHOWCASE FX
     // =========================================================================
+    let lastShownAffectionEventId = null;
+
     function renderCounters() {
-      document.getElementById('countHugs').textContent = (state.counters.hugs || 0).toLocaleString();
-      document.getElementById('countKisses').textContent = (state.counters.kisses || 0).toLocaleString();
-      document.getElementById('countMissYou').textContent = (state.counters.miss_you || 0).toLocaleString();
-      document.getElementById('countLoveYou').textContent = (state.counters.love_you || 0).toLocaleString();
+      const hugsEl = document.getElementById('countHugs');
+      const kissesEl = document.getElementById('countKisses');
+      const missEl = document.getElementById('countMissYou');
+      const loveEl = document.getElementById('countLoveYou');
+      if (hugsEl) hugsEl.textContent = (state.counters.hugs || 0).toLocaleString();
+      if (kissesEl) kissesEl.textContent = (state.counters.kisses || 0).toLocaleString();
+      if (missEl) missEl.textContent = (state.counters.miss_you || 0).toLocaleString();
+      if (loveEl) loveEl.textContent = (state.counters.love_you || 0).toLocaleString();
     }
 
-    function triggerAffectionEffect(type, event) {
-      const cx = event?.clientX || window.innerWidth / 2;
-      const cy = event?.clientY || window.innerHeight * 0.42;
+    function triggerAffectionEffect(type, event, senderRole = currentRole) {
+      const existing = document.getElementById('affectionShowcaseOverlay');
+      if (existing) existing.remove();
 
-      if (type === 'hugs') {
-        // Warm Golden Embrace Ripples + Floating Hugs
-        for (let i = 0; i < 2; i++) {
-          setTimeout(() => {
-            const ring = document.createElement('div');
-            ring.className = 'fx-hug-ring';
-            ring.style.left = `${cx}px`;
-            ring.style.top = `${cy}px`;
-            document.body.appendChild(ring);
-            setTimeout(() => ring.remove(), 1200);
-          }, i * 160);
+      const senderName = getPersonName(senderRole);
+
+      const themes = {
+        hugs: {
+          bg: 'bg-[#FFFBF7]/92 backdrop-blur-md border border-amber-200/70',
+          halo: 'border border-amber-300/60 bg-amber-100/25',
+          mainEmoji: '🤗',
+          title: 'tiggghhhtttt hugggg ughh',
+          subtitle: `from ${senderName}`,
+          accent: 'text-amber-800',
+          particles: ['✨', '💛', '✨', '🤍']
+        },
+        kisses: {
+          bg: 'bg-[#FFF9FB]/92 backdrop-blur-md border border-roseSoft/70',
+          halo: 'border border-roseSoft/70 bg-blush/35',
+          mainEmoji: '💋',
+          title: 'mumumummum',
+          subtitle: `from ${senderName}`,
+          accent: 'text-roseDeep',
+          particles: ['💋', '🌸', '💕', '✨']
+        },
+        miss_you: {
+          bg: 'bg-[#F9FAFF]/92 backdrop-blur-md border border-indigo-200/70',
+          halo: 'border border-indigo-200/70 bg-indigo-100/25',
+          mainEmoji: '🥺',
+          title: 'miss u babu🥺',
+          subtitle: `from ${senderName}`,
+          accent: 'text-indigo-800',
+          particles: ['✨', '🌙', '💫', '🤍']
         }
-        const hugEl = document.createElement('div');
-        hugEl.className = 'fx-kiss-float';
-        hugEl.textContent = '🤗';
-        hugEl.style.left = `${cx}px`;
-        hugEl.style.top = `${cy}px`;
-        document.body.appendChild(hugEl);
-        setTimeout(() => hugEl.remove(), 1400);
-      } else if (type === 'kisses') {
-        // 💋 Lipstick Kiss Marks Floating & Popping
-        const kissIcons = ['💋', '😘', '💋'];
-        kissIcons.forEach((ic, idx) => {
-          setTimeout(() => {
-            const el = document.createElement('div');
-            el.className = 'fx-kiss-float';
-            el.textContent = ic;
-            el.style.left = `${cx + (idx - 1) * 28}px`;
-            el.style.top = `${cy}px`;
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 1400);
-          }, idx * 95);
-        });
-      } else if (type === 'miss_you') {
-        // Dreamy Thought Bubbles & Stars Swaying Upward
-        const missIcons = ['🥺', '💭', '✨'];
-        missIcons.forEach((ic, idx) => {
-          setTimeout(() => {
-            const el = document.createElement('div');
-            el.className = 'fx-miss-float';
-            el.textContent = ic;
-            el.style.left = `${cx + (idx - 1) * 24}px`;
-            el.style.top = `${cy}px`;
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 1700);
-          }, idx * 120);
-        });
-      } else if (type === 'love_you') {
-        // 8-Way Radial Heart Explosion
-        const hearts = ['💖', '❤️', '💕', '💗', '💓', '💘', '✨', '🌸'];
-        hearts.forEach((h, i) => {
-          const angle = (Math.PI * 2 * i) / hearts.length;
-          const dist = 85 + Math.random() * 45;
-          const el = document.createElement('div');
-          el.className = 'fx-love-burst';
-          el.textContent = h;
-          el.style.left = `${cx}px`;
-          el.style.top = `${cy}px`;
-          el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-          el.style.setProperty('--ty', `${Math.sin(angle) * dist - 30}px`);
-          document.body.appendChild(el);
-          setTimeout(() => el.remove(), 1300);
-        });
-      }
+      };
+
+      const cfg = themes[type] || themes.hugs;
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'affectionShowcaseOverlay';
+      backdrop.className = 'affection-showcase-backdrop';
+
+      const card = document.createElement('div');
+      card.className = `affection-showcase-card ${cfg.bg}`;
+
+      // Single subtle breathing ring for a clean minimalist aesthetic
+      const ring = document.createElement('div');
+      ring.className = `affection-halo-ring ${cfg.halo}`;
+      card.appendChild(ring);
+
+      // Gentle floating minimalist accents
+      cfg.particles.forEach((sym, i) => {
+        const p = document.createElement('div');
+        p.className = 'affection-orbit-particle text-lg sm:text-xl opacity-80';
+        p.textContent = sym;
+        const angle = (Math.PI * 2 * i) / cfg.particles.length + Math.PI / 4;
+        const r1 = 68;
+        const r2 = 112;
+        p.style.setProperty('--fx-x1', `${Math.cos(angle) * r1}px`);
+        p.style.setProperty('--fx-y1', `${Math.sin(angle) * r1}px`);
+        p.style.setProperty('--fx-x2', `${Math.cos(angle + 0.15) * r2}px`);
+        p.style.setProperty('--fx-y2', `${Math.sin(angle + 0.15) * r2}px`);
+        p.style.animationDelay = `${i * 0.06}s`;
+        card.appendChild(p);
+      });
+
+      // Clean Editorial Typography & Centerpiece
+      const content = document.createElement('div');
+      content.className = 'relative z-10 flex flex-col items-center';
+      content.innerHTML = `
+        <div class="text-5xl sm:text-6xl mb-3 select-none">${cfg.mainEmoji}</div>
+        <div class="font-serif italic text-3xl sm:text-4xl font-semibold ${cfg.accent} tracking-normal leading-snug">
+          ${cfg.title}
+        </div>
+        <div class="mt-2 text-[11px] uppercase tracking-[0.2em] font-medium text-muted">
+          ${cfg.subtitle}
+        </div>
+      `;
+      card.appendChild(content);
+      backdrop.appendChild(card);
+      document.body.appendChild(backdrop);
+
+      setTimeout(() => {
+        if (backdrop.parentNode) backdrop.remove();
+      }, 2200);
     }
 
     async function sendAffection(type, emoji, event) {
       lastAffectionClickAt = Date.now();
       const sndMap = { hugs: 'hug', kisses: 'kiss', miss_you: 'miss', love_you: 'love' };
       playSoundEffect(sndMap[type] || 'hug');
-      triggerAffectionEffect(type, event);
+      triggerAffectionEffect(type, event, currentRole);
 
       state.counters[type] = Number(state.counters[type] || 0) + 1;
       renderCounters();
       saveLocalCache();
 
-      const meName = getPersonName(currentRole);
       const labelMap = {
-        hugs: `${meName} sent a warm Hug!`,
-        kisses: `${meName} sent a sweet Kiss!`,
-        miss_you: `${meName} says "I Miss U"!`,
-        love_you: `${meName} says "I Love U"!`
+        hugs: 'tiggghhhtttt hugggg ughh',
+        kisses: 'mumumummum',
+        miss_you: 'miss u babu🥺'
       };
       showToast(labelMap[type], emoji);
+
+      const eventId = `${currentRole}-${type}-${Date.now()}`;
+      lastShownAffectionEventId = eventId;
+
+      if (arenaChannel) {
+        try {
+          arenaChannel.send({
+            type: 'broadcast',
+            event: 'affection_popup',
+            payload: {
+              id: eventId,
+              type,
+              sender: currentRole,
+              newCount: state.counters[type]
+            }
+          });
+        } catch (e) {}
+      }
 
       if (!dbConnected) return;
 
       try {
         const { data: latest } = await supabaseClient
           .from('couple_counters')
-          .select('hugs, kisses, miss_you, love_you')
+          .select('*')
           .eq('id', 1)
           .maybeSingle();
 
-        const nextValues = {
-          id: 1,
-          hugs: Math.max(Number(state.counters.hugs || 0), Number(latest?.hugs || 0) + (type === 'hugs' ? 1 : 0)),
-          kisses: Math.max(Number(state.counters.kisses || 0), Number(latest?.kisses || 0) + (type === 'kisses' ? 1 : 0)),
-          miss_you: Math.max(Number(state.counters.miss_you || 0), Number(latest?.miss_you || 0) + (type === 'miss_you' ? 1 : 0)),
-          love_you: Math.max(Number(state.counters.love_you || 0), Number(latest?.love_you || 0) + (type === 'love_you' ? 1 : 0)),
-          last_sender: currentRole,
-          last_action: type,
-          updated_at: new Date().toISOString()
-        };
+        const nextHugs = Math.max(Number(state.counters.hugs || 0), Number(latest?.hugs || 0) + (type === 'hugs' ? 1 : 0));
+        const nextKisses = Math.max(Number(state.counters.kisses || 0), Number(latest?.kisses || 0) + (type === 'kisses' ? 1 : 0));
+        const nextMiss = Math.max(Number(state.counters.miss_you || 0), Number(latest?.miss_you || 0) + (type === 'miss_you' ? 1 : 0));
+        const nextLove = Math.max(Number(state.counters.love_you || 0), Number(latest?.love_you || 0) + (type === 'love_you' ? 1 : 0));
 
         state.counters = {
-          hugs: nextValues.hugs,
-          kisses: nextValues.kisses,
-          miss_you: nextValues.miss_you,
-          love_you: nextValues.love_you
+          hugs: nextHugs,
+          kisses: nextKisses,
+          miss_you: nextMiss,
+          love_you: nextLove
         };
         renderCounters();
         saveLocalCache();
 
+        const nowIso = new Date().toISOString();
+
+        // Try updating couple_counters including love_you
         const { error: upsertErr } = await supabaseClient
           .from('couple_counters')
-          .upsert(nextValues);
+          .upsert({
+            id: 1,
+            hugs: nextHugs,
+            kisses: nextKisses,
+            miss_you: nextMiss,
+            love_you: nextLove,
+            last_sender: currentRole,
+            last_action: type,
+            updated_at: nowIso
+          });
 
-        // Fallback if 'love_you' column hasn't been added via SQL yet so hugs/kisses/miss_you still save
-        if (upsertErr && type !== 'love_you') {
+        // If love_you column doesn't exist yet in SQL, still update hugs/kisses/miss_you cleanly
+        if (upsertErr) {
           await supabaseClient
             .from('couple_counters')
             .upsert({
               id: 1,
-              hugs: nextValues.hugs,
-              kisses: nextValues.kisses,
-              miss_you: nextValues.miss_you,
+              hugs: nextHugs,
+              kisses: nextKisses,
+              miss_you: nextMiss,
               last_sender: currentRole,
               last_action: type,
-              updated_at: nextValues.updated_at
+              updated_at: nowIso
             });
         }
+
+        // Also persist backupLoveYou & lastAffectionEvent inside couple_settings JSONB so it ALWAYS counts & pops up on both screens
+        const { data: settingsRow } = await supabaseClient
+          .from('couple_settings')
+          .select('assets')
+          .eq('id', 1)
+          .maybeSingle();
+
+        const prevAssets = (settingsRow && settingsRow.assets) ? settingsRow.assets : { ...assetsConfig };
+        const syncedLove = Math.max(nextLove, Number(prevAssets.backupLoveYou || 0) + (type === 'love_you' ? 1 : 0));
+        state.counters.love_you = syncedLove;
+        renderCounters();
+        saveLocalCache();
+
+        await supabaseClient
+          .from('couple_settings')
+          .upsert({
+            id: 1,
+            assets: {
+              ...prevAssets,
+              backupLoveYou: syncedLove,
+              lastAffectionEvent: {
+                id: eventId,
+                type,
+                sender: currentRole,
+                ts: Date.now()
+              }
+            },
+            updated_at: nowIso
+          });
       } catch (e) {}
     }
 
@@ -1966,6 +2173,7 @@ END $$;</textarea>
     // 8. FULLSCREEN LANDSCAPE 360° PvP SHOOTER ("MUKTIJUDDHO") — 200 HP & 5 DMG
     // =========================================================================
     let shooterRunning = false;
+    let shooterGameOver = false;
     let shooterAnimId = null;
     let arenaW = 800;
     let arenaH = 450;
@@ -2006,7 +2214,7 @@ END $$;</textarea>
     let leftJoy = { active: false, dx: 0, dy: 0 };
     let rightJoy = { active: false, dx: 0, dy: 0 };
 
-    // 500% Cat Cover HP: 20 HP
+    // 500% Cat Cover HP: 20 HP (Cover only — no points awarded for shooting cats)
     const CAT_MAX_HP = 20;
 
     function updateArenaHud() {
@@ -2050,6 +2258,67 @@ END $$;</textarea>
       canvas.height = arenaH;
     }
 
+    function resetMuktijuddhoRoundState() {
+      shooterGameOver = false;
+      const modal = document.getElementById('muktijuddhoGameOverModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      const partnerRole = currentRole === 'Him' ? 'Her' : 'Him';
+      myPlayer.nx = currentRole === 'Him' ? 0.12 : 0.88;
+      myPlayer.ny = 0.5;
+      myPlayer.angle = currentRole === 'Him' ? 0 : Math.PI;
+      myPlayer.hp = PLAYER_MAX_HP;
+
+      partnerPlayer.role = partnerRole;
+      partnerPlayer.nx = partnerRole === 'Him' ? 0.12 : 0.88;
+      partnerPlayer.ny = 0.5;
+      partnerPlayer.hp = PLAYER_MAX_HP;
+
+      bullets = [];
+      particles = [];
+      initCatObstacles();
+      updateArenaHud();
+    }
+
+    async function triggerMuktijuddhoGameOver(winnerRole, didIRecord = true) {
+      if (shooterGameOver) return;
+      shooterGameOver = true;
+      mousePos.down = false;
+
+      const winnerName = getPersonName(winnerRole);
+      const loserName = getPersonName(winnerRole === 'Him' ? 'Her' : 'Him');
+      const iWon = winnerRole === currentRole;
+
+      if (iWon) {
+        myPlayer.score += 1;
+        if (myPlayer.score > (state.muktijuddhoBest[winnerName] || 0)) {
+          state.muktijuddhoBest[winnerName] = myPlayer.score;
+        }
+        updateArenaHud();
+      }
+
+      document.getElementById('gameOverCrown').textContent = iWon ? '🏆' : '💀';
+      document.getElementById('gameOverTitle').textContent = `${winnerName} Wins!`;
+      document.getElementById('gameOverSubtitle').textContent = iWon
+        ? `You defeated ${loserName} (0 HP)! Victory recorded in Game History.`
+        : `Your HP reached 0! ${winnerName} won this duel.`;
+
+      const modal = document.getElementById('muktijuddhoGameOverModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (didIRecord && iWon) {
+        await recordMatchHistory({
+          game: 'Muktijuddho',
+          winner: winnerName,
+          detail: `${winnerName} eliminated ${loserName} (200 HP Duel)`
+        });
+      }
+    }
+
     function openShooterGame() {
       const overlay = document.getElementById('shooterOverlay');
       overlay.classList.remove('hidden');
@@ -2071,21 +2340,8 @@ END $$;</textarea>
       document.getElementById('arenaPartnerName').textContent = getPersonName(partnerRole);
       document.getElementById('arenaPartnerStatus').textContent = 'Ready';
 
-      myPlayer.nx = currentRole === 'Him' ? 0.12 : 0.88;
-      myPlayer.ny = 0.5;
-      myPlayer.angle = currentRole === 'Him' ? 0 : Math.PI;
-      myPlayer.hp = PLAYER_MAX_HP;
       myPlayer.score = 0;
-
-      partnerPlayer.role = partnerRole;
-      partnerPlayer.nx = partnerRole === 'Him' ? 0.12 : 0.88;
-      partnerPlayer.ny = 0.5;
-      partnerPlayer.hp = PLAYER_MAX_HP;
-      updateArenaHud();
-
-      bullets = [];
-      particles = [];
-      if (catObstacles.length === 0) initCatObstacles();
+      resetMuktijuddhoRoundState();
 
       resizeShooterCanvas();
       setTimeout(resizeShooterCanvas, 150);
@@ -2096,36 +2352,26 @@ END $$;</textarea>
       shooterLoop(lastFrameTime);
     }
 
-    async function closeShooterGame() {
+    function closeShooterGame() {
       shooterRunning = false;
+      shooterGameOver = false;
       if (shooterAnimId) cancelAnimationFrame(shooterAnimId);
+
+      const modal = document.getElementById('muktijuddhoGameOverModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
 
       const overlay = document.getElementById('shooterOverlay');
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
-
-      // Record Muktijuddho session in History & Statistics if opponent KOs were scored
-      const meName = getPersonName(currentRole);
-      if (myPlayer.score > 0) {
-        if (myPlayer.score > (state.muktijuddhoBest[meName] || 0)) {
-          state.muktijuddhoBest[meName] = myPlayer.score;
-        }
-        await recordMatchHistory({
-          game: 'Muktijuddho',
-          winner: meName,
-          detail: `${meName} won ${myPlayer.score} KO(s) in PvP`
-        });
-        showToast(`Muktijuddho victory (${myPlayer.score} KOs) saved to History!`, '🏆');
-      }
     }
 
     function respawnCatsManual() {
-      initCatObstacles();
-      myPlayer.hp = PLAYER_MAX_HP;
-      partnerPlayer.hp = PLAYER_MAX_HP;
-      updateArenaHud();
+      resetMuktijuddhoRoundState();
       sendArenaEvent('respawn_cats', {});
-      showToast('Players healed to 200 HP & cat covers respawned!', '🐱');
+      showToast('New Muktijuddho duel started! Both players at 200 HP.', '⚔️');
     }
 
     let lastBroadcastTime = 0;
@@ -2195,6 +2441,17 @@ END $$;</textarea>
     }
 
     function updateShooter(dt, now) {
+      if (shooterGameOver) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt * 1.4;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        return;
+      }
+
       let vx = 0;
       let vy = 0;
 
@@ -2287,31 +2544,27 @@ END $$;</textarea>
         const oppX = partnerPlayer.nx * arenaW;
         const oppY = partnerPlayer.ny * arenaH;
         const playerRadius = Math.min(arenaW, arenaH) * 0.036;
-        if (!b.isRemote && Math.hypot(b.x - oppX, b.y - oppY) < playerRadius + 6) {
+        if (!b.isRemote && partnerPlayer.hp > 0 && Math.hypot(b.x - oppX, b.y - oppY) < playerRadius + 6) {
           removeBullet = true;
           partnerPlayer.hp = Math.max(0, partnerPlayer.hp - BULLET_DAMAGE);
           partnerPlayer.hitFlash = 5;
           playSoundEffect('catHit');
-
-          if (partnerPlayer.hp === 0) {
-            myPlayer.score += 1;
-            playSoundEffect('catMeow');
-            spawnHeartParticles(oppX, oppY);
-            showToast(`💥 ${getPersonName(currentRole)} defeated ${getPersonName(partnerPlayer.role)}! (+1 KO)`, '🏆');
-            partnerPlayer.hp = PLAYER_MAX_HP;
-            partnerPlayer.nx = partnerPlayer.role === 'Him' ? 0.12 : 0.88;
-            partnerPlayer.ny = 0.5;
-          }
-
           updateArenaHud();
+
           sendArenaEvent('player_hit', {
             targetRole: partnerPlayer.role,
             attackerRole: currentRole,
             newHp: partnerPlayer.hp
           });
+
+          if (partnerPlayer.hp <= 0) {
+            playSoundEffect('catMeow');
+            spawnHeartParticles(oppX, oppY);
+            triggerMuktijuddhoGameOver(currentRole, true);
+          }
         }
 
-        // 2. Check collision against Destructible Cat Cover Obstacles (5 DMG per bullet)
+        // 2. Check collision against Cat Cover Obstacles (Cover only — absorbs shots, no points)
         if (!removeBullet) {
           for (const cat of catObstacles) {
             if (cat.hp <= 0) continue;
@@ -2477,32 +2730,36 @@ END $$;</textarea>
         ctx.restore();
       }
 
-      // Always render Opponent Player in Arena (200 HP) so 1v1 PvP works immediately
-      drawShooterPlayer(
-        ctx,
-        partnerPlayer.nx * arenaW,
-        partnerPlayer.ny * arenaH,
-        partnerPlayer.angle,
-        `${getPersonName(partnerPlayer.role)} (${partnerPlayer.hp} HP)`,
-        partnerPlayer.role === 'Him' ? '#60A5FA' : '#F472B6',
-        partnerPlayer.role === 'Him' ? 'himPng' : 'herPng',
-        partnerPlayer.hp,
-        partnerPlayer.maxHp,
-        partnerPlayer.hitFlash
-      );
+      // Render Opponent Player only while alive (HP > 0)
+      if (partnerPlayer.hp > 0) {
+        drawShooterPlayer(
+          ctx,
+          partnerPlayer.nx * arenaW,
+          partnerPlayer.ny * arenaH,
+          partnerPlayer.angle,
+          `${getPersonName(partnerPlayer.role)} (${partnerPlayer.hp} HP)`,
+          partnerPlayer.role === 'Him' ? '#60A5FA' : '#F472B6',
+          partnerPlayer.role === 'Him' ? 'himPng' : 'herPng',
+          partnerPlayer.hp,
+          partnerPlayer.maxHp,
+          partnerPlayer.hitFlash
+        );
+      }
 
-      drawShooterPlayer(
-        ctx,
-        myPlayer.nx * arenaW,
-        myPlayer.ny * arenaH,
-        myPlayer.angle,
-        `${getPersonName(currentRole)} (${myPlayer.hp} HP)`,
-        currentRole === 'Him' ? '#3B82F6' : '#EC4899',
-        currentRole === 'Him' ? 'himPng' : 'herPng',
-        myPlayer.hp,
-        myPlayer.maxHp,
-        myPlayer.hitFlash
-      );
+      if (myPlayer.hp > 0) {
+        drawShooterPlayer(
+          ctx,
+          myPlayer.nx * arenaW,
+          myPlayer.ny * arenaH,
+          myPlayer.angle,
+          `${getPersonName(currentRole)} (${myPlayer.hp} HP)`,
+          currentRole === 'Him' ? '#3B82F6' : '#EC4899',
+          currentRole === 'Him' ? 'himPng' : 'herPng',
+          myPlayer.hp,
+          myPlayer.maxHp,
+          myPlayer.hitFlash
+        );
+      }
 
       for (const b of bullets) {
         ctx.save();
