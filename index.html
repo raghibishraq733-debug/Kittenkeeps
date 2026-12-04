@@ -234,7 +234,7 @@
   <div class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-7 flex flex-col gap-5 sm:gap-7">
 
     <!-- ===================================================================== -->
-    <!-- 1. TOP HEADER: KITTENKEEEPS + COMPACT 1-LINE LIVE TIMER + ROLE        -->
+    <!-- 1. TOP HEADER: KITTENKEEEPS + COMPACT 1-LINE LIVE TIMER + ROLE + BGM  -->
     <!-- ===================================================================== -->
     <header class="bg-white/80 backdrop-blur-xl border border-white/90 rounded-3xl p-4 sm:p-6 shadow-glass">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 pb-3.5 border-b border-roseSoft/30">
@@ -256,8 +256,19 @@
           </div>
         </div>
 
-        <!-- Fixed Identity Selector ("I am" placed cleanly before the toggle buttons) + Desktop Sync Badge -->
-        <div class="flex items-center justify-between sm:justify-end gap-3">
+        <!-- BGM Toggle + Identity Selector + Desktop Sync Badge -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
+          <button
+            id="bgmToggleBtn"
+            type="button"
+            onclick="toggleBgm()"
+            class="px-3 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap"
+            title="Toggle background music"
+          >
+            <span id="bgmIcon">🎵</span>
+            <span id="bgmLabel">BGM: On</span>
+          </button>
+
           <div id="syncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sage/60 text-charcoal text-xs font-medium">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span id="syncLabel">Connecting...</span>
@@ -410,7 +421,7 @@
         </div>
 
         <!-- Expandable Multi-Category Cat Sticker Library (Triggered by 'Cat Stickers' button) -->
-        <div id="catStickerLibraryPanel" class="hidden mx-2 sm:mx-2.5 mb-2 p-2.5 bg-[#EEF3FC] border-2 border-[#6B8FD4] rounded-sm shadow-inner">
+        <div id="catStickerLibraryPanel" class="hidden mx-2 sm:m-2.5 mb-2 p-2.5 bg-[#EEF3FC] border-2 border-[#6B8FD4] rounded-sm shadow-inner">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-[#B9C9E8]">
             <div class="flex items-center gap-1.5">
               <span class="text-xs">😻</span>
@@ -615,7 +626,7 @@
             your-website-folder/<br>
             ├── index.html<br>
             ├── assets/images/ &nbsp;&nbsp;(him.png, her.png, cat1.png, cat2.png, cat3.png)<br>
-            └── assets/sounds/ &nbsp;&nbsp;(hug.mp3, kiss.mp3, miss.mp3, love.mp3, cat_hit.mp3, cat_meow.mp3, shoot.mp3, chat.mp3)
+            └── assets/sounds/ &nbsp;&nbsp;(bgm.mp3, hug.mp3, kiss.mp3, miss.mp3, love.mp3, cat_hit.mp3, cat_meow.mp3, shoot.mp3, chat.mp3)
           </code>
         </div>
 
@@ -648,8 +659,15 @@
 
         <!-- Sound Effect Paths -->
         <div>
-          <h4 class="font-serif text-lg font-bold text-charcoal mb-2">🔊 Custom Sound Effect Paths (.mp3 / .wav / .ogg)</h4>
+          <h4 class="font-serif text-lg font-bold text-charcoal mb-2">🔊 Background Music &amp; Custom Sound Paths (.mp3 / .wav / .ogg)</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-muted mb-1">Background Music (Looping Low Volume) MP3 Path</label>
+              <div class="flex gap-1.5">
+                <input id="cfgSoundBgm" type="text" placeholder="./assets/sounds/bgm.mp3" class="flex-1 px-3 py-2 rounded-xl border border-roseSoft/60 bg-cream/40 focus:outline-none focus:border-roseDeep" />
+                <button type="button" onclick="previewBgmAudio()" class="px-2.5 rounded-xl bg-blush text-roseDeep font-bold cursor-pointer">▶</button>
+              </div>
+            </div>
             <div>
               <label class="block font-semibold text-muted mb-1">Send Hug Sound Path</label>
               <div class="flex gap-1.5">
@@ -930,6 +948,7 @@ END $$;</textarea>
       cat1Png: './assets/images/cat1.png',
       cat2Png: './assets/images/cat2.png',
       cat3Png: './assets/images/cat3.png',
+      soundBgm: './assets/sounds/bgm.mp3',
       soundHug: './assets/sounds/hug.mp3',
       soundKiss: './assets/sounds/kiss.mp3',
       soundMiss: './assets/sounds/miss.mp3',
@@ -964,8 +983,97 @@ END $$;</textarea>
     }
 
     // =========================================================================
-    // 1B. CRACK-FREE, MUTE-PROOF REUSABLE AUDIO ENGINE (Tone.js + Pooled Audio)
+    // 1B. CRACK-FREE, MUTE-PROOF REUSABLE AUDIO ENGINE + LOOPING BGM
     // =========================================================================
+    const BGM_LOW_VOLUME = 0.14;
+    let bgmEnabled = localStorage.getItem('couple_bgm_enabled') !== 'false';
+    let bgmPlayer = null;
+    let bgmCurrentSrc = '';
+
+    function updateBgmUi() {
+      const btn = document.getElementById('bgmToggleBtn');
+      const icon = document.getElementById('bgmIcon');
+      const label = document.getElementById('bgmLabel');
+      if (!btn || !icon || !label) return;
+
+      if (bgmEnabled) {
+        btn.className = 'px-3 py-1.5 rounded-full border border-roseSoft/70 bg-blush/70 text-roseDeep text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap';
+        icon.textContent = '🎵';
+        label.textContent = 'BGM: On';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-full border border-gray-300 bg-white/80 text-muted hover:text-charcoal text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap';
+        icon.textContent = '🔇';
+        label.textContent = 'BGM: Off';
+      }
+    }
+
+    function ensureBgmPlayer() {
+      const src = (assetsConfig.soundBgm || DEFAULT_ASSETS_CONFIG.soundBgm || '').trim();
+      if (!src) return null;
+
+      if (!bgmPlayer || bgmCurrentSrc !== src) {
+        if (bgmPlayer) {
+          bgmPlayer.pause();
+        }
+        bgmCurrentSrc = src;
+        bgmPlayer = new Audio(src);
+        bgmPlayer.loop = true;
+        bgmPlayer.preload = 'auto';
+        bgmPlayer.volume = BGM_LOW_VOLUME;
+      } else {
+        bgmPlayer.loop = true;
+        bgmPlayer.volume = BGM_LOW_VOLUME;
+      }
+      return bgmPlayer;
+    }
+
+    function startBgmIfAllowed() {
+      updateBgmUi();
+      if (!bgmEnabled) return;
+      const player = ensureBgmPlayer();
+      if (!player) return;
+      const playPromise = player.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    }
+
+    function stopBgm() {
+      if (bgmPlayer) {
+        bgmPlayer.pause();
+      }
+    }
+
+    function toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      localStorage.setItem('couple_bgm_enabled', String(bgmEnabled));
+      updateBgmUi();
+      if (bgmEnabled) {
+        ensureSharedAudioReady();
+        startBgmIfAllowed();
+        showToast('Background music on (low volume)', '🎵');
+      } else {
+        stopBgm();
+        showToast('Background music turned off', '🔇');
+      }
+    }
+
+    function previewBgmAudio() {
+      readAssetsFormIntoConfig();
+      const player = ensureBgmPlayer();
+      if (!player) return;
+      player.currentTime = 0;
+      player.play().catch(() => {});
+    }
+
+    ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+      window.addEventListener(evtName, () => {
+        if (bgmEnabled && (!bgmPlayer || bgmPlayer.paused)) {
+          startBgmIfAllowed();
+        }
+      }, { passive: true });
+    });
+
     const sharedAudioEngine = {
       initialized: false,
       melodySynth: null,
@@ -984,14 +1092,12 @@ END $$;</textarea>
           Tone.start();
         }
         if (!sharedAudioEngine.initialized) {
-          // Single reusable melodic synth for UI / affection / chat
           sharedAudioEngine.melodySynth = new Tone.Synth({
             oscillator: { type: 'triangle' },
             envelope: { attack: 0.008, decay: 0.14, sustain: 0.04, release: 0.2 }
           }).toDestination();
           sharedAudioEngine.melodySynth.volume.value = -10;
 
-          // Punchy blaster / rifle transient synth (reused, never re-allocated per shot)
           sharedAudioEngine.punchSynth = new Tone.MembraneSynth({
             pitchDecay: 0.025,
             octaves: 5,
@@ -1000,7 +1106,6 @@ END $$;</textarea>
           }).toDestination();
           sharedAudioEngine.punchSynth.volume.value = -9;
 
-          // Deep explosion / blast body synth
           sharedAudioEngine.blastSynth = new Tone.MembraneSynth({
             pitchDecay: 0.09,
             octaves: 6,
@@ -1009,7 +1114,6 @@ END $$;</textarea>
           }).toDestination();
           sharedAudioEngine.blastSynth.volume.value = -4;
 
-          // Filtered noise burst for crisp shots & explosions
           const filter = new Tone.Filter({ frequency: 1400, type: 'bandpass', Q: 1.1 }).toDestination();
           sharedAudioEngine.noiseSynth = new Tone.NoiseSynth({
             noise: { type: 'white' },
@@ -1017,7 +1121,6 @@ END $$;</textarea>
           }).connect(filter);
           sharedAudioEngine.noiseSynth.volume.value = -11;
 
-          // Funny retro cartoon trombone / wah-wah synth for Game Over
           sharedAudioEngine.comedySynth = new Tone.Synth({
             oscillator: { type: 'sawtooth' },
             envelope: { attack: 0.02, decay: 0.22, sustain: 0.25, release: 0.2 }
@@ -1036,7 +1139,6 @@ END $$;</textarea>
       try {
         let pool = sharedAudioEngine.audioPool[soundKey];
         if (!pool || pool.src !== customSrc) {
-          // Create a small ring-buffer of 3 HTMLAudioElements per soundKey so rapid hits never crack or mute
           const elements = [0, 1, 2].map(() => {
             const el = new Audio(customSrc);
             el.preload = 'auto';
@@ -1064,14 +1166,12 @@ END $$;</textarea>
       try {
         const now = Tone.now();
         if (soundKey === 'shoot') {
-          // Crisp, punchy blaster/rifle firing sound (snappy transient + low punch)
           sharedAudioEngine.punchSynth.triggerAttackRelease('G2', '32n', now);
           sharedAudioEngine.noiseSynth.envelope.decay = 0.045;
           sharedAudioEngine.noiseSynth.triggerAttackRelease('32n', now);
         } else if (soundKey === 'catHit') {
           sharedAudioEngine.melodySynth.triggerAttackRelease('A4', '32n', now);
         } else if (soundKey === 'catMeow' || soundKey === 'grenadeBlast') {
-          // Deep blast / explosion sound + comical cat squeak on cat destruction
           const isGrenade = soundKey === 'grenadeBlast';
           sharedAudioEngine.blastSynth.envelope.decay = isGrenade ? 0.55 : 0.36;
           sharedAudioEngine.blastSynth.triggerAttackRelease(isGrenade ? 'C1' : 'D1', isGrenade ? '4n' : '8n', now);
@@ -1082,7 +1182,6 @@ END $$;</textarea>
             sharedAudioEngine.melodySynth.triggerAttackRelease('B5', '16n', now + 0.14);
           }
         } else if (soundKey === 'gameOver') {
-          // Funny cartoon descending wah-wah-wah-waaa sound!
           const notes = ['Eb4', 'D4', 'Db4', 'C4'];
           const times = [0, 0.19, 0.38, 0.58];
           const durs = ['8n', '8n', '8n', '2n'];
@@ -1111,7 +1210,6 @@ END $$;</textarea>
     }
 
     function playSoundEffect(soundKey) {
-      // Rate-limit rapid-fire / hit sounds so sustained attacks stay crystal clear and never mute
       const minGapMs = {
         shoot: 85,
         catHit: 75,
@@ -1163,7 +1261,6 @@ END $$;</textarea>
       }
     }
 
-    // Local fallback cache + Game History & Stats
     const state = {
       counters: JSON.parse(localStorage.getItem('couple_counters_cache') || '{"hugs":0,"kisses":0,"miss_you":0,"love_you":0}'),
       messages: JSON.parse(localStorage.getItem('couple_messages_cache') || '[]'),
@@ -1291,7 +1388,6 @@ END $$;</textarea>
     async function syncFromSupabaseRest() {
       if (!dbConnected) return;
       try {
-        // 1. Sync Affection Counters
         const { data: counterData } = await supabaseClient
           .from('couple_counters')
           .select('*')
@@ -1328,7 +1424,6 @@ END $$;</textarea>
           lastKnownCounterTs = counterData.updated_at;
         }
 
-        // 2. Sync Persistent Messages
         const { data: msgData } = await supabaseClient
           .from('couple_messages')
           .select('*')
@@ -1350,7 +1445,6 @@ END $$;</textarea>
           }
         }
 
-        // 3. Sync Tic-Tac-Toe
         const { data: tttData } = await supabaseClient
           .from('tictactoe_state')
           .select('*')
@@ -1371,7 +1465,6 @@ END $$;</textarea>
           }
         }
 
-        // 4. Sync Custom PNG/Sound Paths, Game History, Synced Affection Popups & Live 360 Arena
         const { data: cfgData } = await supabaseClient
           .from('couple_settings')
           .select('assets')
@@ -1384,6 +1477,7 @@ END $$;</textarea>
           if (JSON.stringify(merged) !== JSON.stringify(assetsConfig)) {
             assetsConfig = merged;
             preloadCustomPngs();
+            if (bgmEnabled) startBgmIfAllowed();
           }
 
           if (typeof backupLoveYou === 'number' && Date.now() - lastAffectionClickAt > 2200) {
@@ -1695,6 +1789,7 @@ END $$;</textarea>
           if (Array.isArray(gameHistory)) state.gameHistory = gameHistory;
           if (muktijuddhoBest) state.muktijuddhoBest = muktijuddhoBest;
           preloadCustomPngs();
+          if (bgmEnabled) startBgmIfAllowed();
         }
 
         if (counterData) {
@@ -2662,7 +2757,6 @@ END $$;</textarea>
           ny: ey / arenaH
         });
 
-        // Check damage to Opponent Player within blast radius (35 DMG)
         const oppX = partnerPlayer.nx * arenaW;
         const oppY = partnerPlayer.ny * arenaH;
         if (partnerPlayer.hp > 0 && Math.hypot(oppX - ex, oppY - ey) <= radiusPx) {
@@ -2690,7 +2784,6 @@ END $$;</textarea>
           }
         }
 
-        // Check damage to Self if standing too close to blast radius (35 DMG)
         const myX = myPlayer.nx * arenaW;
         const myY = myPlayer.ny * arenaH;
         if (!shooterGameOver && myPlayer.hp > 0 && Math.hypot(myX - ex, myY - ey) <= radiusPx) {
@@ -2713,7 +2806,6 @@ END $$;</textarea>
           }
         }
 
-        // Check damage to Cat Cover Obstacles within blast radius
         for (const cat of catObstacles) {
           if (cat.hp <= 0) continue;
           const cx = cat.nx * arenaW;
@@ -3043,7 +3135,6 @@ END $$;</textarea>
         });
       }
 
-      // Update active thrown grenades
       for (let i = grenades.length - 1; i >= 0; i--) {
         const g = grenades[i];
         g.x += g.vx * dt;
@@ -3072,7 +3163,6 @@ END $$;</textarea>
 
         let removeBullet = false;
 
-        // 1. Check collision against Opponent Player
         const oppX = partnerPlayer.nx * arenaW;
         const oppY = partnerPlayer.ny * arenaH;
         const playerRadius = Math.min(arenaW, arenaH) * 0.036;
@@ -3096,7 +3186,6 @@ END $$;</textarea>
           }
         }
 
-        // 2. Check collision against Cat Cover Obstacles
         if (!removeBullet) {
           for (const cat of catObstacles) {
             if (cat.hp <= 0) continue;
@@ -3196,7 +3285,6 @@ END $$;</textarea>
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(arenaW, y); ctx.stroke();
       }
 
-      // Draw Grenade Blast Radius Rings
       for (const ring of blastRings) {
         const progress = 1 - ring.life;
         const curR = ring.maxRadius * (0.35 + 0.65 * progress);
@@ -3296,7 +3384,6 @@ END $$;</textarea>
         ctx.restore();
       }
 
-      // Draw In-Flight Grenades + Blast Radius Preview
       const blastR = getGrenadeBlastRadiusPx();
       for (const g of grenades) {
         ctx.save();
@@ -3571,6 +3658,7 @@ END $$;</textarea>
         document.getElementById('cfgCat1Png').value = assetsConfig.cat1Png || '';
         document.getElementById('cfgCat2Png').value = assetsConfig.cat2Png || '';
         document.getElementById('cfgCat3Png').value = assetsConfig.cat3Png || '';
+        document.getElementById('cfgSoundBgm').value = assetsConfig.soundBgm || '';
         document.getElementById('cfgSoundHug').value = assetsConfig.soundHug || '';
         document.getElementById('cfgSoundKiss').value = assetsConfig.soundKiss || '';
         document.getElementById('cfgSoundMiss').value = assetsConfig.soundMiss || '';
@@ -3594,6 +3682,7 @@ END $$;</textarea>
         cat1Png: document.getElementById('cfgCat1Png').value.trim(),
         cat2Png: document.getElementById('cfgCat2Png').value.trim(),
         cat3Png: document.getElementById('cfgCat3Png').value.trim(),
+        soundBgm: document.getElementById('cfgSoundBgm').value.trim(),
         soundHug: document.getElementById('cfgSoundHug').value.trim(),
         soundKiss: document.getElementById('cfgSoundKiss').value.trim(),
         soundMiss: document.getElementById('cfgSoundMiss').value.trim(),
@@ -3604,6 +3693,7 @@ END $$;</textarea>
         soundChat: document.getElementById('cfgSoundChat').value.trim()
       };
       preloadCustomPngs();
+      if (bgmEnabled) startBgmIfAllowed();
     }
 
     function previewConfiguredSound(soundKey) {
@@ -3615,6 +3705,7 @@ END $$;</textarea>
       assetsConfig = { ...DEFAULT_ASSETS_CONFIG };
       toggleAssetsModal(true);
       preloadCustomPngs();
+      if (bgmEnabled) startBgmIfAllowed();
       showToast('Restored default ./assets/ paths!', '🔄');
     }
 
@@ -3664,6 +3755,9 @@ END $$;</textarea>
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       setRole(currentRole);
+      updateBgmUi();
+      ensureBgmPlayer();
+      startBgmIfAllowed();
       preloadCustomPngs();
       renderStickerDrawer();
       renderTicTacToe();
