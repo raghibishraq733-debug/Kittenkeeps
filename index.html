@@ -3854,82 +3854,94 @@ END $$;</textarea>
       if (mBtn) mBtn.className = calendarViewMode === 'month' ? 'px-3 py-1 rounded-lg bg-brownMuted text-cream cursor-pointer' : 'px-3 py-1 rounded-lg text-brownMuted cursor-pointer';
       if (wBtn) wBtn.className = calendarViewMode === 'week' ? 'px-3 py-1 rounded-lg bg-brownMuted text-cream cursor-pointer' : 'px-3 py-1 rounded-lg text-brownMuted cursor-pointer';
 
-      const headingEl = document.getElementById('calendarPeriodHeading');
-      const gridEl = document.getElementById('calendarGridContainer');
+      const heading = document.getElementById('calendarPeriodHeading');
+      const grid = document.getElementById('calendarGridContainer');
       const listEl = document.getElementById('calendarEventsList');
-      if (!headingEl || !gridEl || !listEl) return;
+      if (!grid || !heading) return;
 
       const todayIso = getDhakaTodayYmd();
       const cells = [];
 
       if (calendarViewMode === 'month') {
-        const yr = calendarCursorDate.getFullYear(), mo = calendarCursorDate.getMonth();
-        headingEl.textContent = new Date(yr, mo, 1).toLocaleDateString([], { month: 'long', year: 'numeric' });
-        const firstDow = new Date(yr, mo, 1).getDay();
-        const daysInMonth = new Date(yr, mo + 1, 0).getDate();
-        for (let i = 0; i < firstDow; i++) cells.push({ empty: true });
+        const y = calendarCursorDate.getFullYear(), m = calendarCursorDate.getMonth();
+        heading.textContent = `🐾 ${calendarCursorDate.toLocaleString('default', { month: 'long', year: 'numeric' })}`;
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        for (let i = 0; i < firstDay; i++) cells.push(null);
         for (let d = 1; d <= daysInMonth; d++) {
-          const iso = `${yr}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          cells.push({ empty: false, dayNum: d, iso });
+          cells.push(`${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
         }
       } else {
-        const base = new Date(calendarCursorDate);
-        const start = new Date(base); start.setDate(base.getDate() - base.getDay());
-        const end = new Date(start); end.setDate(start.getDate() + 6);
-        headingEl.textContent = `${start.toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        const start = new Date(calendarCursorDate);
+        start.setDate(start.getDate() - start.getDay());
+        const end = new Date(start);
+        end.setDate(end.getDate() + 6);
+        heading.textContent = `🐾 ${start.toLocaleDateString([], { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}`;
         for (let i = 0; i < 7; i++) {
-          const cur = new Date(start); cur.setDate(start.getDate() + i);
-          const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-          cells.push({ empty: false, dayNum: cur.getDate(), iso });
+          const cur = new Date(start);
+          cur.setDate(start.getDate() + i);
+          cells.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`);
         }
       }
 
-      gridEl.innerHTML = cells.map(c => {
-        if (c.empty) return `<div class="min-h-[68px] sm:min-h-[82px] rounded-xl bg-cream/35"></div>`;
-        const dayEvents = state.calendarEvents.filter(e => (e.event_date || '').slice(0, 10) === c.iso);
-        const isToday = c.iso === todayIso;
+      grid.innerHTML = cells.map(iso => {
+        if (!iso) return `<div class="min-h-[78px] sm:min-h-[96px] rounded-xl bg-cream/35 border border-brownMuted/10"></div>`;
+        const dayNum = Number(iso.slice(-2));
+        const dayEvents = state.calendarEvents.filter(e => (e.event_date || '').slice(0, 10) === iso);
         const hasEvents = dayEvents.length > 0;
+        const isToday = iso === todayIso;
         return `
           <div
-            ${hasEvents ? `onclick="openCalendarDateDetails('${c.iso}')"` : ''}
-            class="min-h-[68px] sm:min-h-[82px] p-1.5 rounded-xl border transition ${isToday ? 'bg-blush/55 border-roseDeep' : hasEvents ? 'bg-amber-50/75 border-roseSoft/80 hover:bg-blush/40 cursor-pointer' : 'bg-white/85 border-brownMuted/15'} flex flex-col gap-1"
-            ${hasEvents ? `title="Tap to view full details for ${c.iso}"` : ''}
+            ${hasEvents ? `onclick="openCalendarDateDetails('${iso}')" role="button" tabindex="0"` : ''}
+            class="min-h-[78px] sm:min-h-[96px] p-1.5 sm:p-2 rounded-xl border ${isToday ? 'bg-blush/60 border-roseDeep' : hasEvents ? 'bg-white/95 border-roseSoft/80 hover:border-roseDeep hover:bg-blush/25 cursor-pointer transition' : 'bg-white/80 border-brownMuted/15'} flex flex-col gap-1"
           >
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold ${isToday ? 'text-roseDeep' : 'text-charcoal'}">${c.dayNum}</span>
+            <div class="flex items-center justify-between text-[11px] font-bold ${isToday ? 'text-roseDeep' : 'text-brownMuted'}">
+              <span>${dayNum}</span>
               ${hasEvents ? '<span class="text-[10px]">🐾</span>' : ''}
             </div>
-            <div class="flex flex-col gap-0.5 overflow-hidden">
-              ${dayEvents.slice(0, 2).map(ev => `<div class="px-1.5 py-0.5 rounded bg-oliveSoft/25 text-[9px] sm:text-[10px] font-bold text-charcoal truncate">${escapeHtml(ev.title)}</div>`).join('')}
-              ${dayEvents.length > 2 ? `<div class="text-[9px] font-bold text-roseDeep pl-1">+${dayEvents.length - 2} more</div>` : ''}
-            </div>
+            ${dayEvents.slice(0, 2).map(ev => `
+              <div class="px-1.5 py-0.5 rounded bg-blush/85 text-[10px] font-bold text-charcoal truncate" title="Click date to view full details: ${escapeHtml(ev.title)}">
+                🐾 ${escapeHtml(ev.title)}
+              </div>
+            `).join('')}
+            ${dayEvents.length > 2 ? `<div class="text-[9px] font-bold text-roseDeep">+${dayEvents.length - 2} more (click)</div>` : ''}
           </div>
         `;
       }).join('');
 
-      const sorted = [...state.calendarEvents].sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''));
-      listEl.innerHTML = sorted.length
-        ? sorted.map(ev => `
-          <div onclick="openCalendarDateDetails('${escapeHtml((ev.event_date || '').slice(0, 10))}')" class="p-3 rounded-2xl bg-white/90 hover:bg-blush/25 border border-brownMuted/20 flex flex-wrap items-center justify-between gap-2 text-xs cursor-pointer transition">
-            <div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blush text-roseDeep mr-1.5">${escapeHtml(ev.event_type || 'Event')}</span>
-              <strong class="text-charcoal text-sm">${escapeHtml(ev.title)}</strong>
-              <span class="text-brownMuted ml-1.5">• ${escapeHtml(ev.event_date)} ${ev.event_time ? `at ${escapeHtml(ev.event_time)}` : ''}</span>
-              ${ev.reminder_note ? `<div class="text-[11px] font-semibold text-oliveSoft mt-0.5">🐾 Reminder: ${escapeHtml(ev.reminder_note)}</div>` : ''}
-              ${ev.description ? `<p class="text-muted mt-0.5">${escapeHtml(ev.description)}</p>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
-              <button type="button" onclick="startEditCalendarEvent('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-beigeWarm font-semibold cursor-pointer">Edit</button>
-              <button type="button" onclick="deleteCalendarEvent('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-roseDeep font-semibold cursor-pointer">Delete</button>
-            </div>
-          </div>
-        `).join('')
-        : `<div class="p-6 text-center text-xs text-brownMuted bg-cream/70 rounded-2xl">No paw dates or reminders added yet.</div>`;
+      if (listEl) {
+        const sorted = [...state.calendarEvents].sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''));
+        if (!sorted.length) {
+          listEl.innerHTML = `<div class="p-4 text-center text-xs text-brownMuted bg-cream/70 rounded-2xl">No paw events planned yet.</div>`;
+        } else {
+          listEl.innerHTML = sorted.map(ev => {
+            const evIso = (ev.event_date || '').slice(0, 10);
+            return `
+              <div onclick="openCalendarDateDetails('${evIso}')" class="p-3.5 rounded-2xl bg-white/90 border border-brownMuted/20 hover:border-roseSoft flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition">
+                <div>
+                  <div class="flex items-center gap-2 text-[11px] font-bold text-brownMuted">
+                    <span class="px-2 py-0.5 rounded-full bg-blush text-roseDeep">🐾 ${escapeHtml(ev.event_type || 'Event')}</span>
+                    <span>${escapeHtml(ev.event_date)} ${ev.event_time ? `• ${escapeHtml(ev.event_time)}` : ''}</span>
+                  </div>
+                  <div class="font-serif text-xl font-bold text-charcoal mt-0.5">${escapeHtml(ev.title)}</div>
+                  ${ev.reminder_note ? `<div class="text-xs font-semibold text-amber-800">Reminder: ${escapeHtml(ev.reminder_note)}</div>` : ''}
+                  ${ev.description ? `<div class="text-xs text-muted">${escapeHtml(ev.description)}</div>` : ''}
+                </div>
+                <div onclick="event.stopPropagation();" class="flex items-center gap-2 self-end sm:self-center">
+                  <button type="button" onclick="openCalendarDateDetails('${evIso}')" class="px-3 py-1 rounded-lg bg-blush/70 text-roseDeep text-xs font-bold cursor-pointer">Details</button>
+                  <button type="button" onclick="startEditCalendarEvent('${ev.id}')" class="px-3 py-1 rounded-lg bg-cream hover:bg-beigeWarm text-xs font-bold cursor-pointer">Edit</button>
+                  <button type="button" onclick="deleteCalendarEvent('${ev.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-roseDeep text-xs font-bold cursor-pointer">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
     }
 
     // --- Bucket List ---
     const BUCKET_CATEGORIES = ['All', 'Places', 'Food', 'Experiences', 'Activities'];
-    let activeBucketCategoryFilter = 'All';
+    let activeBucketCategory = 'All';
 
     function handleBucketFileUpload(event) {
       const file = event.target.files && event.target.files[0];
@@ -3971,21 +3983,12 @@ END $$;</textarea>
     async function toggleBucketCompleted(id) {
       const item = state.bucketList.find(b => String(b.id) === String(id));
       if (!item) return;
+      const memEl = document.getElementById(`bucketMemory-${id}`);
       item.completed = !item.completed;
       item.completed_at = item.completed ? new Date().toISOString() : null;
-      const memEl = document.getElementById(`bucketMem-${id}`);
-      if (memEl) item.memory_note = memEl.value.trim();
+      item.memory_note = memEl ? memEl.value.trim() : (item.memory_note || '');
       saveLocalCache(); renderBucketSection();
       if (dbConnected) await supabaseClient.from('couple_bucket_list').update({ completed: item.completed, completed_at: item.completed_at, memory_note: item.memory_note }).eq('id', id);
-    }
-
-    async function saveBucketMemory(id) {
-      const item = state.bucketList.find(b => String(b.id) === String(id));
-      if (!item) return;
-      const memEl = document.getElementById(`bucketMem-${id}`);
-      item.memory_note = memEl ? memEl.value.trim() : '';
-      saveLocalCache(); showToast('Memory note saved', '✨');
-      if (dbConnected) await supabaseClient.from('couple_bucket_list').update({ memory_note: item.memory_note }).eq('id', id);
     }
 
     async function deleteBucketItem(id) {
@@ -4004,55 +4007,66 @@ END $$;</textarea>
       const chipsEl = document.getElementById('bucketCategoryChips');
       if (chipsEl) {
         chipsEl.innerHTML = BUCKET_CATEGORIES.map(cat => {
-          const active = cat === activeBucketCategoryFilter;
-          return `<button type="button" onclick="activeBucketCategoryFilter='${cat}';renderBucketSection();" class="px-3 py-1 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap ${active ? 'bg-brownMuted text-cream' : 'bg-cream text-brownMuted border border-brownMuted/20'}">${cat}</button>`;
+          const active = cat === activeBucketCategory;
+          return `<button type="button" onclick="activeBucketCategory='${cat}';renderBucketSection();" class="px-3 py-1 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap ${active ? 'bg-brownMuted text-cream' : 'bg-cream text-brownMuted border border-brownMuted/20'}">${cat}</button>`;
         }).join('');
       }
 
       const creatorFilter = document.getElementById('bucketCreatorFilter')?.value || 'all';
+      const list = state.bucketList
+        .filter(b => activeBucketCategory === 'All' || b.category === activeBucketCategory)
+        .filter(b => creatorFilter === 'all' || b.created_by === creatorFilter);
+
       const gridEl = document.getElementById('bucketGridList');
       if (!gridEl) return;
-
-      let list = activeBucketCategoryFilter === 'All' ? state.bucketList : state.bucketList.filter(b => b.category === activeBucketCategoryFilter);
-      if (creatorFilter !== 'all') list = list.filter(b => b.created_by === creatorFilter);
-
       if (!list.length) {
-        gridEl.innerHTML = `<div class="md:col-span-2 p-8 text-center text-xs text-brownMuted bg-cream/70 rounded-2xl border border-brownMuted/15">No bucket list dreams here yet.</div>`;
+        gridEl.innerHTML = `<div class="md:col-span-2 p-8 text-center text-xs text-brownMuted bg-cream/70 rounded-2xl border border-brownMuted/15">No bucket list items in this category yet.</div>`;
         return;
       }
 
-      gridEl.innerHTML = list.map(b => `
-        <div class="p-4 rounded-2xl bg-white/90 border ${b.completed ? 'border-oliveSoft bg-oliveSoft/10' : 'border-brownMuted/20'} flex flex-col justify-between gap-3">
-          <div>
-            ${b.image_url ? `<img src="${escapeHtml(b.image_url)}" onerror="this.style.display='none'" alt="${escapeHtml(b.title)}" class="w-full h-36 object-cover rounded-xl mb-2.5 border border-brownMuted/15" />` : ''}
-            <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-brownMuted mb-1">
-              <span class="px-2 py-0.5 rounded-full bg-beigeWarm">${escapeHtml(b.category)}</span>
-              <span>Created by ${getPersonName(b.created_by || 'Him')}${b.completed && b.completed_at ? ` • Done ${new Date(b.completed_at).toLocaleDateString()}` : ''}</span>
+      const fallbackImg = 'https://placehold.co/160x120/F4ECE1/6E5849?text=Dream';
+      gridEl.innerHTML = list.map(b => {
+        const imgSrc = (b.image_url && b.image_url.trim()) ? b.image_url.trim() : fallbackImg;
+        return `
+          <div class="p-4 rounded-2xl bg-white/90 border ${b.completed ? 'border-oliveSoft/70 bg-oliveSoft/10' : 'border-brownMuted/20'} flex flex-col gap-3">
+            <div class="flex gap-3.5">
+              <img src="${escapeHtml(imgSrc)}" onerror="this.src='${fallbackImg}'" alt="${escapeHtml(b.title)}" class="w-24 h-20 object-cover rounded-xl border border-brownMuted/20 flex-shrink-0 bg-beigeWarm" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-brownMuted">
+                  <span>${escapeHtml(b.category)}</span>
+                  <span>By ${getPersonName(b.created_by)}</span>
+                </div>
+                <h4 class="font-serif text-xl font-bold text-charcoal ${b.completed ? 'line-through opacity-75' : ''}">${escapeHtml(b.title)}</h4>
+                ${b.description ? `<p class="text-xs text-muted mt-0.5">${escapeHtml(b.description)}</p>` : ''}
+              </div>
             </div>
-            <h4 class="font-serif text-xl font-bold text-charcoal ${b.completed ? 'line-through opacity-75' : ''}">${escapeHtml(b.title)}</h4>
-            ${b.description ? `<p class="text-xs text-charcoal/85 mt-1">${escapeHtml(b.description)}</p>` : ''}
-          </div>
-          <div class="flex flex-col gap-2 pt-2 border-t border-brownMuted/10">
-            <input id="bucketMem-${b.id}" type="text" value="${escapeHtml(b.memory_note || '')}" placeholder="Memory note after completing..." class="w-full px-2.5 py-1.5 rounded-lg bg-cream border border-brownMuted/20 text-xs" />
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <button type="button" onclick="toggleBucketCompleted('${b.id}')" class="px-3 py-1 rounded-lg ${b.completed ? 'bg-cream text-charcoal' : 'bg-oliveSoft text-white'} font-bold cursor-pointer">
-                ${b.completed ? 'Completed ✓' : 'Mark Completed'}
-              </button>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="saveBucketMemory('${b.id}')" class="px-2.5 py-1 rounded-lg bg-cream hover:bg-beigeWarm font-semibold cursor-pointer">Save Note</button>
-                <button type="button" onclick="deleteBucketItem('${b.id}')" class="px-2.5 py-1 rounded-lg text-roseDeep hover:bg-rose-50 font-bold cursor-pointer">✕</button>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-brownMuted/10">
+              <input id="bucketMemory-${b.id}" type="text" value="${escapeHtml(b.memory_note || '')}" placeholder="Memory note when completed..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-cream border border-brownMuted/20 text-xs" />
+              <div class="flex items-center gap-1.5 justify-end">
+                <button type="button" onclick="toggleBucketCompleted('${b.id}')" class="px-3 py-1.5 rounded-lg ${b.completed ? 'bg-beigeWarm text-brownMuted' : 'bg-oliveSoft text-white'} text-xs font-bold cursor-pointer">
+                  ${b.completed ? 'Completed ✓' : 'Mark Done'}
+                </button>
+                <button type="button" onclick="deleteBucketItem('${b.id}')" class="px-2.5 py-1.5 rounded-lg text-roseDeep hover:bg-rose-50 text-xs font-bold cursor-pointer">✕</button>
               </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     // =========================================================================
-    // 11. CNC (COMPLEMENTS & COMPLAINS)
+    // 11. CNC (COMPLEMENTS STAY FOREVER; COMPLAINS CAN BE DELETED)
     // =========================================================================
     let activeCncFilter = 'All';
-    function setCncFilter(filterVal) { activeCncFilter = filterVal; renderCncSection(); }
+    function setCncFilter(f) {
+      activeCncFilter = f;
+      ['All', 'Complement', 'Complain'].forEach(key => {
+        const btn = document.getElementById(`cncFilter${key}`);
+        if (!btn) return;
+        btn.className = key === f ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-brownMuted text-cream' : 'px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-cream text-brownMuted border border-brownMuted/20';
+      });
+      renderCncSection();
+    }
 
     async function handleAddCncEntry(event) {
       event.preventDefault();
@@ -4060,15 +4074,13 @@ END $$;</textarea>
       const title = document.getElementById('cncTitleInput').value.trim();
       const message = document.getElementById('cncMessageInput').value.trim();
       if (!title || !message) return;
-
       playSoundEffect(entry_type === 'Complement' ? 'complement' : 'complain');
       const tempId = 'cnc-' + Date.now();
       state.cncEntries.unshift({ id: tempId, entry_type, title, message, filed_by: currentRole, created_at: new Date().toISOString() });
       saveLocalCache(); renderCncSection();
       document.getElementById('cncTitleInput').value = '';
       document.getElementById('cncMessageInput').value = '';
-      showToast(entry_type === 'Complement' ? 'Purr complement saved forever!' : 'Complain filed', '🐾');
-
+      showToast(entry_type === 'Complement' ? 'Purr complement saved forever!' : 'Tiny hiss complain logged', '🐾');
       if (dbConnected) {
         const { data } = await supabaseClient.from('couple_cnc').insert([{ entry_type, title, message, filed_by: currentRole }]).select().single();
         if (data) { const i = state.cncEntries.findIndex(c => c.id === tempId); if (i >= 0) state.cncEntries[i] = data; saveLocalCache(); }
@@ -4076,121 +4088,174 @@ END $$;</textarea>
     }
 
     async function deleteCncComplain(id) {
-      const target = state.cncEntries.find(c => String(c.id) === String(id));
-      if (!target || target.entry_type !== 'Complain') return;
+      const item = state.cncEntries.find(c => String(c.id) === String(id));
+      if (!item || item.entry_type !== 'Complain') return;
       state.cncEntries = state.cncEntries.filter(c => String(c.id) !== String(id));
-      saveLocalCache(); renderCncSection();
+      saveLocalCache(); renderCncSection(); showToast('Complain resolved & removed', '🐾');
       if (dbConnected) await supabaseClient.from('couple_cnc').delete().eq('id', id).eq('entry_type', 'Complain');
     }
 
     function renderCncSection() {
-      ['All', 'Complement', 'Complain'].forEach(f => {
-        const btn = document.getElementById(`cncFilter${f}`);
-        if (!btn) return;
-        btn.className = activeCncFilter === f
-          ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-brownMuted text-cream'
-          : 'px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-cream text-brownMuted border border-brownMuted/20';
-      });
-
       const listEl = document.getElementById('cncListContainer');
       if (!listEl) return;
-      const filtered = activeCncFilter === 'All' ? state.cncEntries : state.cncEntries.filter(c => c.entry_type === activeCncFilter);
-
+      const filtered = state.cncEntries.filter(c => activeCncFilter === 'All' || c.entry_type === activeCncFilter);
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="md:col-span-2 p-8 text-center text-xs text-brownMuted bg-cream/70 rounded-2xl border border-brownMuted/15">No CNC entries yet.</div>`;
+        listEl.innerHTML = `<div class="md:col-span-2 p-8 text-center text-xs text-brownMuted bg-cream/70 rounded-2xl border border-brownMuted/15">No CNC entries here yet.</div>`;
         return;
       }
-
       listEl.innerHTML = filtered.map(c => {
         const isComp = c.entry_type === 'Complement';
         const dtStr = new Date(c.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
         return `
-          <div class="p-4 rounded-2xl ${isComp ? 'bg-emerald-50/75 border-emerald-200/80' : 'bg-rose-50/75 border-roseSoft/80'} border flex flex-col justify-between gap-2.5">
+          <div class="p-4 rounded-2xl ${isComp ? 'bg-amber-50/85 border-amber-200/80' : 'bg-rose-50/80 border-roseSoft/80'} border flex flex-col justify-between gap-2.5">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isComp ? 'bg-emerald-200/70 text-emerald-900' : 'bg-rose-200/70 text-roseDeep'}">
-                  ${isComp ? '🐾 Complement (Permanent)' : '😾 Complain'}
+              <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+                <span class="px-2.5 py-0.5 rounded-full ${isComp ? 'bg-amber-200/80 text-amber-950' : 'bg-roseSoft/70 text-roseDeep'}">
+                  ${isComp ? '🐾 Complement (Purr)' : '😾 Complain (Tiny Hiss)'}
                 </span>
-                <span class="text-[10px] text-brownMuted">${getPersonName(c.filed_by)} • ${dtStr}</span>
+                <span class="text-brownMuted">By ${getPersonName(c.filed_by)} • ${dtStr}</span>
               </div>
-              <h4 class="font-serif text-xl font-bold text-charcoal">${escapeHtml(c.title)}</h4>
-              <p class="text-xs text-charcoal/85 mt-1 whitespace-pre-wrap">${escapeHtml(c.message)}</p>
+              <h4 class="font-serif text-xl font-bold text-charcoal mt-1.5">${escapeHtml(c.title)}</h4>
+              <p class="text-xs text-charcoal/90 mt-1 whitespace-pre-wrap leading-relaxed">${escapeHtml(c.message)}</p>
             </div>
-            ${!isComp ? `<div class="flex justify-end pt-2 border-t border-roseSoft/40"><button type="button" onclick="deleteCncComplain('${c.id}')" class="px-3 py-1 rounded-lg bg-white hover:bg-rose-100 text-roseDeep text-xs font-bold cursor-pointer">Delete Resolved Complain</button></div>` : ''}
+            <div class="flex items-center justify-between pt-2 border-t border-black/5 text-[11px]">
+              ${isComp
+                ? `<span class="text-amber-900/75 font-semibold">Kept forever as a sweet memory</span>`
+                : `<span class="text-brownMuted">Resolved?</span><button type="button" onclick="deleteCncComplain('${c.id}')" class="px-3 py-1 rounded-lg bg-white hover:bg-rose-100 text-roseDeep font-bold border border-roseSoft/60 cursor-pointer">Delete Complain</button>`
+              }
+            </div>
           </div>
         `;
       }).join('');
     }
 
     // =========================================================================
-    // 12. DAILY PRODUCTIVITY ("i woke up" ONCE PER DAY LOCK + 4AM-2PM GRAPH)
+    // 12. DAILY PRODUCTIVITY:
+    //     - "i woke up" locked once per day per person (Asia/Dhaka)
+    //     - Y-axis 4:00 AM at bottom up to 2:00 PM at top; X-axis adapts
+    //       to Week (Days), Month (Weeks), or Year (Months)
     // =========================================================================
-    let productivityRange = 'week';
-    function setProductivityRange(r) { productivityRange = r; renderProductivitySection(); }
-    function toggleCustomActivityInput() {
-      const sel = document.getElementById('activityPresetSelect');
-      const customIn = document.getElementById('activityCustomInput');
-      if (!sel || !customIn) return;
-      if (sel.value === 'Custom') customIn.classList.remove('hidden');
-      else customIn.classList.add('hidden');
+    let productivityChartRange = 'week';
+
+    function getWakeEntryDhakaDate(entry) {
+      if (!entry) return '';
+      if (entry.woke_date) return String(entry.woke_date).slice(0, 10);
+      if (!entry.woke_at) return '';
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Dhaka',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date(entry.woke_at));
     }
 
-    function getDhakaDateForTimestamp(ts) {
-      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts));
-    }
-
-    function hasWokenTodayForRole(role = currentRole) {
+    function hasWokenUpTodayDhaka(personRole) {
       const todayDhaka = getDhakaTodayYmd();
-      return state.wakeLogs.some(w => {
-        if (w.person !== role) return false;
-        const wDate = w.woke_date || (w.woke_at ? getDhakaDateForTimestamp(w.woke_at) : '');
-        return wDate === todayDhaka;
-      });
+      return state.wakeLogs.some(w => w.person === personRole && getWakeEntryDhakaDate(w) === todayDhaka);
     }
 
     function updateWakeUpButtonsState() {
-      const locked = hasWokenTodayForRole(currentRole);
+      const todayDhaka = getDhakaTodayYmd();
+      const myName = getPersonName(currentRole);
+      const alreadyToday = hasWokenUpTodayDhaka(currentRole);
+
       const topBtn = document.getElementById('topWakeUpBtn');
       const topTxt = document.getElementById('topWakeUpBtnText');
       const prodBtn = document.getElementById('prodWakeUpBtn');
       const prodTxt = document.getElementById('prodWakeUpBtnText');
 
-      if (topBtn) topBtn.disabled = locked;
-      if (prodBtn) prodBtn.disabled = locked;
-      if (topTxt) topTxt.textContent = locked ? 'woke up today ✓' : 'i woke up';
-      if (prodTxt) prodTxt.textContent = locked ? 'woke up today ✓' : 'i woke up';
+      if (topBtn && topTxt) {
+        topBtn.disabled = alreadyToday;
+        topTxt.textContent = alreadyToday ? 'i woke up ✓' : 'i woke up';
+        topBtn.title = alreadyToday ? `${myName} already woke up today (${todayDhaka})` : `Register ${myName}'s wake-up for today`;
+      }
+
+      if (prodBtn && prodTxt) {
+        prodBtn.disabled = alreadyToday;
+        prodTxt.textContent = alreadyToday ? 'i woke up ✓' : 'i woke up';
+      }
+    }
+
+    function setProductivityRange(range) {
+      productivityChartRange = range;
+      ['week', 'month', 'year'].forEach(r => {
+        const b = document.getElementById(`prodRange${r.charAt(0).toUpperCase() + r.slice(1)}`);
+        if (!b) return;
+        b.className = r === range ? 'px-3 py-1 rounded-lg cursor-pointer bg-brownMuted text-cream' : 'px-3 py-1 rounded-lg cursor-pointer text-brownMuted';
+      });
+      renderProductivityChart();
     }
 
     async function handleIWokeUp() {
-      if (hasWokenTodayForRole(currentRole)) {
+      const todayDhaka = getDhakaTodayYmd();
+      const myName = getPersonName(currentRole);
+
+      if (hasWokenUpTodayDhaka(currentRole)) {
         updateWakeUpButtonsState();
-        showToast(`${getPersonName(currentRole)} already checked in today!`, '🐱');
+        showToast(`${myName} already woke up today!`, '🐱');
         return;
+      }
+
+      if (dbConnected) {
+        try {
+          const { data: existingRows } = await supabaseClient
+            .from('couple_wake_logs')
+            .select('id, woke_date, woke_at')
+            .eq('person', currentRole)
+            .eq('woke_date', todayDhaka)
+            .limit(1);
+
+          if (existingRows && existingRows.length > 0) {
+            state.wakeLogs.unshift({
+              id: existingRows[0].id,
+              person: currentRole,
+              woke_at: existingRows[0].woke_at || new Date().toISOString(),
+              woke_date: todayDhaka
+            });
+            saveLocalCache();
+            updateWakeUpButtonsState();
+            renderProductivitySection();
+            showToast(`${myName} already woke up today!`, '🐱');
+            return;
+          }
+        } catch (e) {}
       }
 
       playSoundEffect('wakeUp');
       const nowIso = new Date().toISOString();
-      const todayDhaka = getDhakaTodayYmd();
       const tempId = 'wake-' + Date.now();
       state.wakeLogs.unshift({ id: tempId, person: currentRole, woke_at: nowIso, woke_date: todayDhaka });
       saveLocalCache();
       updateWakeUpButtonsState();
-      if (currentPage === 'productivity') renderProductivitySection();
-      if (currentPage === 'corner') renderCornerOverviewFeed();
-      showToast(`${getPersonName(currentRole)} woke up!`, '🐱');
+      renderProductivitySection();
+      showToast(`${myName} woke up!`, '🐱');
 
       if (dbConnected) {
-        const { data } = await supabaseClient
+        const { data, error } = await supabaseClient
           .from('couple_wake_logs')
-          .upsert([{ person: currentRole, woke_at: nowIso, woke_date: todayDhaka }], { onConflict: 'person,woke_date', ignoreDuplicates: true })
+          .insert([{ person: currentRole, woke_at: nowIso, woke_date: todayDhaka }])
           .select()
-          .maybeSingle();
+          .single();
+
+        if (error && (error.code === '23505' || String(error.message || '').toLowerCase().includes('duplicate'))) {
+          updateWakeUpButtonsState();
+          showToast(`${myName} already woke up today!`, '🐱');
+          return;
+        }
         if (data) {
           const i = state.wakeLogs.findIndex(w => w.id === tempId);
           if (i >= 0) state.wakeLogs[i] = data;
           saveLocalCache();
         }
       }
+    }
+
+    function toggleCustomActivityInput() {
+      const sel = document.getElementById('activityPresetSelect');
+      const inp = document.getElementById('activityCustomInput');
+      if (!sel || !inp) return;
+      if (sel.value === 'Custom') { inp.classList.remove('hidden'); inp.required = true; }
+      else { inp.classList.add('hidden'); inp.required = false; inp.value = ''; }
     }
 
     async function handleLogActivity(event) {
@@ -4204,410 +4269,840 @@ END $$;</textarea>
 
       const nowIso = new Date().toISOString();
       const tempId = 'act-' + Date.now();
-      state.activityLogs.unshift({ id: tempId, person: currentRole, activity_name, description, logged_at: nowIso, logged_date: nowIso.slice(0, 10) });
+      state.activityLogs.unshift({ id: tempId, person: currentRole, activity_name, description, logged_at: nowIso });
       saveLocalCache(); renderProductivitySection();
-      document.getElementById('activityCustomInput').value = '';
       document.getElementById('activityDescInput').value = '';
-      showToast(`Logged "${activity_name}" for ${getPersonName(currentRole)}`, '🐾');
+      if (selVal === 'Custom') document.getElementById('activityCustomInput').value = '';
+      showToast(`${getPersonName(currentRole)} did ${activity_name}`, '🐾');
 
       if (dbConnected) {
-        const { data } = await supabaseClient.from('couple_activity_logs').insert([{ person: currentRole, activity_name, description, logged_at: nowIso, logged_date: nowIso.slice(0, 10) }]).select().single();
+        const { data } = await supabaseClient.from('couple_activity_logs').insert([{ person: currentRole, activity_name, description, logged_at: nowIso }]).select().single();
         if (data) { const i = state.activityLogs.findIndex(a => a.id === tempId); if (i >= 0) state.activityLogs[i] = data; saveLocalCache(); }
       }
     }
 
-    function getDecimalHourFromIso(isoStr) {
-      const d = new Date(isoStr);
-      return d.getHours() + d.getMinutes() / 60;
-    }
-
     function renderProductivitySection() {
       updateWakeUpButtonsState();
-
-      ['week', 'month', 'year'].forEach(r => {
-        const btn = document.getElementById(`prodRange${r.charAt(0).toUpperCase() + r.slice(1)}`);
-        if (!btn) return;
-        btn.className = productivityRange === r
-          ? 'px-3 py-1 rounded-lg cursor-pointer bg-brownMuted text-cream'
-          : 'px-3 py-1 rounded-lg cursor-pointer text-brownMuted';
-      });
-
       const lastHim = state.wakeLogs.find(w => w.person === 'Him');
       const lastHer = state.wakeLogs.find(w => w.person === 'Her');
-      if (document.getElementById('lastWakeHimText')) document.getElementById('lastWakeHimText').textContent = lastHim ? new Date(lastHim.woke_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-      if (document.getElementById('lastWakeHerText')) document.getElementById('lastWakeHerText').textContent = lastHer ? new Date(lastHer.woke_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-
-      const subEl = document.getElementById('prodChartSubtitle');
-      if (subEl) {
-        const xDesc = productivityRange === 'week' ? 'Days (Last 7 Days)' : productivityRange === 'month' ? 'Days (Last 30 Days)' : 'Months (Last 12 Months)';
-        subEl.textContent = `Y-Axis: 4:00 AM to 2:00 PM • X-Axis: ${xDesc} • Ragib (Blue) vs Tanha (Pink)`;
+      if (document.getElementById('lastWakeHimText')) {
+        document.getElementById('lastWakeHimText').textContent = lastHim ? `${getWakeEntryDhakaDate(lastHim)} • ${new Date(lastHim.woke_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '—';
+      }
+      if (document.getElementById('lastWakeHerText')) {
+        document.getElementById('lastWakeHerText').textContent = lastHer ? `${getWakeEntryDhakaDate(lastHer)} • ${new Date(lastHer.woke_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '—';
       }
 
-      const renderReg = (person, elId) => {
+      const renderList = (person, elId) => {
         const el = document.getElementById(elId);
         if (!el) return;
-        const acts = state.activityLogs.filter(a => a.person === person).slice(0, 30);
-        if (!acts.length) { el.innerHTML = `<div class="text-muted py-4 text-center">No activities logged yet.</div>`; return; }
-        el.innerHTML = acts.map(a => `
-          <div class="p-2.5 rounded-xl bg-white/90 border border-black/5">
-            <div class="flex items-center justify-between font-bold text-charcoal">
-              <span>${escapeHtml(a.activity_name)}</span>
-              <span class="text-[10px] text-brownMuted font-normal">${new Date(a.logged_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+        const rows = state.activityLogs.filter(a => a.person === person).slice(0, 40);
+        if (!rows.length) { el.innerHTML = `<div class="text-muted italic">No activities logged yet.</div>`; return; }
+        el.innerHTML = rows.map(r => {
+          const dt = new Date(r.logged_at);
+          return `
+            <div class="p-2.5 rounded-xl bg-white/90 border border-black/5 flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-charcoal">🐾 ${escapeHtml(r.activity_name)}</div>
+                ${r.description ? `<div class="text-[11px] text-muted mt-0.5">${escapeHtml(r.description)}</div>` : ''}
+              </div>
+              <div class="text-[10px] text-brownMuted whitespace-nowrap text-right">
+                <div>${dt.toLocaleDateString([], { month: 'short', day: 'numeric' })}</div>
+                <div>${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+              </div>
             </div>
-            ${a.description ? `<div class="text-muted mt-0.5">${escapeHtml(a.description)}</div>` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
       };
-      renderReg('Him', 'registryHimList');
-      renderReg('Her', 'registryHerList');
 
-      drawProductivityLineChart();
+      renderList('Him', 'registryHimList');
+      renderList('Her', 'registryHerList');
+      renderProductivityChart();
     }
 
-    function drawProductivityLineChart() {
+    // Y-axis has 4:00 AM at bottom and increases upward to 2:00 PM (14:00) at top;
+    // X-axis adapts cleanly to Days (week), Weeks (month), or Months (year).
+    function renderProductivityChart() {
       const canvas = document.getElementById('productivityChartCanvas');
       if (!canvas) return;
+      const headingEl = document.getElementById('prodChartHeading');
+      const subtitleEl = document.getElementById('prodChartSubtitle');
+
+      const rangeLabels = {
+        week: { heading: 'Wake & Activity Time Line Graph (4:00 AM – 2:00 PM)', sub: 'Comparing Ragib (Blue) & Tanha (Pink) across Days (Week)' },
+        month: { heading: 'Wake & Activity Time Line Graph (4:00 AM – 2:00 PM)', sub: 'Comparing Ragib (Blue) & Tanha (Pink) across Weeks (Month)' },
+        year: { heading: 'Wake & Activity Time Line Graph (4:00 AM – 2:00 PM)', sub: 'Comparing Ragib (Blue) & Tanha (Pink) across Months (Year)' }
+      };
+      if (headingEl && rangeLabels[productivityChartRange]) headingEl.textContent = rangeLabels[productivityChartRange].heading;
+      if (subtitleEl && rangeLabels[productivityChartRange]) subtitleEl.textContent = rangeLabels[productivityChartRange].sub;
+
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      if (!rect.width) return;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      const w = Math.max(280, rect.width || canvas.parentElement.clientWidth || 600);
+      const h = Math.max(200, rect.height || 240);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
 
-      const W = rect.width, H = rect.height;
-      ctx.clearRect(0, 0, W, H);
+      const padLeft = 52, padRight = 18, padTop = 18, padBottom = 30;
+      const plotW = Math.max(40, w - padLeft - padRight);
+      const plotH = Math.max(40, h - padTop - padBottom);
 
-      const padL = 52, padR = 16, padT = 18, padB = 30;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-
-      // Y-axis fixed from 4:00 AM (4.0) to 2:00 PM (14.0)
-      const MIN_HR = 4;
-      const MAX_HR = 14;
-      const hrToY = hr => {
-        const clamped = Math.max(MIN_HR, Math.min(MAX_HR, hr));
-        return padT + ((clamped - MIN_HR) / (MAX_HR - MIN_HR)) * plotH;
+      const minHour = 4;
+      const maxHour = 14;
+      const hourTicks = [4, 6, 8, 10, 12, 14];
+      const formatHourLabel = hr => {
+        if (hr === 12) return '12 PM';
+        if (hr > 12) return `${hr - 12} PM`;
+        return `${hr} AM`;
       };
 
-      const buckets = [];
       const now = new Date();
-      if (productivityRange === 'year') {
-        for (let i = 11; i >= 0; i--) {
-          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          buckets.push({ key, label: d.toLocaleDateString([], { month: 'short' }), isMonth: true });
-        }
-      } else {
-        const daysCount = productivityRange === 'week' ? 7 : 30;
-        for (let i = daysCount - 1; i >= 0; i--) {
+      const buckets = [];
+      if (productivityChartRange === 'week') {
+        for (let i = 6; i >= 0; i--) {
           const d = new Date(now);
           d.setDate(now.getDate() - i);
-          const key = d.toISOString().slice(0, 10);
-          const label = productivityRange === 'week'
-            ? d.toLocaleDateString([], { weekday: 'short' })
-            : String(d.getDate());
-          buckets.push({ key, label, isMonth: false });
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          buckets.push({
+            key: iso,
+            label: d.toLocaleDateString([], { weekday: 'short' }),
+            matchFn: dt => {
+              const dtIso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+              return dtIso === iso;
+            }
+          });
+        }
+      } else if (productivityChartRange === 'month') {
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const weekRanges = [
+          { label: 'W1', startDay: 1, endDay: 7 },
+          { label: 'W2', startDay: 8, endDay: 14 },
+          { label: 'W3', startDay: 15, endDay: 21 },
+          { label: 'W4', startDay: 22, endDay: 31 }
+        ];
+        weekRanges.forEach((wr, idx) => {
+          buckets.push({
+            key: `w-${idx}`,
+            label: wr.label,
+            matchFn: dt => dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() >= wr.startDay && dt.getDate() <= wr.endDay
+          });
+        });
+      } else {
+        const y = now.getFullYear();
+        for (let m = 0; m < 12; m++) {
+          const sample = new Date(y, m, 1);
+          buckets.push({
+            key: `m-${m}`,
+            label: sample.toLocaleDateString([], { month: 'short' }),
+            matchFn: dt => dt.getFullYear() === y && dt.getMonth() === m
+          });
         }
       }
 
-      // Horizontal time gridlines: 4 AM, 6 AM, 8 AM, 10 AM, 12 PM, 2 PM
-      ctx.strokeStyle = 'rgba(110, 88, 73, 0.14)';
-      ctx.lineWidth = 1;
-      ctx.font = '10px sans-serif';
-      ctx.fillStyle = '#6E5849';
-      [4, 6, 8, 10, 12, 14].forEach(hr => {
-        const y = hrToY(hr);
-        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
-        const label = hr === 12 ? '12 PM' : hr > 12 ? `${hr - 12} PM` : `${hr} AM`;
-        ctx.fillText(label, 6, y + 3);
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      hourTicks.forEach(hr => {
+        const norm = (hr - minHour) / (maxHour - minHour);
+        const yPos = padTop + plotH - norm * plotH;
+        ctx.strokeStyle = 'rgba(110, 88, 73, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, yPos);
+        ctx.lineTo(w - padRight, yPos);
+        ctx.stroke();
+
+        ctx.fillStyle = '#6E5849';
+        ctx.fillText(formatHourLabel(hr), padLeft - 8, yPos);
       });
 
-      const getSeriesPoints = person => {
-        const pts = [];
-        buckets.forEach((b, idx) => {
-          const wakes = state.wakeLogs.filter(w => {
-            if (w.person !== person || !w.woke_at) return false;
-            return b.isMonth ? w.woke_at.slice(0, 7) === b.key : w.woke_at.slice(0, 10) === b.key;
-          });
-          const acts = state.activityLogs.filter(a => {
-            if (a.person !== person || !a.logged_at) return false;
-            return b.isMonth ? a.logged_at.slice(0, 7) === b.key : a.logged_at.slice(0, 10) === b.key;
-          });
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#2D2A2E';
+      buckets.forEach((b, idx) => {
+        const xPos = buckets.length === 1
+          ? padLeft + plotW / 2
+          : padLeft + (idx / (buckets.length - 1)) * plotW;
+        ctx.fillText(b.label, xPos, h - padBottom + 8);
+      });
 
-          const vals = [];
-          wakes.forEach(w => vals.push(getDecimalHourFromIso(w.woke_at)));
-          if (!vals.length) {
-            acts.forEach(a => vals.push(getDecimalHourFromIso(a.logged_at)));
-          }
-
-          if (vals.length) {
-            const avgHr = vals.reduce((s, v) => s + v, 0) / vals.length;
-            const x = padL + (buckets.length === 1 ? plotW / 2 : (idx / (buckets.length - 1)) * plotW);
-            pts.push({ x, y: hrToY(avgHr) });
-          }
+      const buildSeries = person => buckets.map((b, idx) => {
+        const entries = state.wakeLogs.filter(wl => {
+          if (wl.person !== person || !wl.woke_at) return false;
+          return b.matchFn(new Date(wl.woke_at));
         });
-        return pts;
-      };
+        const x = buckets.length === 1
+          ? padLeft + plotW / 2
+          : padLeft + (idx / (buckets.length - 1)) * plotW;
+        if (!entries.length) return { x, y: null };
+        const avgHour = entries.reduce((sum, item) => {
+          const dt = new Date(item.woke_at);
+          return sum + dt.getHours() + dt.getMinutes() / 60;
+        }, 0) / entries.length;
+        const clamped = Math.max(minHour, Math.min(maxHour, avgHour));
+        const norm = (clamped - minHour) / (maxHour - minHour);
+        const y = padTop + plotH - norm * plotH;
+        return { x, y };
+      });
 
       const drawLine = (pts, strokeColor) => {
-        if (!pts.length) return;
+        const valid = pts.filter(p => p.y !== null);
+        if (!valid.length) return;
         ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        valid.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
         ctx.stroke();
-        pts.forEach(p => {
+        valid.forEach(p => {
+          ctx.fillStyle = strokeColor;
           ctx.beginPath();
           ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-          ctx.fillStyle = strokeColor;
           ctx.fill();
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
         });
       };
 
-      drawLine(getSeriesPoints('Him'), '#2563EB');
-      drawLine(getSeriesPoints('Her'), '#E15B78');
-
-      // X-axis Day/Month labels
-      ctx.fillStyle = '#6E5849';
-      ctx.font = '10px sans-serif';
-      const step = buckets.length > 14 ? 4 : 1;
-      buckets.forEach((b, idx) => {
-        if (idx % step !== 0 && idx !== buckets.length - 1) return;
-        const x = padL + (buckets.length === 1 ? plotW / 2 : (idx / (buckets.length - 1)) * plotW);
-        ctx.fillText(b.label, x - 10, H - 9);
-      });
+      drawLine(buildSeries('Him'), '#2563EB');
+      drawLine(buildSeries('Her'), '#E15B78');
     }
 
     // =========================================================================
-    // 13. "spank u bee" REAL-TIME MULTIPLAYER GAME (10s SPRINT)
+    // 13. PURRMESSENGER 2004 CHAT & CUSTOM SVG CAT STICKERS + BUBBLES
+    // =========================================================================
+    function buildCatStickerSvg(variantId) {
+      // Expressive custom cat illustrations (sad/crying/pout/love/happy/playful/sleepy)
+      const svgs = {
+        cat_sad_tears: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#C7D2FE" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#C7D2FE" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#EEF2FF" stroke="#2D2A2E" stroke-width="2.2"/>
+            <circle cx="23" cy="36" r="3" fill="#2D2A2E"/>
+            <circle cx="41" cy="36" r="3" fill="#2D2A2E"/>
+            <path d="M20 40 Q18 47 20 51 Q22 47 20 40 Z" fill="#38BDF8"/>
+            <path d="M44 40 Q46 47 44 51 Q42 47 44 40 Z" fill="#38BDF8"/>
+            <path d="M28 45 Q32 42 36 45" fill="none" stroke="#2D2A2E" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+        cat_cry_river: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#BAE6FD" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#BAE6FD" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#F0F9FF" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M19 36 L26 34 L21 39" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M45 36 L38 34 L43 39" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M21 39 Q17 48 20 54" fill="none" stroke="#0EA5E9" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M43 39 Q47 48 44 54" fill="none" stroke="#0EA5E9" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="32" cy="45" rx="4.5" ry="3.2" fill="#FB7185" stroke="#2D2A2E" stroke-width="1.6"/>
+          </svg>`,
+        cat_pout_miss: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#DDD6FE" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#DDD6FE" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#F5F3FF" stroke="#2D2A2E" stroke-width="2.2"/>
+            <circle cx="23" cy="36" r="3.4" fill="#2D2A2E"/>
+            <circle cx="41" cy="36" r="3.4" fill="#2D2A2E"/>
+            <circle cx="22" cy="35" r="1.2" fill="#FFFFFF"/>
+            <circle cx="40" cy="35" r="1.2" fill="#FFFFFF"/>
+            <path d="M29 45 Q32 42 35 45" fill="none" stroke="#2D2A2E" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+        cat_heart_eyes: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#FBCFE8" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#FBCFE8" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#FFF1F2" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M23 39 C18 35 19 30 23 32 C27 30 28 35 23 39 Z" fill="#E15B78"/>
+            <path d="M41 39 C36 35 37 30 41 32 C45 30 46 35 41 39 Z" fill="#E15B78"/>
+            <path d="M28 43 Q32 47 36 43" fill="none" stroke="#2D2A2E" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+        cat_kiss_meow: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#FCE7F3" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#FCE7F3" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#FFF5F7" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M19 36 Q23 33 26 36" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M38 36 Q41 33 45 36" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="32" cy="43" rx="3.5" ry="2.3" fill="#E15B78"/>
+          </svg>`,
+        cat_cuddle_purr: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#FDE68A" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#FDE68A" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#FFFBEB" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M19 36 Q23 32 26 36" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M38 36 Q41 32 45 36" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M29 43 Q32 46 35 43" fill="none" stroke="#2D2A2E" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+        cat_happy_grin: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#FEF08A" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#FEF08A" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#FEFCE8" stroke="#2D2A2E" stroke-width="2.2"/>
+            <circle cx="23" cy="36" r="2.6" fill="#2D2A2E"/>
+            <circle cx="41" cy="36" r="2.6" fill="#2D2A2E"/>
+            <path d="M25 42 Q32 49 39 42 Z" fill="#FB7185" stroke="#2D2A2E" stroke-width="1.8"/>
+          </svg>`,
+        cat_joy_tears: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#BBF7D0" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#BBF7D0" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#F0FDF4" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M19 36 L25 34 L20 38" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M45 36 L39 34 L44 38" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M26 42 Q32 49 38 42 Z" fill="#FB7185" stroke="#2D2A2E" stroke-width="1.8"/>
+          </svg>`,
+        cat_smirk_cool: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#E9D5FF" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#E9D5FF" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#FAF5FF" stroke="#2D2A2E" stroke-width="2.2"/>
+            <circle cx="23" cy="36" r="2.6" fill="#2D2A2E"/>
+            <circle cx="41" cy="36" r="2.6" fill="#2D2A2E"/>
+            <path d="M27 44 Q33 46 38 42" fill="none" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`,
+        cat_shock_gasp: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#FED7AA" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#FED7AA" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#FFF7ED" stroke="#2D2A2E" stroke-width="2.2"/>
+            <circle cx="23" cy="36" r="3.8" fill="#2D2A2E"/>
+            <circle cx="41" cy="36" r="3.8" fill="#2D2A2E"/>
+            <ellipse cx="32" cy="45" rx="3.2" ry="4" fill="#FB7185" stroke="#2D2A2E" stroke-width="1.6"/>
+          </svg>`,
+        cat_sleepy_nap: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <path d="M13 27 L17 9 L29 21 Z" fill="#E2E8F0" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M51 27 L47 9 L35 21 Z" fill="#E2E8F0" stroke="#2D2A2E" stroke-width="2.2"/>
+            <ellipse cx="32" cy="39" rx="20" ry="16" fill="#F8FAFC" stroke="#2D2A2E" stroke-width="2.2"/>
+            <path d="M19 36 L26 36" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M38 36 L45 36" stroke="#2D2A2E" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="32" cy="43" r="2.2" fill="#F472B6"/>
+          </svg>`,
+        cat_paw_wave: `
+          <svg viewBox="0 0 64 64" class="w-11 h-11 flex-shrink-0" aria-hidden="true">
+            <circle cx="19" cy="18" r="5" fill="#F9B4C2" stroke="#2D2A2E" stroke-width="2"/>
+            <circle cx="32" cy="14" r="5.5" fill="#F9B4C2" stroke="#2D2A2E" stroke-width="2"/>
+            <circle cx="45" cy="18" r="5" fill="#F9B4C2" stroke="#2D2A2E" stroke-width="2"/>
+            <path d="M32 25 C22 25 17 34 19 44 C21 51 27 52 32 49 C37 52 43 51 45 44 C47 34 42 25 32 25 Z" fill="#FFE4E8" stroke="#2D2A2E" stroke-width="2.2"/>
+          </svg>`
+      };
+      return svgs[variantId] || svgs.cat_cuddle_purr;
+    }
+
+    const CAT_STICKERS = [
+      { id: 'cat_sad_tears', cat: 'Sad', label: 'Sad Cat', caption: 'so sad right now...' },
+      { id: 'cat_cry_river', cat: 'Sad', label: 'Crying Cat', caption: 'waaaah crying cat!' },
+      { id: 'cat_pout_miss', cat: 'Sad', label: 'Miss U Cat', caption: 'miss u so much...' },
+      { id: 'cat_heart_eyes', cat: 'Love', label: 'Heart Eyes', caption: 'heart eyes for u!' },
+      { id: 'cat_kiss_meow', cat: 'Love', label: 'Meow Kiss', caption: 'mwah meow kiss!' },
+      { id: 'cat_cuddle_purr', cat: 'Love', label: 'Purr Hug', caption: 'purr cuddle time!' },
+      { id: 'cat_happy_grin', cat: 'Happy', label: 'Happy Grin', caption: 'purr-fect happy!' },
+      { id: 'cat_joy_tears', cat: 'Happy', label: 'Joy Cat', caption: 'hehe so funny!' },
+      { id: 'cat_smirk_cool', cat: 'Playful', label: 'Smirk Cat', caption: 'sneaky cat smirk!' },
+      { id: 'cat_shock_gasp', cat: 'Playful', label: 'Shock Cat', caption: 'gasp!! no way!' },
+      { id: 'cat_sleepy_nap', cat: 'Sleepy', label: 'Sleepy Cat', caption: 'zzz sleepy kitty...' },
+      { id: 'cat_paw_wave', cat: 'Sleepy', label: 'Paw Tap', caption: 'tiny paw tap!' }
+    ];
+
+    let activeStickerCategory = 'All';
+    let stickerLibraryOpen = false;
+
+    function toggleCatStickerLibrary(forceState) {
+      stickerLibraryOpen = typeof forceState === 'boolean' ? forceState : !stickerLibraryOpen;
+      const panel = document.getElementById('catStickerLibraryPanel');
+      const chevron = document.getElementById('libraryToggleChevron');
+      if (panel) panel.classList.toggle('hidden', !stickerLibraryOpen);
+      if (chevron) chevron.textContent = stickerLibraryOpen ? '▲' : '▼';
+      if (stickerLibraryOpen) renderStickerLibrary();
+    }
+
+    function renderStickerLibrary() {
+      const tabsEl = document.getElementById('stickerCategoryTabs');
+      const gridEl = document.getElementById('stickerLibraryGrid');
+      const countLbl = document.getElementById('stickerLibraryCountLabel');
+      if (!tabsEl || !gridEl) return;
+
+      const cats = ['All', 'Sad', 'Love', 'Happy', 'Playful', 'Sleepy'];
+      tabsEl.innerHTML = cats.map(c => {
+        const active = c === activeStickerCategory;
+        return `<button type="button" onclick="activeStickerCategory='${c}';renderStickerLibrary();" class="px-2 py-0.5 rounded-xs text-[10px] font-bold cursor-pointer ${active ? 'bg-[#0055E5] text-white' : 'bg-white text-[#002B7F] border border-[#9BB5E8]'}">${c}</button>`;
+      }).join('');
+
+      const list = activeStickerCategory === 'All' ? CAT_STICKERS : CAT_STICKERS.filter(s => s.cat === activeStickerCategory);
+      if (countLbl) countLbl.textContent = `Cat Sticker Library (${list.length})`;
+
+      gridEl.innerHTML = list.map(s => `
+        <button type="button" onclick="sendSticker('${s.id}')" class="p-2 rounded-lg bg-white hover:bg-[#DCE8FF] border border-[#B5C7EA] flex flex-col items-center text-center cursor-pointer transition">
+          ${buildCatStickerSvg(s.id)}
+          <span class="text-[10px] font-bold text-[#002B7F] mt-1 line-clamp-1">${escapeHtml(s.label)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderStickerDrawer() {
+      const grid = document.getElementById('stickerGrid');
+      if (!grid) return;
+      const sorted = [...CAT_STICKERS].sort((a, b) => (state.stickerUsage[b.id] || 0) - (state.stickerUsage[a.id] || 0)).slice(0, 6);
+      grid.innerHTML = sorted.map(s => `
+        <button type="button" onclick="sendSticker('${s.id}')" title="${escapeHtml(s.label)}" class="py-1.5 px-1 rounded-lg bg-white hover:bg-[#DCE8FF] border border-[#B5C7EA] flex flex-col items-center justify-center cursor-pointer transition">
+          ${buildCatStickerSvg(s.id)}
+          <span class="text-[9px] font-bold text-[#002B7F] mt-0.5 truncate max-w-full">${escapeHtml(s.label)}</span>
+        </button>
+      `).join('');
+    }
+
+    async function sendSticker(stickerId) {
+      const sticker = CAT_STICKERS.find(s => s.id === stickerId) || CAT_STICKERS[0];
+      state.stickerUsage[sticker.id] = (state.stickerUsage[sticker.id] || 0) + 1;
+      playSoundEffect('sticker');
+      const content = `[STICKER:${sticker.id}] ${sticker.caption}`;
+      const nowIso = new Date().toISOString();
+      const tempId = 'msg-' + Date.now();
+      state.messages.push({ id: tempId, sender: currentRole, content, created_at: nowIso });
+      markChatAsSeen();
+      saveLocalCache(); renderChatMessages({ forceScrollBottom: true }); renderStickerDrawer();
+      if (dbConnected) {
+        const { data } = await supabaseClient.from('couple_messages').insert([{ sender: currentRole, content }]).select().single();
+        if (data) { const i = state.messages.findIndex(m => m.id === tempId); if (i >= 0) state.messages[i] = data; markChatAsSeen(); saveLocalCache(); }
+      }
+    }
+
+    async function handleSendMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('retroChatInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      playSoundEffect('chat');
+      const nowIso = new Date().toISOString();
+      const tempId = 'msg-' + Date.now();
+      state.messages.push({ id: tempId, sender: currentRole, content: text, created_at: nowIso });
+      markChatAsSeen();
+      saveLocalCache(); renderChatMessages({ forceScrollBottom: true });
+      input.value = '';
+      if (dbConnected) {
+        const { data } = await supabaseClient.from('couple_messages').insert([{ sender: currentRole, content: text }]).select().single();
+        if (data) { const i = state.messages.findIndex(m => m.id === tempId); if (i >= 0) state.messages[i] = data; markChatAsSeen(); saveLocalCache(); }
+      }
+    }
+
+    // FIX 3: Current role's messages aligned to the RIGHT, partner's messages aligned to the LEFT,
+    // and scroll only jumps to bottom on initial load or when sending/receiving a new message.
+    function renderChatMessages({ forceScrollBottom = false } = {}) {
+      const log = document.getElementById('retroChatLog');
+      if (!log) return;
+      if (!state.messages.length) {
+        log.innerHTML = `<div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1.5 px-2 rounded">*** No messages yet. Say hi to your favorite person! ***</div>`;
+        return;
+      }
+
+      const prevScrollHeight = log.scrollHeight;
+      const wasNearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+
+      log.innerHTML = state.messages.map(m => {
+        const isMe = m.sender === currentRole;
+        const senderName = getPersonName(m.sender);
+        const nameColor = m.sender === 'Him' ? 'text-[#0044CC]' : 'text-[#C81E64]';
+        const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const match = (m.content || '').match(/^\[STICKER:([a-z0-9_]+)\]\s*(.*)$/i);
+
+        let bodyHtml = '';
+        if (match) {
+          const stId = match[1];
+          const st = CAT_STICKERS.find(s => s.id === stId) || CAT_STICKERS[0];
+          bodyHtml = `
+            <div class="mt-1 inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/95 border border-[#C6D8FA] shadow-2xs">
+              ${buildCatStickerSvg(st.id)}
+              <span class="text-xs font-semibold text-gray-800">${escapeHtml(match[2] || st.caption)}</span>
+            </div>
+          `;
+        } else {
+          bodyHtml = `<div class="text-gray-900 break-words leading-snug mt-0.5">${escapeHtml(m.content || '')}</div>`;
+        }
+
+        const alignClass = isMe ? 'justify-end' : 'justify-start';
+        const bubbleClass = isMe
+          ? 'max-w-[82%] sm:max-w-[70%] rounded-2xl rounded-tr-sm bg-[#E8F0FF] border border-[#B8CEFA] px-3.5 py-2 shadow-2xs text-left'
+          : 'max-w-[82%] sm:max-w-[70%] rounded-2xl rounded-tl-sm bg-[#FFF0F4] border border-[#F7C6D2] px-3.5 py-2 shadow-2xs text-left';
+
+        return `
+          <div class="w-full flex ${alignClass}">
+            <div class="${bubbleClass}">
+              <div class="flex items-center justify-between gap-3 text-[10px]">
+                <strong class="${nameColor} font-bold">${senderName}</strong>
+                <span class="text-gray-400">${timeStr}</span>
+              </div>
+              ${bodyHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (forceScrollBottom || wasNearBottom || log.scrollHeight !== prevScrollHeight && forceScrollBottom) {
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+
+    // =========================================================================
+    // 14. TIC-TAC-TOE & GAME HISTORY
+    // =========================================================================
+    const WIN_COMBOS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+    function checkTttWinner(board) {
+      for (const [a, b, c] of WIN_COMBOS) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      }
+      if (board.every(cell => cell !== '')) return 'draw';
+      return null;
+    }
+
+    function renderTicTacToe() {
+      const boardEl = document.getElementById('tttBoard');
+      const statusEl = document.getElementById('tttStatusBanner');
+      const sHim = document.getElementById('tttScoreHim');
+      const sHer = document.getElementById('tttScoreHer');
+      if (!boardEl || !statusEl) return;
+
+      if (sHim) sHim.textContent = state.ttt.score_him || 0;
+      if (sHer) sHer.textContent = state.ttt.score_her || 0;
+
+      if (state.ttt.winner === 'Him') statusEl.textContent = 'Ragib (X) wins this round!';
+      else if (state.ttt.winner === 'Her') statusEl.textContent = 'Tanha (O) wins this round!';
+      else if (state.ttt.winner === 'draw') statusEl.textContent = "It's a tie!";
+      else statusEl.textContent = `Turn: ${getPersonName(state.ttt.turn)} (${state.ttt.turn === 'Him' ? 'X' : 'O'})`;
+
+      boardEl.innerHTML = '';
+      (state.ttt.board || Array(9).fill('')).forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'h-16 rounded-2xl bg-cream hover:bg-blush/70 border border-roseSoft/60 font-serif text-3xl font-bold flex items-center justify-center transition cursor-pointer shadow-xs';
+        if (val === 'X') { btn.textContent = 'X'; btn.classList.add('text-blue-600'); }
+        else if (val === 'O') { btn.textContent = 'O'; btn.classList.add('text-roseDeep'); }
+        btn.onclick = () => handleTttMove(idx);
+        boardEl.appendChild(btn);
+      });
+    }
+
+    async function handleTttMove(idx) {
+      if (state.ttt.winner || state.ttt.board[idx]) return;
+      if (state.ttt.turn !== currentRole) { showToast(`Wait for ${getPersonName(state.ttt.turn)}'s turn`, '⏳'); return; }
+      playSoundEffect('shoot');
+      const nextBoard = [...state.ttt.board];
+      nextBoard[idx] = currentRole === 'Him' ? 'X' : 'O';
+      const outcome = checkTttWinner(nextBoard);
+      let nextTurn = currentRole === 'Him' ? 'Her' : 'Him';
+      let scoreHim = state.ttt.score_him || 0;
+      let scoreHer = state.ttt.score_her || 0;
+
+      if (outcome === 'Him') scoreHim += 1;
+      else if (outcome === 'Her') scoreHer += 1;
+
+      state.ttt = { ...state.ttt, board: nextBoard, turn: nextTurn, winner: outcome, score_him: scoreHim, score_her: scoreHer };
+      saveLocalCache(); renderTicTacToe();
+
+      if (outcome) {
+        const winnerName = outcome === 'draw' ? 'Draw' : getPersonName(outcome);
+        await recordMatchResult({ game_type: 'Tic-Tac-Toe', winner: winnerName, score_him: scoreHim, score_her: scoreHer, summary: outcome === 'draw' ? 'Tie round' : `${winnerName} won Tic-Tac-Toe` });
+      }
+      if (dbConnected) {
+        await supabaseClient.from('tictactoe_state').upsert({ id: 1, board: nextBoard, turn: nextTurn, winner: outcome, score_him: scoreHim, score_her: scoreHer, updated_at: new Date().toISOString() });
+      }
+    }
+
+    async function resetTicTacToe() {
+      state.ttt = { ...state.ttt, board: ['','','','','','','','',''], turn: 'Him', winner: null };
+      saveLocalCache(); renderTicTacToe();
+      if (dbConnected) {
+        await supabaseClient.from('tictactoe_state').upsert({ id: 1, board: state.ttt.board, turn: 'Him', winner: null, score_him: state.ttt.score_him || 0, score_her: state.ttt.score_her || 0, updated_at: new Date().toISOString() });
+      }
+    }
+
+    async function recordMatchResult(matchObj) {
+      const entry = { id: 'm-' + Date.now(), game_type: matchObj.game_type, winner: matchObj.winner, score_him: Number(matchObj.score_him || 0), score_her: Number(matchObj.score_her || 0), summary: matchObj.summary || '', played_by: getPersonName(currentRole), created_at: new Date().toISOString() };
+      state.gameHistory.unshift(entry);
+      saveLocalCache(); renderGameHistoryModal();
+      if (dbConnected) {
+        try { await supabaseClient.from('game_matches').insert([{ game_type: entry.game_type, winner: entry.winner, score_him: entry.score_him, score_her: entry.score_her, summary: entry.summary, played_by: entry.played_by }]); } catch (e) {}
+      }
+    }
+
+    function toggleHistoryModal(show) {
+      const m = document.getElementById('historyModal');
+      if (show) { renderGameHistoryModal(); m.classList.remove('hidden'); m.classList.add('flex'); }
+      else { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function renderGameHistoryModal() {
+      const listEl = document.getElementById('matchHistoryList');
+      if (!listEl) return;
+      const total = state.gameHistory.length;
+      const ragibWins = state.gameHistory.filter(g => g.winner === 'Ragib' || g.winner === 'Him').length;
+      const tanhaWins = state.gameHistory.filter(g => g.winner === 'Tanha' || g.winner === 'Her').length;
+      const ties = state.gameHistory.filter(g => g.winner === 'Draw' || g.winner === 'Tie').length;
+
+      if (document.getElementById('statRagibWins')) document.getElementById('statRagibWins').textContent = ragibWins;
+      if (document.getElementById('statTanhaWins')) document.getElementById('statTanhaWins').textContent = tanhaWins;
+      if (document.getElementById('statTotalGames')) document.getElementById('statTotalGames').textContent = total;
+      if (document.getElementById('statRagibRate')) document.getElementById('statRagibRate').textContent = `${total ? Math.round((ragibWins / total) * 100) : 0}% win rate`;
+      if (document.getElementById('statTanhaRate')) document.getElementById('statTanhaRate').textContent = `${total ? Math.round((tanhaWins / total) * 100) : 0}% win rate`;
+      if (document.getElementById('statDrawsCount')) document.getElementById('statDrawsCount').textContent = `${ties} ties`;
+      if (document.getElementById('statMuktijuddhoRagib')) document.getElementById('statMuktijuddhoRagib').textContent = state.muktijuddhoBest.Ragib || 0;
+      if (document.getElementById('statMuktijuddhoTanha')) document.getElementById('statMuktijuddhoTanha').textContent = state.muktijuddhoBest.Tanha || 0;
+
+      if (!total) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-muted bg-cream/60 rounded-2xl">No matches recorded yet. Play Tic-Tac-Toe, spank u bee, or Muktijuddho!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.gameHistory.map(g => {
+        const dt = g.created_at ? new Date(g.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        return `<div class="p-3 rounded-2xl bg-cream/75 border border-roseSoft/40 flex items-center justify-between gap-2 text-xs"><div><div class="font-bold text-charcoal">${escapeHtml(g.game_type)} • <span class="text-roseDeep">${escapeHtml(g.winner)}</span></div><div class="text-[11px] text-muted">${escapeHtml(g.summary || '')}</div></div><div class="text-right text-[10px] text-muted whitespace-nowrap"><div>${escapeHtml(dt)}</div><div>by ${escapeHtml(g.played_by || '')}</div></div></div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 15. "spank u bee" REAL-TIME MULTIPLAYER GAME
     // =========================================================================
     let shakeRoomState = {
-      room_code: 'kitten-peach', phase: 'lobby', countdown_val: 3,
+      room_code: 'kitten-peach', phase: 'lobby', countdown_val: 3, time_left: 10.0,
       ready_him: false, ready_her: false, score_him: 0, score_her: 0,
       combo_him: 0, combo_her: 0, peach_golden: false, winner: null
     };
     let shakeCountdownTimer = null;
-    let shakeSprintTimer = null;
-    let shakeGoldenTimer = null;
+    let shakeGameLoopTimer = null;
     let shakeLastTapAt = 0;
 
     function getActiveShakeRoomCode() {
-      return (document.getElementById('shakeRoomCodeInput')?.value || 'kitten-peach').trim() || 'kitten-peach';
+      const inp = document.getElementById('shakeRoomCodeInput');
+      return ((inp && inp.value.trim()) || 'kitten-peach').toLowerCase().replace(/[^a-z0-9-_]/g, '-') || 'kitten-peach';
+    }
+
+    function broadcastShakeRoomState() {
+      if (!arenaChannel) return;
+      try { arenaChannel.send({ type: 'broadcast', event: 'shake_sync', payload: { ...shakeRoomState, updated_at: new Date().toISOString() } }); } catch (e) {}
+    }
+
+    async function persistShakeRoomState() {
+      broadcastShakeRoomState();
+      if (!dbConnected) return;
+      try {
+        await supabaseClient.from('shake_rooms').upsert({
+          room_code: shakeRoomState.room_code, phase: shakeRoomState.phase, countdown_val: shakeRoomState.countdown_val,
+          ready_him: shakeRoomState.ready_him, ready_her: shakeRoomState.ready_her, score_him: shakeRoomState.score_him,
+          score_her: shakeRoomState.score_her, combo_him: shakeRoomState.combo_him, combo_her: shakeRoomState.combo_her,
+          peach_golden: shakeRoomState.peach_golden, winner: shakeRoomState.winner, updated_at: new Date().toISOString()
+        }, { onConflict: 'room_code' });
+      } catch (e) {}
+    }
+
+    function applyRemoteShakeRoomState(remote) {
+      if (!remote) return;
+      const prevPhase = shakeRoomState.phase;
+      shakeRoomState = { ...shakeRoomState, ...remote };
+      renderShakeRoomUi();
+      if (prevPhase !== 'countdown' && remote.phase === 'countdown') runLocalShakeCountdownSequence(false);
+      else if (prevPhase !== 'playing' && remote.phase === 'playing') runLocalShakeRoundTimer(false);
     }
 
     async function joinShakeRoom() {
       const code = getActiveShakeRoomCode();
       shakeRoomState.room_code = code;
       if (dbConnected) {
-        const { data } = await supabaseClient.from('shake_rooms').select('*').eq('room_code', code).maybeSingle();
-        if (data) applyRemoteShakeRoomState(data);
-        else await supabaseClient.from('shake_rooms').upsert({ ...shakeRoomState, room_code: code });
+        try {
+          const { data } = await supabaseClient.from('shake_rooms').select('*').eq('room_code', code).maybeSingle();
+          if (data) shakeRoomState = { ...shakeRoomState, ...data };
+          else await persistShakeRoomState();
+        } catch (e) {}
       }
-      renderShakeReadyBadges();
+      renderShakeRoomUi();
+      showToast(`Joined room "${code}"`, '🍑');
     }
 
-    function broadcastShakeRoom() {
-      if (arenaChannel) {
-        try { arenaChannel.send({ type: 'broadcast', event: 'shake_sync', payload: { ...shakeRoomState } }); } catch (e) {}
-      }
-      if (dbConnected) supabaseClient.from('shake_rooms').upsert({ ...shakeRoomState, updated_at: new Date().toISOString() });
+    async function toggleShakeReady() {
+      if (shakeRoomState.phase === 'playing' || shakeRoomState.phase === 'countdown') return;
+      if (currentRole === 'Him') shakeRoomState.ready_him = !shakeRoomState.ready_him;
+      else shakeRoomState.ready_her = !shakeRoomState.ready_her;
+      shakeRoomState.phase = 'lobby';
+      shakeRoomState.winner = null;
+      renderShakeRoomUi();
+      await persistShakeRoomState();
+      if (shakeRoomState.ready_him && shakeRoomState.ready_her) startShakeCountdown();
     }
 
-    function applyRemoteShakeRoomState(remote) {
-      const prevPhase = shakeRoomState.phase;
-      shakeRoomState = { ...shakeRoomState, ...remote };
-      renderShakeReadyBadges();
+    function startShakeCountdown() {
+      shakeRoomState.phase = 'countdown';
+      shakeRoomState.countdown_val = 3;
+      shakeRoomState.score_him = 0; shakeRoomState.score_her = 0;
+      shakeRoomState.combo_him = 0; shakeRoomState.combo_her = 0;
+      shakeRoomState.winner = null;
+      persistShakeRoomState();
+      runLocalShakeCountdownSequence(true);
+    }
 
-      if (shakeRoomState.phase === 'countdown' && prevPhase !== 'countdown') startLocalShakeCountdown();
-      else if (shakeRoomState.phase === 'playing' && prevPhase !== 'playing') startLocalShakeSprint();
-      else if (shakeRoomState.phase === 'finished' && prevPhase !== 'finished') showShakeWinnerScreen();
+    function runLocalShakeCountdownSequence(isAuthority) {
+      clearInterval(shakeCountdownTimer);
+      let count = 3;
+      const overlay = document.getElementById('shakeCountdownOverlay');
+      const numEl = document.getElementById('shakeCountdownNumber');
+      if (overlay) overlay.classList.remove('hidden');
+      if (numEl) numEl.textContent = '3';
+      playSoundEffect('wakeUp');
+
+      shakeCountdownTimer = setInterval(() => {
+        count -= 1;
+        if (count > 0) {
+          if (numEl) numEl.textContent = String(count);
+          playSoundEffect('catHit');
+        } else if (count === 0) {
+          if (numEl) numEl.textContent = 'GO!';
+          playSoundEffect('complement');
+        } else {
+          clearInterval(shakeCountdownTimer);
+          if (overlay) overlay.classList.add('hidden');
+          if (isAuthority) {
+            shakeRoomState.phase = 'playing';
+            shakeRoomState.time_left = 10.0;
+            shakeRoomState.peach_golden = false;
+            persistShakeRoomState();
+          }
+          runLocalShakeRoundTimer(isAuthority);
+        }
+      }, 750);
+    }
+
+    function runLocalShakeRoundTimer(isAuthority) {
+      clearInterval(shakeGameLoopTimer);
+      let remaining = 10.0;
+      renderShakeRoomUi();
+      shakeGameLoopTimer = setInterval(() => {
+        remaining = Math.max(0, Number((remaining - 0.1).toFixed(1)));
+        shakeRoomState.time_left = remaining;
+        const tEl = document.getElementById('shakeTimerDisplay');
+        if (tEl) tEl.textContent = `${remaining.toFixed(1)}s`;
+        if (isAuthority && Math.random() < 0.14) {
+          shakeRoomState.peach_golden = !shakeRoomState.peach_golden;
+          broadcastShakeRoomState();
+          renderShakePeachAppearance();
+        }
+        if (remaining <= 0) {
+          clearInterval(shakeGameLoopTimer);
+          if (isAuthority) finishShakeRound();
+        }
+      }, 100);
+    }
+
+    async function finishShakeRound() {
+      shakeRoomState.phase = 'finished';
+      shakeRoomState.ready_him = false;
+      shakeRoomState.ready_her = false;
+      const sHim = shakeRoomState.score_him;
+      const sHer = shakeRoomState.score_her;
+      let winnerLabel = 'Tie';
+      if (sHim > sHer) { winnerLabel = 'Ragib'; shakeRoomState.winner = 'Him'; }
+      else if (sHer > sHim) { winnerLabel = 'Tanha'; shakeRoomState.winner = 'Her'; }
+      else { shakeRoomState.winner = 'draw'; }
+
+      playSoundEffect('gameOver');
+      renderShakeRoomUi();
+      await persistShakeRoomState();
+
+      const lb = { ...state.shakeLeaderboard };
+      lb.best_score_him = Math.max(Number(lb.best_score_him || 0), sHim);
+      lb.best_score_her = Math.max(Number(lb.best_score_her || 0), sHer);
+      if (shakeRoomState.winner === 'Him') { lb.wins_him = Number(lb.wins_him || 0) + 1; lb.losses_her = Number(lb.losses_her || 0) + 1; }
+      else if (shakeRoomState.winner === 'Her') { lb.wins_her = Number(lb.wins_her || 0) + 1; lb.losses_him = Number(lb.losses_him || 0) + 1; }
+      else { lb.ties = Number(lb.ties || 0) + 1; }
+      state.shakeLeaderboard = lb;
+      saveLocalCache(); renderShakeLeaderboard();
+      if (dbConnected) await supabaseClient.from('shake_leaderboard').upsert({ id: 1, ...lb, updated_at: new Date().toISOString() });
+      await recordMatchResult({ game_type: 'spank u bee', winner: winnerLabel, score_him: sHim, score_her: sHer, summary: `Ragib ${sHim} pts vs Tanha ${sHer} pts` });
+    }
+
+    async function requestShakeRematch() {
+      shakeRoomState.phase = 'lobby';
+      shakeRoomState.winner = null;
+      shakeRoomState.score_him = 0; shakeRoomState.score_her = 0;
+      shakeRoomState.combo_him = 0; shakeRoomState.combo_her = 0;
+      shakeRoomState.ready_him = currentRole === 'Him';
+      shakeRoomState.ready_her = currentRole === 'Her';
+      renderShakeRoomUi();
+      await persistShakeRoomState();
+      if (shakeRoomState.ready_him && shakeRoomState.ready_her) startShakeCountdown();
+    }
+
+    function handlePeachTap(event) {
+      if (shakeRoomState.phase !== 'playing') { showToast('Click "I\'m Ready!" to start the 3-2-1 round!', '🍑'); return; }
+      const now = Date.now();
+      const isCombo = now - shakeLastTapAt < 420;
+      shakeLastTapAt = now;
+      const basePts = shakeRoomState.peach_golden ? 3 : 1;
+
+      if (currentRole === 'Him') {
+        shakeRoomState.combo_him = isCombo ? shakeRoomState.combo_him + 1 : 1;
+        const comboBonus = shakeRoomState.combo_him >= 5 ? 1 : 0;
+        shakeRoomState.score_him += basePts + comboBonus;
+      } else {
+        shakeRoomState.combo_her = isCombo ? shakeRoomState.combo_her + 1 : 1;
+        const comboBonus = shakeRoomState.combo_her >= 5 ? 1 : 0;
+        shakeRoomState.score_her += basePts + comboBonus;
+      }
+
+      if (Math.random() < 0.35) shakeRoomState.peach_golden = !shakeRoomState.peach_golden;
+      playSoundEffect(shakeRoomState.peach_golden ? 'complement' : 'shoot');
+      const btn = document.getElementById('shakePeachBtn');
+      if (btn) { btn.classList.remove('peach-wiggle-hit'); void btn.offsetWidth; btn.classList.add('peach-wiggle-hit'); }
+      renderShakeRoomUi();
+      broadcastShakeRoomState();
+      if (dbConnected) supabaseClient.from('shake_rooms').upsert({ ...shakeRoomState, updated_at: new Date().toISOString() }, { onConflict: 'room_code' }).then(() => {});
     }
 
     function renderShakeReadyBadges() {
       const bHim = document.getElementById('shakeHimReadyBadge');
       const bHer = document.getElementById('shakeHerReadyBadge');
       const rBtn = document.getElementById('shakeReadyBtn');
-      const peachBtn = document.getElementById('shakePeachBtn');
-      const peachBadge = document.getElementById('shakePeachBadge');
+      if (bHim) { bHim.textContent = shakeRoomState.ready_him ? 'Ragib: Ready ✓' : 'Ragib: Waiting'; bHim.className = shakeRoomState.ready_him ? 'px-3 py-1 rounded-full bg-blue-600 text-white' : 'px-3 py-1 rounded-full bg-blue-100 text-blue-800'; }
+      if (bHer) { bHer.textContent = shakeRoomState.ready_her ? 'Tanha: Ready ✓' : 'Tanha: Waiting'; bHer.className = shakeRoomState.ready_her ? 'px-3 py-1 rounded-full bg-roseDeep text-white' : 'px-3 py-1 rounded-full bg-pink-100 text-roseDeep'; }
+      if (rBtn) { const myR = currentRole === 'Him' ? shakeRoomState.ready_him : shakeRoomState.ready_her; rBtn.textContent = myR ? 'Ready ✓ (Cancel)' : "I'm Ready!"; }
+    }
 
-      if (bHim) bHim.textContent = shakeRoomState.ready_him ? 'Ragib: Ready ✓' : 'Ragib: Waiting';
-      if (bHer) bHer.textContent = shakeRoomState.ready_her ? 'Tanha: Ready ✓' : 'Tanha: Waiting';
-      const myReady = currentRole === 'Him' ? shakeRoomState.ready_him : shakeRoomState.ready_her;
-      if (rBtn) rBtn.textContent = myReady ? 'Ready ✓ (Cancel)' : "I'm Ready!";
+    function renderShakePeachAppearance() {
+      const btn = document.getElementById('shakePeachBtn');
+      const badge = document.getElementById('shakePeachBadge');
+      if (!btn || !badge) return;
+      if (shakeRoomState.peach_golden) {
+        btn.textContent = '🍑'; btn.classList.add('golden-peach-ring', 'border-amber-400', 'bg-amber-50'); btn.classList.remove('border-roseSoft', 'bg-white/85');
+        badge.textContent = 'GOLDEN PEACH (+3 pts!)'; badge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-300 text-amber-950 shadow-xs';
+      } else {
+        btn.textContent = '🍑'; btn.classList.remove('golden-peach-ring', 'border-amber-400', 'bg-amber-50'); btn.classList.add('border-roseSoft', 'bg-white/85');
+        badge.textContent = 'Juicy Peach (+1 pt)'; badge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-roseSoft/60 text-roseDeep';
+      }
+    }
 
+    function renderShakeRoomUi() {
+      renderShakeReadyBadges();
+      renderShakePeachAppearance();
       if (document.getElementById('shakeLiveScoreHim')) document.getElementById('shakeLiveScoreHim').textContent = shakeRoomState.score_him || 0;
       if (document.getElementById('shakeLiveScoreHer')) document.getElementById('shakeLiveScoreHer').textContent = shakeRoomState.score_her || 0;
       if (document.getElementById('shakeComboHim')) document.getElementById('shakeComboHim').textContent = `Combo: ${shakeRoomState.combo_him || 0}x`;
       if (document.getElementById('shakeComboHer')) document.getElementById('shakeComboHer').textContent = `Combo: ${shakeRoomState.combo_her || 0}x`;
-
-      if (peachBtn && peachBadge) {
-        if (shakeRoomState.peach_golden) {
-          peachBtn.classList.add('golden-peach-ring', 'border-amber-400', 'bg-amber-50');
-          peachBadge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-300 text-amber-950';
-          peachBadge.textContent = '✨ GOLDEN PEACH (+3 pts)! ✨';
+      if (document.getElementById('shakeTimerDisplay')) document.getElementById('shakeTimerDisplay').textContent = `${Number(shakeRoomState.time_left ?? 10).toFixed(1)}s`;
+      const phaseEl = document.getElementById('shakePhaseLabel');
+      if (phaseEl) phaseEl.textContent = shakeRoomState.phase === 'playing' ? 'LIVE BATTLE!' : shakeRoomState.phase === 'countdown' ? 'GET READY' : shakeRoomState.phase === 'finished' ? 'FINISHED' : 'LOBBY';
+      const myCombo = currentRole === 'Him' ? (shakeRoomState.combo_him || 0) : (shakeRoomState.combo_her || 0);
+      const subEl = document.getElementById('shakeMyComboSub');
+      if (subEl) subEl.textContent = shakeRoomState.phase === 'playing' ? (myCombo >= 5 ? `🔥 ${myCombo}x Combo (+1 bonus!)` : `${myCombo}x Streak`) : 'Tap to play!';
+      const winOverlay = document.getElementById('shakeWinnerOverlay');
+      if (winOverlay) {
+        if (shakeRoomState.phase === 'finished') {
+          winOverlay.classList.remove('hidden');
+          const wt = document.getElementById('shakeWinnerTitle');
+          const ws = document.getElementById('shakeWinnerScores');
+          if (wt) wt.textContent = shakeRoomState.winner === 'draw' ? "It's a Tie!" : `${getPersonName(shakeRoomState.winner)} Wins!`;
+          if (ws) ws.textContent = `Ragib: ${shakeRoomState.score_him} pts • Tanha: ${shakeRoomState.score_her} pts`;
         } else {
-          peachBtn.classList.remove('golden-peach-ring', 'border-amber-400', 'bg-amber-50');
-          peachBadge.className = 'mb-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-roseSoft/60 text-roseDeep';
-          peachBadge.textContent = 'Juicy Peach (+1 pt)';
+          winOverlay.classList.add('hidden');
         }
       }
-    }
-
-    function toggleShakeReady() {
-      if (shakeRoomState.phase === 'playing' || shakeRoomState.phase === 'countdown') return;
-      if (currentRole === 'Him') shakeRoomState.ready_him = !shakeRoomState.ready_him;
-      else shakeRoomState.ready_her = !shakeRoomState.ready_her;
-
-      if (shakeRoomState.ready_him && shakeRoomState.ready_her) {
-        shakeRoomState.phase = 'countdown';
-        shakeRoomState.countdown_val = 3;
-        shakeRoomState.score_him = 0; shakeRoomState.score_her = 0;
-        shakeRoomState.combo_him = 0; shakeRoomState.combo_her = 0;
-        shakeRoomState.winner = null;
-        startLocalShakeCountdown();
-      }
-      renderShakeReadyBadges();
-      broadcastShakeRoom();
-    }
-
-    function startLocalShakeCountdown() {
-      clearInterval(shakeCountdownTimer);
-      clearInterval(shakeSprintTimer);
-      clearInterval(shakeGoldenTimer);
-      document.getElementById('shakeWinnerOverlay')?.classList.add('hidden');
-      const cdOverlay = document.getElementById('shakeCountdownOverlay');
-      const cdNum = document.getElementById('shakeCountdownNumber');
-      if (cdOverlay) { cdOverlay.classList.remove('hidden'); cdOverlay.classList.add('flex'); }
-      let count = 3;
-      if (cdNum) cdNum.textContent = '3';
-      playSoundEffect('catHit');
-
-      shakeCountdownTimer = setInterval(() => {
-        count -= 1;
-        if (count > 0) {
-          if (cdNum) cdNum.textContent = String(count);
-          playSoundEffect('catHit');
-        } else {
-          clearInterval(shakeCountdownTimer);
-          if (cdOverlay) { cdOverlay.classList.add('hidden'); cdOverlay.classList.remove('flex'); }
-          shakeRoomState.phase = 'playing';
-          startLocalShakeSprint();
-        }
-      }, 900);
-    }
-
-    function startLocalShakeSprint() {
-      clearInterval(shakeSprintTimer);
-      clearInterval(shakeGoldenTimer);
-      let timeLeftMs = 10000;
-      const phaseLbl = document.getElementById('shakePhaseLabel');
-      const timerDisp = document.getElementById('shakeTimerDisplay');
-      const hintEl = document.getElementById('shakeStageHint');
-      if (phaseLbl) phaseLbl.textContent = 'TAP FAST!';
-      if (hintEl) hintEl.textContent = 'Tap as fast as possible! Watch for Golden Peaches (+3 pts)!';
-
-      shakeGoldenTimer = setInterval(() => {
-        if (shakeRoomState.phase !== 'playing') return;
-        shakeRoomState.peach_golden = Math.random() < 0.35;
-        renderShakeReadyBadges();
-      }, 1400);
-
-      shakeSprintTimer = setInterval(() => {
-        timeLeftMs -= 100;
-        if (timerDisp) timerDisp.textContent = `${Math.max(0, timeLeftMs / 1000).toFixed(1)}s`;
-        if (timeLeftMs <= 0) {
-          clearInterval(shakeSprintTimer);
-          clearInterval(shakeGoldenTimer);
-          finishShakeRound();
-        }
-      }, 100);
-    }
-
-    function handlePeachTap(event) {
-      const btn = document.getElementById('shakePeachBtn');
-      if (btn) { btn.classList.remove('peach-wiggle-hit'); void btn.offsetWidth; btn.classList.add('peach-wiggle-hit'); }
-      if (shakeRoomState.phase !== 'playing') return;
-
-      playSoundEffect(shakeRoomState.peach_golden ? 'kiss' : 'catHit');
-      const now = performance.now();
-      const isCombo = now - shakeLastTapAt <= 450;
-      shakeLastTapAt = now;
-
-      const basePts = shakeRoomState.peach_golden ? 3 : 1;
-      if (currentRole === 'Him') {
-        shakeRoomState.combo_him = isCombo ? (shakeRoomState.combo_him || 0) + 1 : 1;
-        const bonus = shakeRoomState.combo_him >= 5 ? 1 : 0;
-        shakeRoomState.score_him = (shakeRoomState.score_him || 0) + basePts + bonus;
-      } else {
-        shakeRoomState.combo_her = isCombo ? (shakeRoomState.combo_her || 0) + 1 : 1;
-        const bonus = shakeRoomState.combo_her >= 5 ? 1 : 0;
-        shakeRoomState.score_her = (shakeRoomState.score_her || 0) + basePts + bonus;
-      }
-
-      const myCombo = currentRole === 'Him' ? shakeRoomState.combo_him : shakeRoomState.combo_her;
-      if (document.getElementById('shakeMyComboSub')) document.getElementById('shakeMyComboSub').textContent = `Your Combo: ${myCombo}x`;
-      renderShakeReadyBadges();
-      broadcastShakeRoom();
-    }
-
-    async function finishShakeRound() {
-      if (shakeRoomState.phase === 'finished') return;
-      shakeRoomState.phase = 'finished';
-      shakeRoomState.peach_golden = false;
-      const sHim = shakeRoomState.score_him || 0;
-      const sHer = shakeRoomState.score_her || 0;
-      const winner = sHim > sHer ? 'Him' : sHer > sHim ? 'Her' : 'Draw';
-      shakeRoomState.winner = winner;
-      showShakeWinnerScreen();
-      broadcastShakeRoom();
-
-      if (currentRole === 'Him' || !dbConnected) {
-        const lb = { ...state.shakeLeaderboard };
-        if (winner === 'Him') { lb.wins_him = (lb.wins_him || 0) + 1; lb.losses_her = (lb.losses_her || 0) + 1; }
-        else if (winner === 'Her') { lb.wins_her = (lb.wins_her || 0) + 1; lb.losses_him = (lb.losses_him || 0) + 1; }
-        else { lb.ties = (lb.ties || 0) + 1; }
-        lb.best_score_him = Math.max(lb.best_score_him || 0, sHim);
-        lb.best_score_her = Math.max(lb.best_score_her || 0, sHer);
-        state.shakeLeaderboard = lb;
-        saveLocalCache(); renderShakeLeaderboard();
-        if (dbConnected) await supabaseClient.from('shake_leaderboard').upsert({ id: 1, ...lb, updated_at: new Date().toISOString() });
-        await recordCompletedMatch({
-          game_type: 'spank u bee',
-          winner,
-          score_him: sHim,
-          score_her: sHer,
-          summary: `Ragib ${sHim} pts vs Tanha ${sHer} pts`
-        });
-      }
-    }
-
-    function showShakeWinnerScreen() {
-      const ov = document.getElementById('shakeWinnerOverlay');
-      const titleEl = document.getElementById('shakeWinnerTitle');
-      const subEl = document.getElementById('shakeWinnerScores');
-      if (ov) { ov.classList.remove('hidden'); ov.classList.add('flex'); }
-      const w = shakeRoomState.winner;
-      if (titleEl) titleEl.textContent = w === 'Draw' ? "It's a Tie!" : `${getPersonName(w)} Wins!`;
-      if (subEl) subEl.textContent = `Ragib: ${shakeRoomState.score_him || 0} pts • Tanha: ${shakeRoomState.score_her || 0} pts`;
-    }
-
-    function requestShakeRematch() {
-      shakeRoomState.phase = 'lobby';
-      shakeRoomState.ready_him = false;
-      shakeRoomState.ready_her = false;
-      shakeRoomState.score_him = 0;
-      shakeRoomState.score_her = 0;
-      shakeRoomState.combo_him = 0;
-      shakeRoomState.combo_her = 0;
-      shakeRoomState.winner = null;
-      document.getElementById('shakeWinnerOverlay')?.classList.add('hidden');
-      if (document.getElementById('shakeTimerDisplay')) document.getElementById('shakeTimerDisplay').textContent = '10.0s';
-      if (document.getElementById('shakePhaseLabel')) document.getElementById('shakePhaseLabel').textContent = 'Lobby';
-      renderShakeReadyBadges();
-      broadcastShakeRoom();
     }
 
     function renderShakeLeaderboard() {
@@ -4619,408 +5114,43 @@ END $$;</textarea>
     }
 
     // =========================================================================
-    // 14. PURRMESSENGER 2004 — RIGHT/LEFT ALIGNED BUBBLES + CAT STICKER SVG
-    // =========================================================================
-    const CAT_STICKER_CATEGORIES = ['Most Used', 'All', 'Love & Cuddles', 'Silly & Dramatic', 'Cozy & Sleepy', 'Happy & Playful'];
-    let activeStickerCategory = 'Most Used';
-    let catStickerLibraryOpen = false;
-
-    const CAT_STICKERS = [
-      { id: 'cuddle_hug', label: 'Purr Hug', cat: 'Love & Cuddles', fur: '#FFF5EB', ear: '#F9B4C2', prop: 'heart' },
-      { id: 'kiss_meow', label: 'Mwah Kiss', cat: 'Love & Cuddles', fur: '#FFF0F5', ear: '#E15B78', prop: 'kiss' },
-      { id: 'heart_eyes', label: 'Heart Eyes', cat: 'Love & Cuddles', fur: '#FDE8D7', ear: '#F9B4C2', prop: 'heartEyes' },
-      { id: 'rose_cat', label: 'Flower Kitty', cat: 'Love & Cuddles', fur: '#F8FAFC', ear: '#FBCFE8', prop: 'flower' },
-      { id: 'blush_shy', label: 'Shy Blushes', cat: 'Love & Cuddles', fur: '#FFF8F1', ear: '#FDA4AF', prop: 'blush' },
-      { id: 'miss_pout', label: 'Miss U Pout', cat: 'Silly & Dramatic', fur: '#E2E8F0', ear: '#CBD5E1', prop: 'tears' },
-      { id: 'angry_hiss', label: 'Tiny Hiss', cat: 'Silly & Dramatic', fur: '#FDBA74', ear: '#EA580C', prop: 'angry' },
-      { id: 'bonk_cat', label: 'Bonk Meow', cat: 'Silly & Dramatic', fur: '#FDE68A', ear: '#D97706', prop: 'dizzy' },
-      { id: 'shocked_cat', label: 'Gasp Cat', cat: 'Silly & Dramatic', fur: '#E0E7FF', ear: '#A5B4FC', prop: 'shock' },
-      { id: 'sleepy_zzz', label: 'Sleepy Zzz', cat: 'Cozy & Sleepy', fur: '#F3E8FF', ear: '#D8B4FE', prop: 'zzz' },
-      { id: 'tea_sip', label: 'Chai Sip', cat: 'Cozy & Sleepy', fur: '#FEF3C7', ear: '#F59E0B', prop: 'cup' },
-      { id: 'blanket_burrito', label: 'Cozy Loaf', cat: 'Cozy & Sleepy', fur: '#FFEDD5', ear: '#FB923C', prop: 'loaf' },
-      { id: 'yarn_play', label: 'Yarn Ball', cat: 'Happy & Playful', fur: '#DCFCE7', ear: '#86EFAC', prop: 'yarn' },
-      { id: 'crown_king', label: 'Royal Cat', cat: 'Happy & Playful', fur: '#FEF9C3', ear: '#FACC15', prop: 'crown' },
-      { id: 'cool_shades', label: 'Cool Kitty', cat: 'Happy & Playful', fur: '#DBEAFE', ear: '#93C5FD', prop: 'shades' },
-      { id: 'fish_treat', label: 'Fish Snack', cat: 'Happy & Playful', fur: '#E0F2FE', ear: '#7DD3FC', prop: 'fish' }
-    ];
-
-    function buildCatStickerSvg(stickerId) {
-      const s = CAT_STICKERS.find(item => item.id === stickerId) || CAT_STICKERS[0];
-      let eyes = `<circle cx="24" cy="34" r="2.6" fill="#2D2A2E"/><circle cx="40" cy="34" r="2.6" fill="#2D2A2E"/>`;
-      let extra = '';
-      if (s.prop === 'heartEyes') {
-        eyes = `<text x="19" y="37" font-size="10" fill="#E15B78">♥</text><text x="35" y="37" font-size="10" fill="#E15B78">♥</text>`;
-      } else if (s.prop === 'shades') {
-        eyes = `<rect x="17" y="30" width="12" height="7" rx="2" fill="#1E293B"/><rect x="35" y="30" width="12" height="7" rx="2" fill="#1E293B"/><line x1="29" y1="32" x2="35" y2="32" stroke="#1E293B" stroke-width="2"/>`;
-      } else if (s.prop === 'zzz') {
-        eyes = `<path d="M20 34 Q24 37 28 34" fill="none" stroke="#2D2A2E" stroke-width="2"/><path d="M36 34 Q40 37 44 34" fill="none" stroke="#2D2A2E" stroke-width="2"/>`;
-        extra = `<text x="45" y="18" font-size="9" font-weight="bold" fill="#7C3AED">Zzz</text>`;
-      } else if (s.prop === 'angry') {
-        eyes = `<line x1="20" y1="31" x2="27" y2="34" stroke="#2D2A2E" stroke-width="2.2"/><line x1="44" y1="31" x2="37" y2="34" stroke="#2D2A2E" stroke-width="2.2"/><circle cx="24" cy="35" r="2.2" fill="#2D2A2E"/><circle cx="40" cy="35" r="2.2" fill="#2D2A2E"/>`;
-      } else if (s.prop === 'tears') {
-        extra = `<circle cx="20" cy="40" r="2.4" fill="#60A5FA"/><circle cx="44" cy="40" r="2.4" fill="#60A5FA"/>`;
-      } else if (s.prop === 'crown') {
-        extra = `<polygon points="24,18 28,10 32,16 36,10 40,18" fill="#FACC15" stroke="#B45309" stroke-width="1.4"/>`;
-      } else if (s.prop === 'heart' || s.prop === 'kiss') {
-        extra = `<text x="43" y="22" font-size="12" fill="#E15B78">♥</text>`;
-      }
-
-      return `
-        <svg viewBox="0 0 64 64" class="w-11 h-11 sm:w-12 sm:h-12 mx-auto select-none">
-          <polygon points="14,27 18,9 30,21" fill="${s.ear}" stroke="#3F332B" stroke-width="2.2"/>
-          <polygon points="50,27 46,9 34,21" fill="${s.ear}" stroke="#3F332B" stroke-width="2.2"/>
-          <ellipse cx="32" cy="38" rx="21" ry="17" fill="${s.fur}" stroke="#3F332B" stroke-width="2.2"/>
-          <ellipse cx="18" cy="40" rx="3.5" ry="2" fill="#F9B4C2" opacity="0.8"/>
-          <ellipse cx="46" cy="40" rx="3.5" ry="2" fill="#F9B4C2" opacity="0.8"/>
-          ${eyes}
-          <polygon points="30,39 34,39 32,42" fill="#E15B78"/>
-          <path d="M27 44 Q30 47 32 43 Q34 47 37 44" fill="none" stroke="#3F332B" stroke-width="1.9" stroke-linecap="round"/>
-          ${extra}
-        </svg>
-      `;
-    }
-
-    function getSortedStickersByUsage() {
-      return [...CAT_STICKERS].sort((a, b) => (state.stickerUsage[b.id] || 0) - (state.stickerUsage[a.id] || 0));
-    }
-
-    function toggleCatStickerLibrary(forceState) {
-      catStickerLibraryOpen = typeof forceState === 'boolean' ? forceState : !catStickerLibraryOpen;
-      const panel = document.getElementById('catStickerLibraryPanel');
-      const chev = document.getElementById('libraryToggleChevron');
-      if (panel) {
-        if (catStickerLibraryOpen) { panel.classList.remove('hidden'); renderStickerLibrary(); }
-        else panel.classList.add('hidden');
-      }
-      if (chev) chev.textContent = catStickerLibraryOpen ? '▲' : '▼';
-    }
-
-    function renderStickerLibrary() {
-      const tabsEl = document.getElementById('stickerCategoryTabs');
-      const gridEl = document.getElementById('stickerLibraryGrid');
-      const countLbl = document.getElementById('stickerLibraryCountLabel');
-      if (!tabsEl || !gridEl) return;
-
-      tabsEl.innerHTML = CAT_STICKER_CATEGORIES.map(cat => {
-        const isActive = cat === activeStickerCategory;
-        return `<button type="button" onclick="activeStickerCategory='${cat}';renderStickerLibrary();" class="px-2 py-0.5 rounded-xs text-[10px] font-bold border cursor-pointer transition ${isActive ? 'bg-[#0055E5] text-white border-[#002B7F]' : 'bg-white text-[#002B7F] border-[#9EB9F5] hover:bg-[#DCE6FA]'}">${escapeHtml(cat)}</button>`;
-      }).join('');
-
-      let list = activeStickerCategory === 'Most Used'
-        ? getSortedStickersByUsage()
-        : activeStickerCategory === 'All'
-          ? CAT_STICKERS
-          : CAT_STICKERS.filter(s => s.cat === activeStickerCategory);
-
-      if (countLbl) countLbl.textContent = `Cat Sticker Library (${list.length} cats)`;
-      gridEl.innerHTML = list.map(s => `
-        <button type="button" onclick="sendSticker('${s.id}')" title="${escapeHtml(s.label)}" class="flex flex-col items-center justify-center bg-white hover:bg-[#FFF0F6] active:scale-95 border border-[#B9C9E8] rounded p-1.5 cursor-pointer transition shadow-2xs">
-          ${buildCatStickerSvg(s.id)}
-        </button>
-      `).join('');
-    }
-
-    function renderStickerDrawer() {
-      const grid = document.getElementById('stickerGrid');
-      if (!grid) return;
-      const topSix = getSortedStickersByUsage().slice(0, 6);
-      grid.innerHTML = topSix.map(s => `
-        <button type="button" onclick="sendSticker('${s.id}')" title="${escapeHtml(s.label)}" class="flex flex-col items-center justify-center bg-white hover:bg-[#FFF0F6] active:scale-95 border border-[#ACA899] rounded p-1 cursor-pointer transition shadow-2xs">
-          ${buildCatStickerSvg(s.id)}
-        </button>
-      `).join('');
-    }
-
-    async function sendSticker(stickerId) {
-      const sticker = CAT_STICKERS.find(s => s.id === stickerId);
-      if (!sticker) return;
-      playSoundEffect('sticker');
-      state.stickerUsage[stickerId] = (state.stickerUsage[stickerId] || 0) + 1;
-      saveLocalCache(); renderStickerDrawer();
-      if (catStickerLibraryOpen) renderStickerLibrary();
-      await pushChatMessage(`[STICKER:${sticker.id}]`);
-    }
-
-    function renderChatMessages({ forceScrollBottom = false } = {}) {
-      const log = document.getElementById('retroChatLog');
-      if (!log) return;
-
-      const distanceFromBottom = log.scrollHeight - log.scrollTop - log.clientHeight;
-      const shouldStickToBottom = forceScrollBottom || distanceFromBottom < 80;
-
-      const welcomeBanner = `
-        <div class="text-center text-[11px] text-gray-500 bg-[#F4F6FA] border border-[#D8E0F0] py-1 px-2 rounded">
-          *** Tanha &amp; Ragib's PurrMessenger 2004 • Saved Forever ***
-        </div>
-      `;
-
-      const renderedMsgs = state.messages.map(msg => {
-        const isMe = msg.sender === currentRole;
-        const senderLabel = getPersonName(msg.sender);
-        const timeStr = msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-        const alignClass = isMe ? 'self-end items-end' : 'self-start items-start';
-        const bubbleColors = isMe
-          ? (msg.sender === 'Him' ? 'bg-[#E5F0FF] border-[#99C2FF] text-charcoal' : 'bg-[#FFE8F0] border-[#F9B4C2] text-charcoal')
-          : 'bg-white border-[#D6DCE8] text-charcoal';
-        const nameColor = msg.sender === 'Him' ? 'text-[#0044CC]' : 'text-[#C81E68]';
-
-        const stickerMatch = (msg.content || '').match(/^\[STICKER:([a-z0-9_]+)\](?:\s*(.*))?$/i);
-        let bodyHtml = '';
-        if (stickerMatch) {
-          const st = CAT_STICKERS.find(s => s.id === stickerMatch[1]) || CAT_STICKERS[0];
-          bodyHtml = `
-            <div class="mt-1 inline-flex items-center justify-center p-2 rounded-xl bg-white/95 border border-[#C6D8FA] shadow-2xs">
-              ${buildCatStickerSvg(st.id)}
-            </div>
-          `;
-        } else {
-          bodyHtml = `<div class="mt-0.5 leading-snug break-words">${escapeHtml(msg.content)}</div>`;
-        }
-
-        return `
-          <div class="flex flex-col ${alignClass} max-w-[82%] sm:max-w-[74%]">
-            <div class="text-[10px] px-1 mb-0.5 flex items-center gap-1.5">
-              <span class="font-bold ${nameColor}">${senderLabel}</span>
-              <span class="text-gray-400">${timeStr}</span>
-            </div>
-            <div class="px-3 py-2 rounded-2xl border shadow-2xs ${bubbleColors} ${isMe ? 'rounded-br-xs' : 'rounded-bl-xs'}">
-              ${bodyHtml}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      log.innerHTML = welcomeBanner + renderedMsgs;
-      if (shouldStickToBottom) log.scrollTop = log.scrollHeight;
-    }
-
-    async function pushChatMessage(contentText) {
-      const nowIso = new Date().toISOString();
-      const tempId = 'local-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-      const localMsg = { id: tempId, sender: currentRole, content: contentText, created_at: nowIso };
-      mergeChatMessages([localMsg]);
-      markChatAsSeen();
-      saveLocalCache();
-      renderChatMessages({ forceScrollBottom: true });
-
-      if (!dbConnected) return;
-      try {
-        const { data } = await supabaseClient.from('couple_messages').insert([{ sender: currentRole, content: contentText }]).select().single();
-        if (data) {
-          state.messages = state.messages.filter(m => m.id !== tempId);
-          mergeChatMessages([data]);
-          markChatAsSeen();
-          saveLocalCache();
-          renderChatMessages({ forceScrollBottom: false });
-        }
-      } catch (e) {}
-    }
-
-    async function handleSendMessage(event) {
-      event.preventDefault();
-      const input = document.getElementById('retroChatInput');
-      const text = input.value.trim();
-      if (!text) return;
-      input.value = '';
-      playSoundEffect('chat');
-      await pushChatMessage(text);
-    }
-
-    // =========================================================================
-    // 15. TIC-TAC-TOE & GAME HISTORY
-    // =========================================================================
-    const WIN_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-
-    function evaluateBoard(board) {
-      for (const [a, b, c] of WIN_LINES) {
-        if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
-      }
-      if (board.every(cell => cell !== '')) return 'Draw';
-      return null;
-    }
-
-    function renderTicTacToe() {
-      const boardEl = document.getElementById('tttBoard');
-      const statusEl = document.getElementById('tttStatusBanner');
-      if (!boardEl || !statusEl) return;
-      document.getElementById('tttScoreHim').textContent = state.ttt.score_him;
-      document.getElementById('tttScoreHer').textContent = state.ttt.score_her;
-
-      if (state.ttt.winner) {
-        statusEl.textContent = state.ttt.winner === 'Draw' ? "It's a tie!" : `${getPersonName(state.ttt.winner)} wins!`;
-      } else {
-        const mark = state.ttt.turn === 'Him' ? 'X' : 'O';
-        statusEl.textContent = state.ttt.turn === currentRole ? `Your Turn (${mark})` : `Waiting for ${getPersonName(state.ttt.turn)} (${mark})`;
-      }
-
-      boardEl.innerHTML = '';
-      state.ttt.board.forEach((cell, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'aspect-square rounded-2xl bg-cream hover:bg-blush/60 border border-roseSoft/50 flex items-center justify-center font-serif text-3xl font-bold transition active:scale-95 cursor-pointer shadow-2xs';
-        if (cell === 'X') { btn.textContent = 'X'; btn.classList.add('text-blue-600'); }
-        else if (cell === 'O') { btn.textContent = 'O'; btn.classList.add('text-roseDeep'); }
-        btn.onclick = () => makeTicTacToeMove(idx);
-        boardEl.appendChild(btn);
-      });
-    }
-
-    async function makeTicTacToeMove(idx) {
-      if (state.ttt.winner || state.ttt.board[idx] !== '') return;
-      if (state.ttt.turn !== currentRole) { showToast(`Wait for ${getPersonName(state.ttt.turn)}'s turn!`, '⏳'); return; }
-      playSoundEffect('catHit');
-      const nextBoard = [...state.ttt.board];
-      nextBoard[idx] = currentRole === 'Him' ? 'X' : 'O';
-      const outcome = evaluateBoard(nextBoard);
-      const nextTurn = currentRole === 'Him' ? 'Her' : 'Him';
-      let nextScoreHim = state.ttt.score_him, nextScoreHer = state.ttt.score_her;
-      if (outcome === 'X') nextScoreHim += 1;
-      if (outcome === 'O') nextScoreHer += 1;
-
-      const winnerRole = outcome === 'X' ? 'Him' : outcome === 'O' ? 'Her' : outcome === 'Draw' ? 'Draw' : null;
-      state.ttt = { board: nextBoard, turn: nextTurn, winner: winnerRole, score_him: nextScoreHim, score_her: nextScoreHer };
-      saveLocalCache(); renderTicTacToe();
-      if (winnerRole) await recordCompletedMatch({ game_type: 'Tic-Tac-Toe', winner: winnerRole, score_him: nextScoreHim, score_her: nextScoreHer, summary: winnerRole === 'Draw' ? 'Draw' : `${getPersonName(winnerRole)} won` });
-      if (dbConnected) await supabaseClient.from('tictactoe_state').update({ board: nextBoard, turn: nextTurn, winner: winnerRole, score_him: nextScoreHim, score_her: nextScoreHer, updated_at: new Date().toISOString() }).eq('id', 1);
-    }
-
-    async function resetTicTacToe() {
-      const emptyBoard = ['', '', '', '', '', '', '', '', ''];
-      state.ttt = { ...state.ttt, board: emptyBoard, turn: 'Him', winner: null };
-      saveLocalCache(); renderTicTacToe();
-      if (dbConnected) await supabaseClient.from('tictactoe_state').update({ board: emptyBoard, turn: 'Him', winner: null, updated_at: new Date().toISOString() }).eq('id', 1);
-    }
-
-    async function recordCompletedMatch({ game_type, winner, score_him, score_her, summary }) {
-      const entry = { id: 'match-' + Date.now(), game_type, winner, score_him, score_her, summary, played_by: currentRole, created_at: new Date().toISOString() };
-      state.gameHistory.unshift(entry);
-      saveLocalCache(); renderGameHistoryModal();
-      if (dbConnected) await supabaseClient.from('game_matches').insert([{ game_type, winner, score_him, score_her, summary, played_by: currentRole }]);
-    }
-
-    function toggleHistoryModal(show) {
-      const modal = document.getElementById('historyModal');
-      if (show) { renderGameHistoryModal(); modal.classList.remove('hidden'); modal.classList.add('flex'); }
-      else { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-    }
-
-    function renderGameHistoryModal() {
-      const matches = state.gameHistory || [];
-      const ragibWins = matches.filter(m => m.winner === 'Him').length;
-      const tanhaWins = matches.filter(m => m.winner === 'Her').length;
-      const draws = matches.filter(m => m.winner === 'Draw').length;
-      const total = matches.length;
-      document.getElementById('statRagibWins').textContent = ragibWins;
-      document.getElementById('statTanhaWins').textContent = tanhaWins;
-      document.getElementById('statTotalGames').textContent = total;
-      document.getElementById('statDrawsCount').textContent = `${draws} ties`;
-      document.getElementById('statRagibRate').textContent = `${total ? Math.round((ragibWins / total) * 100) : 0}% win rate`;
-      document.getElementById('statTanhaRate').textContent = `${total ? Math.round((tanhaWins / total) * 100) : 0}% win rate`;
-      document.getElementById('statMuktijuddhoRagib').textContent = state.muktijuddhoBest.Ragib || 0;
-      document.getElementById('statMuktijuddhoTanha').textContent = state.muktijuddhoBest.Tanha || 0;
-
-      const listEl = document.getElementById('matchHistoryList');
-      listEl.innerHTML = matches.length
-        ? matches.map(m => `<div class="flex items-center justify-between p-2.5 rounded-2xl bg-cream/85 border border-roseSoft/40 text-xs"><div><strong>${escapeHtml(m.game_type)}</strong> • ${m.winner === 'Draw' ? 'Tie' : `${getPersonName(m.winner)} won`}<div class="text-[11px] text-muted">${escapeHtml(m.summary || '')}</div></div><span class="text-[10px] text-muted">${new Date(m.created_at).toLocaleDateString()}</span></div>`).join('')
-        : `<div class="text-center text-xs text-muted py-6 bg-cream/60 rounded-2xl">No matches recorded yet!</div>`;
-    }
-
-    // =========================================================================
     // 16. FULLSCREEN 360° MUKTIJUDDHO ARENA
     // =========================================================================
-    let shooterOpen = false, shooterRafId = null, arenaW = 800, arenaH = 450, lastBroadcastAt = 0, lastShootAt = 0, shooterGameOver = false;
-    const MAX_PLAYER_HP = 200, MAX_GRENADES = 5, GRENADE_DAMAGE = 35;
-    const keysDown = {}, moveStick = { active: false, dx: 0, dy: 0 }, aimStick = { active: false, dx: 0, dy: 0, angle: 0 };
-    const myPlayer = { nx: 0.16, ny: 0.5, angle: 0, hp: MAX_PLAYER_HP, score: 0, hitFlash: 0, grenadesLeft: MAX_GRENADES };
-    const partnerPlayer = { active: false, role: 'Her', nx: 0.84, ny: 0.5, angle: Math.PI, hp: MAX_PLAYER_HP, hitFlash: 0, lastSeen: 0 };
-    let bullets = [], grenades = [], explosions = [], particles = [], catObstacles = [];
+    const MAX_PLAYER_HP = 200;
+    const BULLET_DAMAGE = 12;
+    const GRENADE_DAMAGE = 35;
+    const MAX_GRENADES = 5;
 
-    function initCatObstacles() {
-      catObstacles = [
-        { id: 1, nx: 0.34, ny: 0.25, nr: 0.055, hp: 5, maxHp: 5, hitFlash: 0, imgKey: 'cat1Png', fur: '#FDE68A' },
-        { id: 2, nx: 0.50, ny: 0.50, nr: 0.068, hp: 6, maxHp: 6, hitFlash: 0, imgKey: 'cat2Png', fur: '#FBCFE8' },
-        { id: 3, nx: 0.66, ny: 0.75, nr: 0.055, hp: 5, maxHp: 5, hitFlash: 0, imgKey: 'cat3Png', fur: '#DDD6FE' },
-        { id: 4, nx: 0.34, ny: 0.75, nr: 0.052, hp: 5, maxHp: 5, hitFlash: 0, imgKey: 'cat1Png', fur: '#FED7AA' },
-        { id: 5, nx: 0.66, ny: 0.25, nr: 0.052, hp: 5, maxHp: 5, hitFlash: 0, imgKey: 'cat2Png', fur: '#BAE6FD' }
+    let shooterActive = false;
+    let shooterGameOver = false;
+    let shooterAnimId = null;
+    let lastFrameTime = 0;
+    let arenaW = 800, arenaH = 500;
+    let screenShake = 0;
+
+    const myPlayer = { nx: 0.22, ny: 0.5, angle: 0, hp: MAX_PLAYER_HP, hitFlash: 0, grenades: MAX_GRENADES, shootCooldown: 0 };
+    const partnerPlayer = { active: false, role: 'Her', nx: 0.78, ny: 0.5, angle: Math.PI, hp: MAX_PLAYER_HP, hitFlash: 0, lastSeen: 0 };
+
+    let bullets = [];
+    let grenades = [];
+    let explosions = [];
+    let catObstacles = [];
+
+    const keysDown = {};
+    const leftStick = { active: false, id: null, dx: 0, dy: 0 };
+    const rightStick = { active: false, id: null, dx: 0, dy: 0, firing: false };
+    let mouseAimActive = false;
+    let mouseFiring = false;
+
+    function getGrenadeBlastRadiusPx() { return Math.max(85, Math.min(arenaW, arenaH) * 0.17); }
+
+    function createCatObstacles() {
+      const presets = [
+        { id: 'cat-1', nx: 0.36, ny: 0.28, r: 28, hp: 50, maxHp: 50, spriteKey: 'cat1Png', emoji: '🐱' },
+        { id: 'cat-2', nx: 0.50, ny: 0.52, r: 32, hp: 65, maxHp: 65, spriteKey: 'cat2Png', emoji: '😺' },
+        { id: 'cat-3', nx: 0.65, ny: 0.72, r: 28, hp: 50, maxHp: 50, spriteKey: 'cat3Png', emoji: '🐈' }
       ];
-    }
-
-    function updateArenaHud() {
-      document.getElementById('arenaPlayerTag').textContent = getPersonName(currentRole);
-      document.getElementById('arenaPartnerName').textContent = getPersonName(currentRole === 'Him' ? 'Her' : 'Him');
-      document.getElementById('arenaMyHp').textContent = Math.max(0, Math.round(myPlayer.hp));
-      document.getElementById('arenaPartnerHp').textContent = Math.max(0, Math.round(partnerPlayer.hp));
-      document.getElementById('arenaMyScore').textContent = myPlayer.score;
-      const gCountEl = document.getElementById('arenaGrenadeCount');
-      const gBtn = document.getElementById('playScreenGrenadeBtn');
-      if (gCountEl) gCountEl.textContent = myPlayer.grenadesLeft;
-      if (gBtn) gBtn.disabled = myPlayer.grenadesLeft <= 0 || shooterGameOver;
-    }
-
-    function resetMuktijuddhoRoundState() {
-      shooterGameOver = false;
-      const modal = document.getElementById('muktijuddhoGameOverModal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-      myPlayer.hp = MAX_PLAYER_HP; myPlayer.grenadesLeft = MAX_GRENADES;
-      myPlayer.nx = currentRole === 'Him' ? 0.14 : 0.86; myPlayer.ny = 0.5;
-      myPlayer.angle = currentRole === 'Him' ? 0 : Math.PI;
-      partnerPlayer.hp = MAX_PLAYER_HP;
-      bullets = []; grenades = []; explosions = []; particles = [];
-      initCatObstacles(); updateArenaHud();
-    }
-
-    function triggerMuktijuddhoGameOver(winnerRole, didIWin) {
-      if (shooterGameOver) return;
-      shooterGameOver = true;
-      updateArenaHud();
-      const winnerName = getPersonName(winnerRole);
-      const loserName = getPersonName(winnerRole === 'Him' ? 'Her' : 'Him');
-      if (didIWin) {
-        myPlayer.score += 1;
-        state.muktijuddhoBest[winnerName] = Math.max(state.muktijuddhoBest[winnerName] || 0, myPlayer.score);
-        saveLocalCache();
-        recordCompletedMatch({ game_type: 'Muktijuddho', winner: winnerRole, score_him: currentRole === 'Him' ? myPlayer.score : 0, score_her: currentRole === 'Her' ? myPlayer.score : 0, summary: `${winnerName} defeated ${loserName}` });
-      }
-      document.getElementById('gameOverTitle').textContent = `${winnerName} Wins!`;
-      document.getElementById('gameOverWinnerBadge').textContent = winnerName;
-      const photoEl = document.getElementById('gameOverWinnerPhoto');
-      const fallbackEl = document.getElementById('gameOverWinnerFallback');
-      const img = loadedPngSprites[winnerRole === 'Him' ? 'himPng' : 'herPng'];
-      if (img && img.complete && img.naturalWidth > 0) {
-        photoEl.src = img.src; photoEl.classList.remove('hidden'); fallbackEl.classList.add('hidden');
-      } else {
-        photoEl.classList.add('hidden'); fallbackEl.classList.remove('hidden');
-      }
-      const modal = document.getElementById('muktijuddhoGameOverModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-    }
-
-    async function openShooterGame() {
-      const overlay = document.getElementById('shooterOverlay');
-      overlay.classList.remove('hidden'); overlay.classList.add('flex');
-      shooterOpen = true;
-      try { if (overlay.requestFullscreen) await overlay.requestFullscreen(); } catch (e) {}
-      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
-      resetMuktijuddhoRoundState();
-      resizeShooterCanvas();
-      let lastTime = performance.now();
-      const loop = now => {
-        if (!shooterOpen) return;
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-        updateShooterArena(dt, now);
-        renderShooterArena();
-        shooterRafId = requestAnimationFrame(loop);
-      };
-      shooterRafId = requestAnimationFrame(loop);
-    }
-
-    async function closeShooterGame() {
-      shooterOpen = false;
-      if (shooterRafId) cancelAnimationFrame(shooterRafId);
-      const overlay = document.getElementById('shooterOverlay');
-      overlay.classList.add('hidden'); overlay.classList.remove('flex');
-      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+      return presets.map(p => ({ ...p, x: p.nx * arenaW, y: p.ny * arenaH, hitFlash: 0, wobble: 0 }));
     }
 
     function resizeShooterCanvas() {
@@ -5028,293 +5158,501 @@ END $$;</textarea>
       const canvas = document.getElementById('shooterCanvas');
       if (!container || !canvas) return;
       const rect = container.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      arenaW = Math.max(320, rect.width); arenaH = Math.max(220, rect.height);
-      canvas.width = arenaW * dpr; canvas.height = arenaH * dpr;
-      canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', () => { if (shooterOpen) resizeShooterCanvas(); if (currentPage === 'productivity') drawProductivityLineChart(); });
-
-    function getGrenadeBlastRadiusPx() { return Math.min(arenaW, arenaH) * 0.25; }
-
-    function throwGrenade() {
-      if (!shooterOpen || shooterGameOver || myPlayer.grenadesLeft <= 0) return;
-      myPlayer.grenadesLeft -= 1; updateArenaHud();
-      const px = myPlayer.nx * arenaW, py = myPlayer.ny * arenaH;
-      grenades.push({ x: px + Math.cos(myPlayer.angle) * 26, y: py + Math.sin(myPlayer.angle) * 26, vx: Math.cos(myPlayer.angle) * 390, vy: Math.sin(myPlayer.angle) * 390, timer: 0.85, maxTimer: 0.85, owner: currentRole, isRemote: false });
-      playSoundEffect('shoot');
-      if (arenaChannel) arenaChannel.send({ type: 'broadcast', event: 'grenade_throw', payload: { role: currentRole, nx: myPlayer.nx, ny: myPlayer.ny, angle: myPlayer.angle, timer: 0.85 } });
+      const dpr = window.devicePixelRatio || 1;
+      arenaW = Math.max(320, rect.width || window.innerWidth);
+      arenaH = Math.max(240, rect.height || (window.innerHeight - 54));
+      canvas.width = arenaW * dpr;
+      canvas.height = arenaH * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      catObstacles.forEach(c => { c.x = c.nx * arenaW; c.y = c.ny * arenaH; });
     }
 
-    function detonateGrenadeVisual(ex, ey) {
-      playSoundEffect('grenadeBlast');
-      explosions.push({ x: ex, y: ey, radius: getGrenadeBlastRadiusPx(), life: 0.42, maxLife: 0.42 });
-      for (let i = 0; i < 24; i++) {
-        const a = Math.random() * Math.PI * 2, spd = 80 + Math.random() * 240;
-        particles.push({ x: ex, y: ey, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0.45, color: i % 2 === 0 ? '#F97316' : '#FACC15' });
-      }
+    function resetMuktijuddhoRoundState() {
+      shooterGameOver = false;
+      const modal = document.getElementById('muktijuddhoGameOverModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      myPlayer.nx = currentRole === 'Him' ? 0.22 : 0.78;
+      myPlayer.ny = 0.5; myPlayer.angle = currentRole === 'Him' ? 0 : Math.PI;
+      myPlayer.hp = MAX_PLAYER_HP; myPlayer.hitFlash = 0; myPlayer.grenades = MAX_GRENADES; myPlayer.shootCooldown = 0;
+      partnerPlayer.nx = currentRole === 'Him' ? 0.78 : 0.22;
+      partnerPlayer.ny = 0.5; partnerPlayer.angle = currentRole === 'Him' ? Math.PI : 0;
+      partnerPlayer.hp = MAX_PLAYER_HP; partnerPlayer.hitFlash = 0;
+      bullets = []; grenades = []; explosions = []; screenShake = 0;
+      catObstacles = createCatObstacles();
+      updateArenaHud();
+    }
+
+    async function requestLandscapeFullscreen() {
+      try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) await el.requestFullscreen(); } catch (e) {}
+      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+    }
+
+    function exitLandscapeFullscreen() {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (e) {}
+    }
+
+    function openShooterGame() {
+      ensureSharedAudioReady();
+      const overlay = document.getElementById('shooterOverlay');
+      overlay.classList.remove('hidden'); overlay.classList.add('flex');
+      shooterActive = true;
+      resizeShooterCanvas();
+      resetMuktijuddhoRoundState();
+      requestLandscapeFullscreen();
+      setTimeout(resizeShooterCanvas, 160);
+      lastFrameTime = performance.now();
+      if (shooterAnimId) cancelAnimationFrame(shooterAnimId);
+      shooterAnimId = requestAnimationFrame(shooterLoop);
+    }
+
+    function closeShooterGame() {
+      shooterActive = false;
+      if (shooterAnimId) cancelAnimationFrame(shooterAnimId);
+      const overlay = document.getElementById('shooterOverlay');
+      overlay.classList.add('hidden'); overlay.classList.remove('flex');
+      exitLandscapeFullscreen();
     }
 
     function respawnCatsManual() {
       resetMuktijuddhoRoundState();
-      if (arenaChannel) arenaChannel.send({ type: 'broadcast', event: 'respawn_cats', payload: {} });
+      if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'respawn_cats', payload: { by: currentRole } }); } catch (e) {} }
     }
 
-    function fireBullet(now) {
-      if (shooterGameOver || now - lastShootAt < 170) return;
-      lastShootAt = now;
-      playSoundEffect('shoot');
-      const px = myPlayer.nx * arenaW, py = myPlayer.ny * arenaH;
-      bullets.push({ x: px + Math.cos(myPlayer.angle) * 24, y: py + Math.sin(myPlayer.angle) * 24, vx: Math.cos(myPlayer.angle) * 650, vy: Math.sin(myPlayer.angle) * 650, owner: currentRole, isRemote: false });
-      if (arenaChannel) arenaChannel.send({ type: 'broadcast', event: 'shoot', payload: { role: currentRole, nx: myPlayer.nx, ny: myPlayer.ny, angle: myPlayer.angle } });
+    function updateArenaHud() {
+      const myName = getPersonName(currentRole);
+      const partnerRole = currentRole === 'Him' ? 'Her' : 'Him';
+      const partnerName = getPersonName(partnerRole);
+      const myWins = currentRole === 'Him' ? (state.ttt.score_him || 0) : (state.ttt.score_her || 0);
+      if (document.getElementById('arenaPlayerTag')) document.getElementById('arenaPlayerTag').textContent = myName;
+      if (document.getElementById('arenaPartnerName')) document.getElementById('arenaPartnerName').textContent = partnerName;
+      if (document.getElementById('arenaMyHp')) document.getElementById('arenaMyHp').textContent = Math.max(0, Math.round(myPlayer.hp));
+      if (document.getElementById('arenaMyScore')) document.getElementById('arenaMyScore').textContent = myWins;
+      if (document.getElementById('arenaPartnerHp')) document.getElementById('arenaPartnerHp').textContent = Math.max(0, Math.round(partnerPlayer.hp));
+      if (document.getElementById('arenaGrenadeCount')) document.getElementById('arenaGrenadeCount').textContent = myPlayer.grenades;
+      const gBtn = document.getElementById('playScreenGrenadeBtn');
+      if (gBtn) gBtn.disabled = myPlayer.grenades <= 0 || shooterGameOver;
     }
 
-    function updateShooterArena(dt, now) {
+    function triggerMuktijuddhoGameOver(winnerRole, iWon) {
       if (shooterGameOver) return;
-      let vx = 0, vy = 0;
-      if (keysDown['KeyW'] || keysDown['ArrowUp']) vy -= 1;
-      if (keysDown['KeyS'] || keysDown['ArrowDown']) vy += 1;
-      if (keysDown['KeyA'] || keysDown['ArrowLeft']) vx -= 1;
-      if (keysDown['KeyD'] || keysDown['ArrowRight']) vx += 1;
-      if (moveStick.active) { vx = moveStick.dx; vy = moveStick.dy; }
-      const len = Math.hypot(vx, vy);
-      if (len > 0.05) {
-        const speed = 240 / Math.max(arenaW, 600);
-        myPlayer.nx = Math.max(0.04, Math.min(0.96, myPlayer.nx + (vx / len) * speed * dt));
-        myPlayer.ny = Math.max(0.06, Math.min(0.94, myPlayer.ny + (vy / len) * speed * dt));
+      shooterGameOver = true;
+      const winnerName = getPersonName(winnerRole);
+      const loserName = getPersonName(winnerRole === 'Him' ? 'Her' : 'Him');
+      const modal = document.getElementById('muktijuddhoGameOverModal');
+      const titleEl = document.getElementById('gameOverTitle');
+      const subEl = document.getElementById('gameOverSubtitle');
+      const photoEl = document.getElementById('gameOverWinnerPhoto');
+      const fallbackEl = document.getElementById('gameOverWinnerFallback');
+      const badgeEl = document.getElementById('gameOverWinnerBadge');
+
+      if (titleEl) titleEl.textContent = `${winnerName} Wins!`;
+      if (subEl) subEl.textContent = iWon ? `${winnerName} defeated ${loserName} in the 360° arena!` : `${loserName} was knocked out by ${winnerName}!`;
+      if (badgeEl) badgeEl.textContent = winnerName;
+
+      const photoPath = winnerRole === 'Him' ? (assetsConfig.himPng || '').trim() : (assetsConfig.herPng || '').trim();
+      if (photoEl && fallbackEl && photoPath) {
+        photoEl.onload = () => { photoEl.classList.remove('hidden'); fallbackEl.classList.add('hidden'); };
+        photoEl.onerror = () => { photoEl.classList.add('hidden'); fallbackEl.classList.remove('hidden'); };
+        photoEl.src = photoPath;
       }
-      if (aimStick.active) { myPlayer.angle = aimStick.angle; fireBullet(now); }
 
-      const px = myPlayer.nx * arenaW, py = myPlayer.ny * arenaH, minDim = Math.min(arenaW, arenaH);
-      catObstacles.forEach(cat => {
-        if (cat.hp <= 0) return;
-        const cx = cat.nx * arenaW, cy = cat.ny * arenaH, minSep = cat.nr * minDim + 20;
-        const dist = Math.hypot(px - cx, py - cy);
-        if (dist < minSep && dist > 0.001) {
-          myPlayer.nx = Math.max(0.04, Math.min(0.96, (cx + ((px - cx) / dist) * minSep) / arenaW));
-          myPlayer.ny = Math.max(0.06, Math.min(0.94, (cy + ((py - cy) / dist) * minSep) / arenaH));
+      const prevBest = Number(state.muktijuddhoBest[winnerName] || 0);
+      const ptsEarned = iWon ? 100 : 25;
+      state.muktijuddhoBest[winnerName] = Math.max(prevBest, ptsEarned);
+      if (winnerRole === 'Him') state.ttt.score_him = (state.ttt.score_him || 0) + 1;
+      else state.ttt.score_her = (state.ttt.score_her || 0) + 1;
+      saveLocalCache(); renderTicTacToe(); updateArenaHud();
+      recordMatchResult({ game_type: 'Muktijuddho 360°', winner: winnerName, score_him: state.ttt.score_him || 0, score_her: state.ttt.score_her || 0, summary: `${winnerName} defeated ${loserName}` });
+
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function fireBulletFromMyPlayer() {
+      if (!shooterActive || shooterGameOver || myPlayer.shootCooldown > 0) return;
+      myPlayer.shootCooldown = 0.16;
+      const px = myPlayer.nx * arenaW, py = myPlayer.ny * arenaH;
+      const speed = 650;
+      bullets.push({ x: px + Math.cos(myPlayer.angle) * 22, y: py + Math.sin(myPlayer.angle) * 22, vx: Math.cos(myPlayer.angle) * speed, vy: Math.sin(myPlayer.angle) * speed, owner: currentRole, isRemote: false });
+      playSoundEffect('shoot');
+      if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'shoot', payload: { role: currentRole, nx: myPlayer.nx, ny: myPlayer.ny, angle: myPlayer.angle } }); } catch (e) {} }
+    }
+
+    function throwGrenade() {
+      if (!shooterActive || shooterGameOver || myPlayer.grenades <= 0) return;
+      myPlayer.grenades -= 1; updateArenaHud();
+      const px = myPlayer.nx * arenaW, py = myPlayer.ny * arenaH;
+      const speed = 390;
+      const g = { x: px + Math.cos(myPlayer.angle) * 24, y: py + Math.sin(myPlayer.angle) * 24, vx: Math.cos(myPlayer.angle) * speed, vy: Math.sin(myPlayer.angle) * speed, timer: 0.85, maxTimer: 0.85, owner: currentRole, isRemote: false };
+      grenades.push(g);
+      playSoundEffect('shoot');
+      if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'grenade_throw', payload: { role: currentRole, nx: myPlayer.nx, ny: myPlayer.ny, angle: myPlayer.angle, timer: g.timer } }); } catch (e) {} }
+    }
+
+    function detonateGrenadeVisual(ex, ey) {
+      playSoundEffect('grenadeBlast');
+      screenShake = Math.max(screenShake, 12);
+      explosions.push({ x: ex, y: ey, radius: 12, maxRadius: getGrenadeBlastRadiusPx(), alpha: 1 });
+    }
+
+    function explodeGrenade(g) {
+      const ex = g.x, ey = g.y;
+      detonateGrenadeVisual(ex, ey);
+      const blastR = getGrenadeBlastRadiusPx();
+      if (!g.isRemote && !shooterGameOver) {
+        if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'grenade_explode', payload: { role: currentRole, nx: ex / arenaW, ny: ey / arenaH } }); } catch (e) {} }
+        catObstacles.forEach(cat => {
+          if (cat.hp > 0 && Math.hypot(cat.x - ex, cat.y - ey) <= blastR + cat.r) {
+            cat.hp = Math.max(0, cat.hp - GRENADE_DAMAGE); cat.hitFlash = 8; cat.wobble = 10;
+            if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'cat_hit', payload: { id: cat.id, hp: cat.hp } }); } catch (e) {} }
+          }
+        });
+        if (partnerPlayer.active && Math.hypot(partnerPlayer.nx * arenaW - ex, partnerPlayer.ny * arenaH - ey) <= blastR + 22) {
+          partnerPlayer.hp = Math.max(0, partnerPlayer.hp - GRENADE_DAMAGE); partnerPlayer.hitFlash = 8; updateArenaHud();
+          const partnerRole = currentRole === 'Him' ? 'Her' : 'Him';
+          if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'player_hit', payload: { attackerRole: currentRole, targetRole: partnerRole, newHp: partnerPlayer.hp } }); } catch (e) {} }
+          if (partnerPlayer.hp <= 0) triggerMuktijuddhoGameOver(currentRole, true);
         }
-      });
+      }
+    }
 
-      bullets.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
-      bullets = bullets.filter(b => {
-        if (b.x < 0 || b.x > arenaW || b.y < 0 || b.y > arenaH) return false;
+    window.addEventListener('keydown', e => {
+      keysDown[e.key.toLowerCase()] = true;
+      if (shooterActive && !shooterGameOver && e.key.toLowerCase() === 'g') { e.preventDefault(); throwGrenade(); }
+    });
+    window.addEventListener('keyup', e => { keysDown[e.key.toLowerCase()] = false; });
+
+    const shooterCanvasEl = document.getElementById('shooterCanvas');
+    if (shooterCanvasEl) {
+      shooterCanvasEl.addEventListener('mousemove', e => {
+        if (!shooterActive || shooterGameOver) return;
+        const rect = shooterCanvasEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        myPlayer.angle = Math.atan2(my - myPlayer.ny * arenaH, mx - myPlayer.nx * arenaW);
+        mouseAimActive = true;
+      });
+      shooterCanvasEl.addEventListener('mousedown', e => {
+        if (!shooterActive || shooterGameOver || e.button !== 0) return;
+        const rect = shooterCanvasEl.getBoundingClientRect();
+        myPlayer.angle = Math.atan2((e.clientY - rect.top) - myPlayer.ny * arenaH, (e.clientX - rect.left) - myPlayer.nx * arenaW);
+        mouseFiring = true; fireBulletFromMyPlayer();
+      });
+      window.addEventListener('mouseup', () => { mouseFiring = false; });
+    }
+
+    function bindVirtualStick(zoneId, knobId, stickObj, isRightAim) {
+      const zone = document.getElementById(zoneId);
+      const knob = document.getElementById(knobId);
+      if (!zone || !knob) return;
+      const maxR = 36;
+      const updateKnob = (clientX, clientY) => {
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        let dx = clientX - cx, dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        stickObj.dx = dx / maxR; stickObj.dy = dy / maxR;
+        if (isRightAim && dist > 8) { myPlayer.angle = Math.atan2(dy, dx); stickObj.firing = true; }
+      };
+      const resetKnob = () => {
+        stickObj.active = false; stickObj.id = null; stickObj.dx = 0; stickObj.dy = 0;
+        if (isRightAim) stickObj.firing = false;
+        knob.style.transform = 'translate(0px, 0px)';
+      };
+      zone.addEventListener('touchstart', e => {
+        if (!shooterActive || shooterGameOver) return;
+        e.preventDefault();
+        const t = e.changedTouches[0]; stickObj.active = true; stickObj.id = t.identifier; updateKnob(t.clientX, t.clientY);
+      }, { passive: false });
+      zone.addEventListener('touchmove', e => {
+        if (!stickObj.active) return;
+        e.preventDefault();
+        for (const t of e.changedTouches) { if (t.identifier === stickObj.id) updateKnob(t.clientX, t.clientY); }
+      }, { passive: false });
+      zone.addEventListener('touchend', e => { for (const t of e.changedTouches) { if (t.identifier === stickObj.id) resetKnob(); } });
+      zone.addEventListener('touchcancel', resetKnob);
+    }
+    bindVirtualStick('leftStickZone', 'leftStickKnob', leftStick, false);
+    bindVirtualStick('rightStickZone', 'rightStickKnob', rightStick, true);
+
+    let lastBroadcastAt = 0;
+    function shooterLoop(now) {
+      if (!shooterActive) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
+      if (!shooterGameOver) {
+        if (myPlayer.shootCooldown > 0) myPlayer.shootCooldown -= dt;
+        if (myPlayer.hitFlash > 0) myPlayer.hitFlash -= 1;
+        if (partnerPlayer.hitFlash > 0) partnerPlayer.hitFlash -= 1;
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+
+        let moveX = leftStick.dx, moveY = leftStick.dy;
+        if (keysDown['w'] || keysDown['arrowup']) moveY -= 1;
+        if (keysDown['s'] || keysDown['arrowdown']) moveY += 1;
+        if (keysDown['a'] || keysDown['arrowleft']) moveX -= 1;
+        if (keysDown['d'] || keysDown['arrowright']) moveX += 1;
+        const mag = Math.hypot(moveX, moveY);
+        if (mag > 1) { moveX /= mag; moveY /= mag; }
+
+        const moveSpeedPx = 250;
+        let nextPx = myPlayer.nx * arenaW + moveX * moveSpeedPx * dt;
+        let nextPy = myPlayer.ny * arenaH + moveY * moveSpeedPx * dt;
+        const pad = 24;
+        nextPx = Math.max(pad, Math.min(arenaW - pad, nextPx));
+        nextPy = Math.max(pad, Math.min(arenaH - pad, nextPy));
+
+        catObstacles.forEach(cat => {
+          if (cat.hp <= 0) return;
+          const dx = nextPx - cat.x, dy = nextPy - cat.y;
+          const dist = Math.hypot(dx, dy), minDist = cat.r + 18;
+          if (dist < minDist && dist > 0.001) { nextPx = cat.x + (dx / dist) * minDist; nextPy = cat.y + (dy / dist) * minDist; }
+        });
+
+        myPlayer.nx = nextPx / arenaW; myPlayer.ny = nextPy / arenaH;
+        if (!mouseAimActive && !rightStick.active && mag > 0.15) myPlayer.angle = Math.atan2(moveY, moveX);
+        if (mouseFiring || rightStick.firing || keysDown[' ']) fireBulletFromMyPlayer();
+
+        if (arenaChannel && now - lastBroadcastAt > 55) {
+          lastBroadcastAt = now;
+          try { arenaChannel.send({ type: 'broadcast', event: 'player_state', payload: { role: currentRole, nx: myPlayer.nx, ny: myPlayer.ny, angle: myPlayer.angle, hp: myPlayer.hp } }); } catch (e) {}
+        }
+      }
+
+      const partnerRole = currentRole === 'Him' ? 'Her' : 'Him';
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < -20 || b.x > arenaW + 20 || b.y < -20 || b.y > arenaH + 20) { bullets.splice(i, 1); continue; }
+        let hitSomething = false;
         for (const cat of catObstacles) {
-          if (cat.hp > 0 && Math.hypot(b.x - cat.nx * arenaW, b.y - cat.ny * arenaH) <= cat.nr * minDim) {
-            if (!b.isRemote) {
-              cat.hp -= 1; cat.hitFlash = 6;
-              playSoundEffect(cat.hp <= 0 ? 'catMeow' : 'catHit');
-              if (arenaChannel) arenaChannel.send({ type: 'broadcast', event: 'cat_hit', payload: { id: cat.id, hp: cat.hp } });
+          if (cat.hp > 0 && Math.hypot(b.x - cat.x, b.y - cat.y) <= cat.r + 5) {
+            if (!b.isRemote && !shooterGameOver) {
+              cat.hp = Math.max(0, cat.hp - BULLET_DAMAGE); cat.hitFlash = 5; cat.wobble = 7;
+              if (cat.hp <= 0) playSoundEffect('catMeow'); else playSoundEffect('catHit');
+              if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'cat_hit', payload: { id: cat.id, hp: cat.hp } }); } catch (e) {} }
             }
-            return false;
+            hitSomething = true; break;
           }
         }
-        if (!b.isRemote && partnerPlayer.active && partnerPlayer.hp > 0 && Math.hypot(b.x - partnerPlayer.nx * arenaW, b.y - partnerPlayer.ny * arenaH) <= 24) {
-          partnerPlayer.hp = Math.max(0, partnerPlayer.hp - 12); partnerPlayer.hitFlash = 6;
+        if (hitSomething) { bullets.splice(i, 1); continue; }
+        if (!b.isRemote && !shooterGameOver && partnerPlayer.active && Math.hypot(b.x - partnerPlayer.nx * arenaW, b.y - partnerPlayer.ny * arenaH) <= 22) {
+          partnerPlayer.hp = Math.max(0, partnerPlayer.hp - BULLET_DAMAGE); partnerPlayer.hitFlash = 5;
           playSoundEffect('catHit'); updateArenaHud();
-          if (arenaChannel) arenaChannel.send({ type: 'broadcast', event: 'player_hit', payload: { targetRole: partnerPlayer.role, attackerRole: currentRole, newHp: partnerPlayer.hp } });
-          if (partnerPlayer.hp <= 0) { playSoundEffect('gameOver'); triggerMuktijuddhoGameOver(currentRole, true); }
-          return false;
+          if (arenaChannel) { try { arenaChannel.send({ type: 'broadcast', event: 'player_hit', payload: { attackerRole: currentRole, targetRole: partnerRole, newHp: partnerPlayer.hp } }); } catch (e) {} }
+          if (partnerPlayer.hp <= 0) triggerMuktijuddhoGameOver(currentRole, true);
+          bullets.splice(i, 1);
         }
-        return true;
-      });
-
-      grenades.forEach(g => { g.x += g.vx * dt; g.y += g.vy * dt; g.timer -= dt; });
-      grenades = grenades.filter(g => {
-        if (g.timer > 0) return true;
-        detonateGrenadeVisual(g.x, g.y);
-        if (!g.isRemote) {
-          const r = getGrenadeBlastRadiusPx();
-          catObstacles.forEach(cat => { if (cat.hp > 0 && Math.hypot(g.x - cat.nx * arenaW, g.y - cat.ny * arenaH) <= r + cat.nr * minDim) { cat.hp = Math.max(0, cat.hp - 3); cat.hitFlash = 7; } });
-          if (partnerPlayer.active && partnerPlayer.hp > 0 && Math.hypot(g.x - partnerPlayer.nx * arenaW, g.y - partnerPlayer.ny * arenaH) <= r) {
-            partnerPlayer.hp = Math.max(0, partnerPlayer.hp - GRENADE_DAMAGE); updateArenaHud();
-            if (partnerPlayer.hp <= 0) { playSoundEffect('gameOver'); triggerMuktijuddhoGameOver(currentRole, true); }
-          }
-          if (arenaChannel) arenaChannel.send({ type: 'broadcast', event: 'grenade_explode', payload: { role: currentRole, nx: g.x / arenaW, ny: g.y / arenaH } });
-        }
-        return false;
-      });
-
-      explosions.forEach(ex => { ex.life -= dt; });
-      explosions = explosions.filter(ex => ex.life > 0);
-      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; });
-      particles = particles.filter(p => p.life > 0);
-
-      if (arenaChannel && now - lastBroadcastAt > 45) {
-        lastBroadcastAt = now;
-        arenaChannel.send({ type: 'broadcast', event: 'player_state', payload: { role: currentRole, nx: myPlayer.nx, ny: myPlayer.ny, angle: myPlayer.angle, hp: myPlayer.hp } });
       }
+
+      for (let i = grenades.length - 1; i >= 0; i--) {
+        const g = grenades[i];
+        g.x += g.vx * dt; g.y += g.vy * dt; g.vx *= 0.96; g.vy *= 0.96; g.timer -= dt;
+        g.x = Math.max(16, Math.min(arenaW - 16, g.x)); g.y = Math.max(16, Math.min(arenaH - 16, g.y));
+        if (g.timer <= 0) { explodeGrenade(g); grenades.splice(i, 1); }
+      }
+
+      for (let i = explosions.length - 1; i >= 0; i--) {
+        const ex = explosions[i];
+        ex.radius += (ex.maxRadius - ex.radius) * Math.min(1, dt * 14);
+        ex.alpha -= dt * 2.2;
+        if (ex.alpha <= 0) explosions.splice(i, 1);
+      }
+
+      renderShooterArena();
+      shooterAnimId = requestAnimationFrame(shooterLoop);
+    }
+
+    function drawPlayerAvatar(ctx, px, py, angle, role, isMe, hitFlash) {
+      ctx.save();
+      ctx.translate(px, py);
+      const hpRatio = Math.max(0, (isMe ? myPlayer.hp : partnerPlayer.hp) / MAX_PLAYER_HP);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(-22, -34, 44, 6);
+      ctx.fillStyle = hpRatio > 0.4 ? '#34D399' : '#FB7185'; ctx.fillRect(-22, -34, 44 * hpRatio, 6);
+
+      ctx.rotate(angle);
+      const spriteKey = role === 'Him' ? 'himPng' : 'herPng';
+      const customImg = loadedPngSprites[spriteKey];
+      if (customImg) {
+        ctx.drawImage(customImg, -20, -20, 40, 40);
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fillStyle = hitFlash > 0 ? '#FFFFFF' : (role === 'Him' ? '#3B82F6' : '#F43F5E');
+        ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(5, -5, 2.5, 0, Math.PI * 2); ctx.arc(5, 5, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FDE047'; ctx.fillRect(14, -3, 10, 6);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(getPersonName(role), px, py + 30);
+      ctx.restore();
     }
 
     function renderShooterArena() {
       const canvas = document.getElementById('shooterCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#252131'; ctx.fillRect(0, 0, arenaW, arenaH);
-      const minDim = Math.min(arenaW, arenaH);
+      ctx.clearRect(0, 0, arenaW, arenaH);
+
+      ctx.save();
+      if (screenShake > 0) ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+      for (let x = 0; x < arenaW; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, arenaH); ctx.stroke(); }
+      for (let y = 0; y < arenaH; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(arenaW, y); ctx.stroke(); }
 
       catObstacles.forEach(cat => {
         if (cat.hp <= 0) return;
-        const cx = cat.nx * arenaW, cy = cat.ny * arenaH, r = cat.nr * minDim;
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = cat.hitFlash > 0 ? '#FFFFFF' : cat.fur; ctx.fill();
-        if (cat.hitFlash > 0) cat.hitFlash -= 1;
-        const img = loadedPngSprites[cat.imgKey];
-        if (img && img.complete && img.naturalWidth > 0) {
-          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2); ctx.clip();
-          ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2); ctx.restore();
+        if (cat.wobble > 0) cat.wobble -= 1;
+        const wobAngle = cat.wobble > 0 ? Math.sin(cat.wobble * 1.4) * 0.14 : 0;
+        ctx.save(); ctx.translate(cat.x, cat.y); ctx.rotate(wobAngle);
+        const customCat = loadedPngSprites[cat.spriteKey];
+        if (customCat) {
+          ctx.drawImage(customCat, -cat.r, -cat.r, cat.r * 2, cat.r * 2);
+        } else {
+          ctx.beginPath(); ctx.arc(0, 0, cat.r, 0, Math.PI * 2);
+          ctx.fillStyle = cat.hitFlash > 0 ? '#FFFFFF' : '#FDE68A'; ctx.fill();
+          ctx.lineWidth = 2.5; ctx.strokeStyle = '#F59E0B'; ctx.stroke();
+          ctx.font = `${Math.round(cat.r * 1.15)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(cat.emoji, 0, 1);
         }
+        if (cat.hitFlash > 0) cat.hitFlash -= 1;
+        const ratio = Math.max(0, cat.hp / cat.maxHp);
+        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(-22, -cat.r - 10, 44, 5);
+        ctx.fillStyle = '#FBBF24'; ctx.fillRect(-22, -cat.r - 10, 44 * ratio, 5);
+        ctx.restore();
       });
 
-      const drawFighter = (player, role, isSelf) => {
-        const px = player.nx * arenaW, py = player.ny * arenaH;
-        ctx.save(); ctx.translate(px, py); ctx.rotate(player.angle);
-        ctx.fillStyle = isSelf ? '#FBBF24' : '#F472B6'; ctx.fillRect(10, -4, 18, 8);
+      if (partnerPlayer.active) drawPlayerAvatar(ctx, partnerPlayer.nx * arenaW, partnerPlayer.ny * arenaH, partnerPlayer.angle, partnerPlayer.role, false, partnerPlayer.hitFlash);
+      drawPlayerAvatar(ctx, myPlayer.nx * arenaW, myPlayer.ny * arenaH, myPlayer.angle, currentRole, true, myPlayer.hitFlash);
+
+      bullets.forEach(b => {
+        ctx.save(); ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = b.owner === 'Him' ? '#60A5FA' : '#FB7185'; ctx.fill(); ctx.restore();
+      });
+
+      grenades.forEach(g => {
+        ctx.save(); ctx.translate(g.x, g.y);
+        ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#F59E0B'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
         ctx.restore();
-        ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2);
-        ctx.fillStyle = role === 'Him' ? '#3B82F6' : '#E15B78'; ctx.fill();
-        const img = loadedPngSprites[role === 'Him' ? 'himPng' : 'herPng'];
-        if (img && img.complete && img.naturalWidth > 0) {
-          ctx.save(); ctx.beginPath(); ctx.arc(px, py, 18, 0, Math.PI * 2); ctx.clip();
-          ctx.drawImage(img, px - 18, py - 18, 36, 36); ctx.restore();
-        }
-      };
+      });
 
-      if (partnerPlayer.active) drawFighter(partnerPlayer, partnerPlayer.role, false);
-      drawFighter(myPlayer, currentRole, true);
+      explosions.forEach(ex => {
+        ctx.save(); ctx.globalAlpha = Math.max(0, ex.alpha);
+        ctx.beginPath(); ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.35)'; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#FDBA74'; ctx.stroke();
+        ctx.restore();
+      });
 
-      bullets.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#FDE047'; ctx.fill(); });
-      grenades.forEach(g => { ctx.beginPath(); ctx.arc(g.x, g.y, 8, 0, Math.PI * 2); ctx.fillStyle = '#F59E0B'; ctx.fill(); });
-      explosions.forEach(ex => { ctx.beginPath(); ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2); ctx.fillStyle = 'rgba(249,115,22,0.3)'; ctx.fill(); });
-      particles.forEach(p => { ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 4, 4); });
+      ctx.restore();
     }
 
-    window.addEventListener('keydown', e => {
-      keysDown[e.code] = true;
-      if (shooterOpen && e.code === 'Space') { e.preventDefault(); fireBullet(performance.now()); }
-      if (shooterOpen && e.code === 'KeyG') { e.preventDefault(); throwGrenade(); }
+    window.addEventListener('resize', () => {
+      if (shooterActive) resizeShooterCanvas();
+      if (currentPage === 'productivity') renderProductivityChart();
     });
-    window.addEventListener('keyup', e => { keysDown[e.code] = false; });
-
-    const shooterCanvasEl = document.getElementById('shooterCanvas');
-    shooterCanvasEl.addEventListener('mousemove', e => {
-      if (!shooterOpen) return;
-      const rect = shooterCanvasEl.getBoundingClientRect();
-      myPlayer.angle = Math.atan2((e.clientY - rect.top) - myPlayer.ny * arenaH, (e.clientX - rect.left) - myPlayer.nx * arenaW);
-    });
-    shooterCanvasEl.addEventListener('mousedown', e => { if (shooterOpen && e.button === 0) fireBullet(performance.now()); });
-
-    function bindVirtualJoystick(zoneId, knobId, stickState, onUpdate) {
-      const zone = document.getElementById(zoneId), knob = document.getElementById(knobId);
-      if (!zone || !knob) return;
-      let activeTouchId = null;
-      const handleMove = (clientX, clientY) => {
-        const rect = zone.getBoundingClientRect(), maxR = rect.width * 0.36;
-        let dx = clientX - (rect.left + rect.width / 2), dy = clientY - (rect.top + rect.height / 2);
-        const dist = Math.hypot(dx, dy);
-        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-        knob.style.transform = `translate(${dx}px, ${dy}px)`;
-        stickState.dx = dx / maxR; stickState.dy = dy / maxR; stickState.angle = Math.atan2(dy, dx);
-        if (onUpdate) onUpdate();
-      };
-      zone.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; activeTouchId = t.identifier; stickState.active = true; handleMove(t.clientX, t.clientY); }, { passive: false });
-      zone.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === activeTouchId) handleMove(t.clientX, t.clientY); }, { passive: false });
-      const endTouch = e => { for (const t of e.changedTouches) if (t.identifier === activeTouchId) { activeTouchId = null; stickState.active = false; stickState.dx = 0; stickState.dy = 0; knob.style.transform = 'translate(0px, 0px)'; } };
-      zone.addEventListener('touchend', endTouch); zone.addEventListener('touchcancel', endTouch);
-    }
-    bindVirtualJoystick('leftStickZone', 'leftStickKnob', moveStick);
-    bindVirtualJoystick('rightStickZone', 'rightStickKnob', aimStick, () => fireBullet(performance.now()));
 
     // =========================================================================
-    // 17. ASSETS, SOUND STUDIO & SQL MODALS
+    // 17. CUSTOM ASSETS, SQL MODAL & BOOTSTRAP
     // =========================================================================
-    const ASSET_FIELD_MAP = [
-      ['cfgHimPng', 'himPng'], ['cfgHerPng', 'herPng'],
-      ['cfgCat1Png', 'cat1Png'], ['cfgCat2Png', 'cat2Png'], ['cfgCat3Png', 'cat3Png'],
-      ['cfgSoundBgm', 'soundBgm'],
-      ['cfgSoundWakeUp', 'soundWakeUp'], ['cfgSoundActivity', 'soundActivity'],
-      ['cfgSoundComplement', 'soundComplement'], ['cfgSoundComplain', 'soundComplain'],
-      ['cfgSoundBucket', 'soundBucket'], ['cfgSoundNote', 'soundNote'],
-      ['cfgSoundMovie', 'soundMovie'], ['cfgSoundWheel', 'soundWheel'],
-      ['cfgSoundCalendar', 'soundCalendar'], ['cfgSoundDailyAnswer', 'soundDailyAnswer'],
-      ['cfgSoundHug', 'soundHug'], ['cfgSoundKiss', 'soundKiss'],
-      ['cfgSoundMiss', 'soundMiss'], ['cfgSoundChat', 'soundChat'],
-      ['cfgSoundSticker', 'soundSticker'], ['cfgSoundShoot', 'soundShoot']
-    ];
-
     function toggleAssetsModal(show) {
-      const modal = document.getElementById('assetsModal');
+      const m = document.getElementById('assetsModal');
       if (show) {
-        ASSET_FIELD_MAP.forEach(([elId, cfgKey]) => {
+        const map = {
+          cfgSynthWave: 'synthWave', cfgSfxVolume: 'sfxVolume', cfgBgmVolume: 'bgmVolume',
+          cfgHimPng: 'himPng', cfgHerPng: 'herPng', cfgCat1Png: 'cat1Png', cfgCat2Png: 'cat2Png', cfgCat3Png: 'cat3Png',
+          cfgSoundBgm: 'soundBgm', cfgSoundWakeUp: 'soundWakeUp', cfgSoundActivity: 'soundActivity',
+          cfgSoundComplement: 'soundComplement', cfgSoundComplain: 'soundComplain', cfgSoundBucket: 'soundBucket',
+          cfgSoundNote: 'soundNote', cfgSoundMovie: 'soundMovie', cfgSoundWheel: 'soundWheel',
+          cfgSoundCalendar: 'soundCalendar', cfgSoundHug: 'soundHug', cfgSoundKiss: 'soundKiss',
+          cfgSoundMiss: 'soundMiss', cfgSoundChat: 'soundChat', cfgSoundSticker: 'soundSticker',
+          cfgSoundDailyAnswer: 'soundDailyAnswer', cfgSoundShoot: 'soundShoot'
+        };
+        Object.entries(map).forEach(([elId, cfgKey]) => {
           const el = document.getElementById(elId);
-          if (el) el.value = assetsConfig[cfgKey] || '';
+          if (el) el.value = assetsConfig[cfgKey] ?? DEFAULT_ASSETS_CONFIG[cfgKey] ?? '';
         });
-        const waveSel = document.getElementById('cfgSynthWave');
-        const sfxSlider = document.getElementById('cfgSfxVolume');
-        const bgmSlider = document.getElementById('cfgBgmVolume');
-        if (waveSel) waveSel.value = assetsConfig.synthWave || 'triangle';
-        if (sfxSlider) { sfxSlider.value = assetsConfig.sfxVolume ?? 85; document.getElementById('cfgSfxVolVal').textContent = `${sfxSlider.value}%`; }
-        if (bgmSlider) { bgmSlider.value = assetsConfig.bgmVolume ?? 7; document.getElementById('cfgBgmVolVal').textContent = `${bgmSlider.value}%`; }
-        modal.classList.remove('hidden'); modal.classList.add('flex');
+        if (document.getElementById('cfgSfxVolVal')) document.getElementById('cfgSfxVolVal').textContent = `${assetsConfig.sfxVolume ?? 85}%`;
+        if (document.getElementById('cfgBgmVolVal')) document.getElementById('cfgBgmVolVal').textContent = `${assetsConfig.bgmVolume ?? 7}%`;
+        m.classList.remove('hidden'); m.classList.add('flex');
       } else {
-        modal.classList.add('hidden'); modal.classList.remove('flex');
+        m.classList.add('hidden'); m.classList.remove('flex');
       }
     }
 
     function readAssetsFormIntoConfig() {
-      ASSET_FIELD_MAP.forEach(([elId, cfgKey]) => {
+      const map = {
+        cfgSynthWave: 'synthWave', cfgSfxVolume: 'sfxVolume', cfgBgmVolume: 'bgmVolume',
+        cfgHimPng: 'himPng', cfgHerPng: 'herPng', cfgCat1Png: 'cat1Png', cfgCat2Png: 'cat2Png', cfgCat3Png: 'cat3Png',
+        cfgSoundBgm: 'soundBgm', cfgSoundWakeUp: 'soundWakeUp', cfgSoundActivity: 'soundActivity',
+        cfgSoundComplement: 'soundComplement', cfgSoundComplain: 'soundComplain', cfgSoundBucket: 'soundBucket',
+        cfgSoundNote: 'soundNote', cfgSoundMovie: 'soundMovie', cfgSoundWheel: 'soundWheel',
+        cfgSoundCalendar: 'soundCalendar', cfgSoundHug: 'soundHug', cfgSoundKiss: 'soundKiss',
+        cfgSoundMiss: 'soundMiss', cfgSoundChat: 'soundChat', cfgSoundSticker: 'soundSticker',
+        cfgSoundDailyAnswer: 'soundDailyAnswer', cfgSoundShoot: 'soundShoot'
+      };
+      Object.entries(map).forEach(([elId, cfgKey]) => {
         const el = document.getElementById(elId);
         if (el) assetsConfig[cfgKey] = el.value.trim();
       });
-      applySoundStudioSettings();
+      assetsConfig.sfxVolume = Number(assetsConfig.sfxVolume ?? 85);
+      assetsConfig.bgmVolume = Number(assetsConfig.bgmVolume ?? 7);
     }
 
     function previewConfiguredSound(key) {
       readAssetsFormIntoConfig();
+      applySoundStudioSettings();
       playSoundEffect(key);
     }
 
     function resetDefaultPaths() {
       assetsConfig = { ...DEFAULT_ASSETS_CONFIG };
       toggleAssetsModal(true);
+      applySoundStudioSettings();
+      preloadCustomPngs();
     }
 
     async function saveCustomAssetsOnline() {
       readAssetsFormIntoConfig();
+      applySoundStudioSettings();
       localStorage.setItem('couple_assets_config', JSON.stringify(assetsConfig));
       preloadCustomPngs();
-      if (bgmEnabled) { bgmCurrentSrc = ''; startBgmIfAllowed(); }
+      if (bgmEnabled) startBgmIfAllowed();
+      if (dbConnected) {
+        try { await supabaseClient.from('couple_assets').upsert({ id: 1, config: assetsConfig, updated_at: new Date().toISOString() }); } catch (e) {}
+      }
       toggleAssetsModal(false);
-      showToast('Saved photos & sound studio settings!', '✨');
-      if (dbConnected) await supabaseClient.from('couple_assets').upsert({ id: 1, config: assetsConfig, updated_at: new Date().toISOString() });
+      showToast('Sound studio & PNG paths saved!', '🎵');
     }
 
     function toggleSqlModal(show) {
-      const modal = document.getElementById('sqlModal');
-      if (show) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
-      else { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      const m = document.getElementById('sqlModal');
+      if (show) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      else { m.classList.add('hidden'); m.classList.remove('flex'); }
     }
 
     function copySqlCode() {
       const box = document.getElementById('sqlSnippetBox');
-      box.select(); document.execCommand('copy');
-      showToast('Complete SQL copied to clipboard!', '📋');
+      if (!box) return;
+      box.select();
+      try { document.execCommand('copy'); showToast('SQL copied to clipboard!', '📋'); } catch (e) {}
     }
 
-    // =========================================================================
-    // 18. BOOTSTRAP APPLICATION
-    // =========================================================================
-    preloadCustomPngs();
-    setRole(currentRole);
-    renderStickerDrawer();
-    switchAppPage(currentPage);
-    initSupabaseData();
-    updateBgmUi();
-
-    document.addEventListener('pointerdown', () => {
-      ensureSharedAudioReady();
-      startBgmIfAllowed();
-    }, { once: true });
+    window.addEventListener('DOMContentLoaded', () => {
+      preloadCustomPngs();
+      applySoundStudioSettings();
+      updateBgmUi();
+      setRole(currentRole);
+      switchAppPage(currentPage);
+      initSupabaseData();
+      if (bgmEnabled) startBgmIfAllowed();
+    });
   </script>
 </body>
 </html>
