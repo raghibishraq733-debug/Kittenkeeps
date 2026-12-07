@@ -868,6 +868,7 @@
             <div class="sm:col-span-2 flex flex-wrap items-center gap-2 bg-white px-3 py-2 rounded-xl border border-brownMuted/25 text-xs">
               <label for="editMoviePosterFile" class="font-bold text-brownMuted">Upload New Image:</label>
               <input id="editMoviePosterFile" type="file" accept="image/*" onchange="handleMovieFileUpload(event, 'edit')" class="text-[11px] flex-1 cursor-pointer" />
+              <span id="movieEditFileStatus" class="text-[10px] text-oliveSoft font-semibold"></span>
             </div>
             <input id="editMovieNote" type="text" placeholder="Personal note..." class="px-3.5 py-2 rounded-xl bg-white border border-brownMuted/25 text-sm" />
             <button type="submit" class="px-4 py-2 rounded-xl bg-brownMuted hover:bg-charcoal text-cream text-xs font-bold cursor-pointer">
@@ -3324,84 +3325,100 @@ END $$;</textarea>
       wheelSpinAnimId = requestAnimationFrame(step);
     }
 
-    async function spinWatchlistWheel() {
-      if (!state.wheelPick?.ready_him || !state.wheelPick?.ready_her) {
-        showToast('Both Ragib & Tanha must be Ready first!', '🎡');
-        renderWheelReadyState();
-        return;
-      }
-      const pool = getWantToWatchMovies();
-      if (!pool.length) {
-        showToast('Add at least one "Want to Watch" movie first!', '🎬');
-        return;
-      }
-      playSoundEffect('wheel');
-      const chosenIdx = Math.floor(Math.random() * pool.length);
-      const chosen = pool[chosenIdx];
-      const sliceDeg = 360 / pool.length;
-      const pointerDeg = 270;
-      const desiredMod = (pointerDeg - (chosenIdx * sliceDeg + sliceDeg / 2) + 360) % 360;
-      const currentMod = ((wheelAngle % 360) + 360) % 360;
-      const addDeg = 360 * 5 + ((desiredMod - currentMod + 360) % 360);
-      const nextAngle = wheelAngle + addDeg;
+    let pendingMovieAddUploadPromise = null;
+    let pendingMovieEditUploadPromise = null;
 
-      const pickPayload = {
-        id: 1,
-        movie_title: chosen.title,
-        movie_genre: chosen.genre || '',
-        movie_year: chosen.release_year || null,
-        picked_by: currentRole,
-        spin_angle: nextAngle,
-        ready_him: false,
-        ready_her: false,
-        updated_at: new Date().toISOString()
-      };
-
-      state.wheelPick = pickPayload;
-      saveLocalCache();
-      renderWheelReadyState();
-
-      if (arenaChannel) {
-        try { arenaChannel.send({ type: 'broadcast', event: 'wheel_spin', payload: pickPayload }); } catch (e) {}
-      }
-
-      animateWheelToAngle(nextAngle, () => {
-        updateWheelResultBanner();
-        showToast(`Picked "${chosen.title}" for both of us!`, '🎡');
-      });
-
-      if (dbConnected) {
-        await supabaseClient.from('watchlist_wheel_pick').upsert(pickPayload, { onConflict: 'id' });
-      }
-    }
-
-    function handleMovieFileUpload(event, mode) {
-      const file = event.target.files && event.target.files[0];
+    async function handleMovieFileUpload(event, mode) {
+      const file = event.target && event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = String(reader.result || '');
-        if (mode === 'add') {
-          document.getElementById('moviePosterInput').value = dataUrl;
-          const st = document.getElementById('movieAddFileStatus');
-          if (st) st.textContent = 'Image loaded';
-        } else {
-          document.getElementById('editMoviePosterUrl').value = dataUrl;
+
+      const isAdd = mode === 'add';
+      const urlInputEl = document.getElementById(isAdd ? 'moviePosterInput' : 'editMoviePosterUrl');
+      const statusEl = document.getElementById(isAdd ? 'movieAddFileStatus' : 'movieEditFileStatus');
+
+      if (statusEl) {
+        statusEl.className = 'text-[10px] text-brownMuted font-semibold';
+        statusEl.textContent = 'Compressing & uploading...';
+      }
+
+      const uploadTask = (async () => {
+        try {
+          const publicUrl = await uploadCompressedImageToStorage(file, 'watchlist');
+          if (urlInputEl) urlInputEl.value = publicUrl;
+          if (statusEl) {
+            statusEl.className = 'text-[10px] text-oliveSoft font-semibold';
+            statusEl.textContent = 'Uploaded to bucket-list ✓';
+          }
+          showToast('Movie poster compressed & uploaded!', '🎞️');
+          return publicUrl;
+        } catch (err) {
+          const isOffline = !navigator.onLine;
+          const msg = isOffline
+            ? 'Offline: storage upload unavailable'
+            : `Upload failed: ${err && err.message ? err.message : 'check bucket-list bucket'}`;
+          if (statusEl) {
+            statusEl.className = 'text-[10px] text-roseDeep font-semibold';
+            statusEl.textContent = msg;
+          }
+          showToast(isOffline ? 'Offline — cannot upload poster right now' : 'Poster upload failed; paste a URL or retry', '⚠️');
+          return '';
+        } finally {
+          if (isAdd && pendingMovieAddUploadPromise === uploadTask) pendingMovieAddUploadPromise = null;
+          if (!isAdd && pendingMovieEditUploadPromise === uploadTask) pendingMovieEditUploadPromise = null;
         }
-      };
-      reader.readAsDataURL(file);
+      })();
+
+      if (isAdd) pendingMovieAddUploadPromise = uploadTask;
+      else pendingMovieEditUploadPromise = uploadTask;
+      return uploadTask;
     }
 
     async function handleAddMovie(event) {
       event.preventDefault();
       playSoundEffect('movie');
       const title = document.getElementById('movieTitleInput').value.trim();
-      const poster_url = document.getElementById('moviePosterInput').value.trim();
+      const urlInputEl = document.getElementById('moviePosterInput');
+      const fileInputEl = document.getElementById('moviePosterFileInput');
+      const statusEl = document.getElementById('movieAddFileStatus');
       const yearRaw = document.getElementById('movieYearInput').value.trim();
       const release_year = yearRaw ? Number(yearRaw) : null;
       const genre = document.getElementById('movieGenreInput').value.trim();
       const personal_note = document.getElementById('movieNotesInput').value.trim();
       if (!title) return;
+
+      let poster_url = (urlInputEl ? urlInputEl.value : '').trim();
+
+      if (pendingMovieAddUploadPromise) {
+        const awaitedUrl = await pendingMovieAddUploadPromise;
+        if (awaitedUrl && !awaitedUrl.startsWith('data:')) poster_url = awaitedUrl;
+      }
+
+      const selectedFile = fileInputEl && fileInputEl.files && fileInputEl.files[0];
+      if (selectedFile && (!poster_url || poster_url.startsWith('data:'))) {
+        if (statusEl) {
+          statusEl.className = 'text-[10px] text-brownMuted font-semibold';
+          statusEl.textContent = 'Compressing & uploading...';
+        }
+        try {
+          poster_url = await uploadCompressedImageToStorage(selectedFile, 'watchlist');
+          if (urlInputEl) urlInputEl.value = poster_url;
+          if (statusEl) {
+            statusEl.className = 'text-[10px] text-oliveSoft font-semibold';
+            statusEl.textContent = 'Uploaded to bucket-list ✓';
+          }
+        } catch (err) {
+          poster_url = '';
+          if (urlInputEl && urlInputEl.value.startsWith('data:')) urlInputEl.value = '';
+          const isOffline = !navigator.onLine;
+          if (statusEl) {
+            statusEl.className = 'text-[10px] text-roseDeep font-semibold';
+            statusEl.textContent = isOffline ? 'Offline: skipped poster upload' : 'Upload failed: saved without poster';
+          }
+          showToast(isOffline ? 'Offline: movie added without poster' : 'Poster upload failed — movie added without poster', '⚠️');
+        }
+      }
+
+      if (poster_url.startsWith('data:')) poster_url = '';
 
       const tempId = 'mov-' + Date.now();
       state.watchlist.unshift({
@@ -3410,9 +3427,9 @@ END $$;</textarea>
       });
       saveLocalCache(); renderWatchlistSection(); renderWatchlistWheel();
       document.getElementById('movieTitleInput').value = '';
-      document.getElementById('moviePosterInput').value = '';
-      document.getElementById('moviePosterFileInput').value = '';
-      document.getElementById('movieAddFileStatus').textContent = '';
+      if (urlInputEl) urlInputEl.value = '';
+      if (fileInputEl) fileInputEl.value = '';
+      if (statusEl) statusEl.textContent = '';
       document.getElementById('movieYearInput').value = '';
       document.getElementById('movieGenreInput').value = '';
       document.getElementById('movieNotesInput').value = '';
@@ -3433,6 +3450,8 @@ END $$;</textarea>
       document.getElementById('editMovieGenre').value = m.genre || '';
       document.getElementById('editMoviePosterUrl').value = m.poster_url || '';
       document.getElementById('editMovieNote').value = m.personal_note || '';
+      const st = document.getElementById('movieEditFileStatus');
+      if (st) st.textContent = '';
       const panel = document.getElementById('movieEditPanel');
       panel.classList.remove('hidden');
       panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3441,6 +3460,8 @@ END $$;</textarea>
     function cancelEditMovie() {
       document.getElementById('editMovieId').value = '';
       document.getElementById('editMoviePosterFile').value = '';
+      const st = document.getElementById('movieEditFileStatus');
+      if (st) st.textContent = '';
       document.getElementById('movieEditPanel').classList.add('hidden');
     }
 
@@ -3455,8 +3476,34 @@ END $$;</textarea>
       const yrVal = document.getElementById('editMovieYear').value.trim();
       const release_year = yrVal ? Number(yrVal) : null;
       const genre = document.getElementById('editMovieGenre').value.trim();
-      const poster_url = document.getElementById('editMoviePosterUrl').value.trim();
+      const urlInputEl = document.getElementById('editMoviePosterUrl');
+      const fileInputEl = document.getElementById('editMoviePosterFile');
+      const statusEl = document.getElementById('movieEditFileStatus');
       const personal_note = document.getElementById('editMovieNote').value.trim();
+
+      let poster_url = (urlInputEl ? urlInputEl.value : '').trim();
+
+      if (pendingMovieEditUploadPromise) {
+        const awaitedUrl = await pendingMovieEditUploadPromise;
+        if (awaitedUrl && !awaitedUrl.startsWith('data:')) poster_url = awaitedUrl;
+      }
+
+      const selectedFile = fileInputEl && fileInputEl.files && fileInputEl.files[0];
+      if (selectedFile && (!poster_url || poster_url.startsWith('data:'))) {
+        try {
+          poster_url = await uploadCompressedImageToStorage(selectedFile, 'watchlist');
+          if (urlInputEl) urlInputEl.value = poster_url;
+        } catch (err) {
+          poster_url = state.watchlist[idx].poster_url || '';
+          if (statusEl) {
+            statusEl.className = 'text-[10px] text-roseDeep font-semibold';
+            statusEl.textContent = !navigator.onLine ? 'Offline: kept previous poster' : 'Upload failed: kept previous poster';
+          }
+          showToast('Poster upload failed — kept previous poster', '⚠️');
+        }
+      }
+
+      if (poster_url.startsWith('data:')) poster_url = state.watchlist[idx].poster_url || '';
 
       state.watchlist[idx] = { ...state.watchlist[idx], title, release_year, genre, poster_url, personal_note };
       saveLocalCache(); renderWatchlistSection(); renderWatchlistWheel(); cancelEditMovie();
@@ -3793,8 +3840,51 @@ END $$;</textarea>
     let pendingBucketUploadPromise = null;
 
     /**
-     * Compresses a chosen image File client-side on an HTML5 canvas to max 1024px
-     * and JPEG quality ~0.78 so storage stays fast and lightweight.
+     * Compresses and uploads a photo to Supabase Storage (`bucket-list`),
+     * returning its short public URL string (never a base64 data URL).
+     */
+    async function uploadCompressedImageToStorage(file, folderPrefix = '') {
+      if (!navigator.onLine) {
+        throw new Error('You appear to be offline. Connect to upload photos.');
+      }
+
+      const compressedBlob = await compressBucketImageFile(file, 1024, 0.78);
+      const roleSlug = (currentRole || 'couple').toLowerCase();
+      const randSuffix = Math.random().toString(36).slice(2, 8);
+      const cleanFolder = folderPrefix ? `${folderPrefix.replace(/^\/+|\/+$/g, '')}/` : '';
+      const filePath = `${cleanFolder}${roleSlug}/${Date.now()}-${randSuffix}.jpg`;
+
+      const { error: uploadErr } = await supabaseClient.storage
+        .from(BUCKET_STORAGE_NAME)
+        .upload(filePath, compressedBlob, {
+          contentType: 'image/jpeg',
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (uploadErr) {
+        throw new Error(uploadErr.message || 'Storage upload failed');
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from(BUCKET_STORAGE_NAME)
+        .getPublicUrl(filePath);
+
+      const publicUrl = (publicUrlData && publicUrlData.publicUrl) ? String(publicUrlData.publicUrl).trim() : '';
+      if (!publicUrl || publicUrl.startsWith('data:')) {
+        throw new Error('Could not retrieve public URL from storage');
+      }
+
+      return publicUrl;
+    }
+
+    async function uploadCompressedBucketPhoto(file) {
+      return uploadCompressedImageToStorage(file, '');
+    }
+
+    /**
+     * Compresses an image File in the browser using an offscreen canvas
+     * and returns a JPEG Blob suitable for Supabase Storage upload.
      */
     function compressBucketImageFile(file, maxDim = 1024, quality = 0.78) {
       return new Promise((resolve, reject) => {
@@ -3859,44 +3949,6 @@ END $$;</textarea>
 
         img.src = objectUrl;
       });
-    }
-
-    /**
-     * Compresses and uploads a bucket list photo to Supabase Storage (`bucket-list`),
-     * returning its short public URL string (never a base64 data URL).
-     */
-    async function uploadCompressedBucketPhoto(file) {
-      if (!navigator.onLine) {
-        throw new Error('You appear to be offline. Connect to upload photos.');
-      }
-
-      const compressedBlob = await compressBucketImageFile(file, 1024, 0.78);
-      const roleSlug = (currentRole || 'couple').toLowerCase();
-      const randSuffix = Math.random().toString(36).slice(2, 8);
-      const filePath = `${roleSlug}/${Date.now()}-${randSuffix}.jpg`;
-
-      const { error: uploadErr } = await supabaseClient.storage
-        .from(BUCKET_STORAGE_NAME)
-        .upload(filePath, compressedBlob, {
-          contentType: 'image/jpeg',
-          cacheControl: '3600',
-          upsert: false
-        });
-
-      if (uploadErr) {
-        throw new Error(uploadErr.message || 'Storage upload failed');
-      }
-
-      const { data: publicUrlData } = supabaseClient.storage
-        .from(BUCKET_STORAGE_NAME)
-        .getPublicUrl(filePath);
-
-      const publicUrl = (publicUrlData && publicUrlData.publicUrl) ? String(publicUrlData.publicUrl).trim() : '';
-      if (!publicUrl || publicUrl.startsWith('data:')) {
-        throw new Error('Could not retrieve public URL from storage');
-      }
-
-      return publicUrl;
     }
 
     async function handleBucketFileUpload(event) {
