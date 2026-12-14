@@ -2313,6 +2313,22 @@ END $$;</textarea>
     let pollingInterval = null;
     let lastAffectionClickAt = 0;
 
+    // Fallback polling: one interval only, page-scoped, never faster than 5s
+    const REST_POLL_INTERVAL_MS = 5000;
+    let pollInFlight = false;
+    const POLL_SCOPE_BY_PAGE = {
+      chat: ['messages'],
+      productivity: ['wake', 'activity'],
+      notes: ['notes'],
+      watchlist: ['watchlist', 'wheel'],
+      calendar: ['calendar'],
+      bucket: ['bucket'],
+      cnc: ['cnc'],
+      games: ['ttt'],
+      shake: ['shakeLb']
+      // 'corner' intentionally has no polling: Realtime keeps it fresh
+    };
+
     function isWebSocketAllowed() {
       try {
         if (window.location.protocol === 'about:' || window.location.protocol === 'blob:') return false;
@@ -2448,6 +2464,8 @@ END $$;</textarea>
         joinShakeRoom();
         renderShakeLeaderboard();
       }
+
+      restartPagePolling();
     }
 
     function markSectionSeen(sectionKey) {
@@ -2705,9 +2723,53 @@ END $$;</textarea>
       state.messages = Array.from(byKey.values()).sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0)).slice(-250);
     }
 
+    function stopRestPollingSync() {
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        pollingInterval = null;
+      }
+    }
+
     function startRestPollingSync() {
-      if (pollingInterval) clearInterval(pollingInterval);
-      pollingInterval = setInterval(syncFromSupabaseRest, 2500);
+      stopRestPollingSync(); // never stack timers
+      if (!dbConnected || document.hidden) return;
+      if (!POLL_SCOPE_BY_PAGE[currentPage]) return;
+      pollingInterval = setInterval(pollActivePage, REST_POLL_INTERVAL_MS);
+    }
+
+    async function pollActivePage() {
+      if (!dbConnected || document.hidden || pollInFlight) return;
+      const scope = POLL_SCOPE_BY_PAGE[currentPage];
+      if (!scope) return;
+      if (currentPage === 'games' && tttBotEnabled) return;
+      if (currentPage === 'shake' && shakeGame.phase === 'playing') return;
+      pollInFlight = true;
+      try {
+        await syncFromSupabaseRest({ scope });
+      } finally {
+        pollInFlight = false;
+      }
+    }
+
+    function restartPagePolling() {
+      startRestPollingSync();
+      pollActivePage();
+    }
+
+    function applyRemoteTttRow(row) {
+      if (!row || tttBotEnabled) return;
+      let parsedBoard = row.board;
+      if (!Array.isArray(parsedBoard)) {
+        try { parsedBoard = JSON.parse(row.board); } catch (e) { return; }
+      }
+      state.ttt = {
+        board: parsedBoard,
+        turn: row.turn,
+        winner: row.winner,
+        score_him: Math.max(Number(state.ttt.score_him || 0), Number(row.score_him || 0)),
+        score_her: Math.max(Number(state.ttt.score_her || 0), Number(row.score_her || 0))
+      };
+      renderTicTacToe();
     }
 
     let lastShownAffectionEventId = null;
@@ -2725,53 +2787,58 @@ END $$;</textarea>
       showToast(`${senderName}: ${map[actionType] || 'tight hugggh'}`, '🐾');
     }
 
-    async function syncFromSupabaseRest() {
+    // opts.scope = array of section keys to fetch (omit for everything)
+    // opts.force = run even if the browser tab is hidden
+    async function syncFromSupabaseRest(opts = {}) {
       if (!dbConnected) return;
-      try {
-        const { data: counterData } = await supabaseClient.from('couple_counters').select('*').eq('id', 1).maybeSingle();
-        if (counterData && Date.now() - lastAffectionClickAt > 2200) {
-          state.counters = {
-            hugs: Math.max(state.counters.hugs, Number(counterData.hugs || 0)),
-            kisses: Math.max(state.counters.kisses, Number(counterData.kisses || 0)),
-            miss_you: Math.max(state.counters.miss_you, Number(counterData.miss_you || 0)),
-            love_you: Math.max(state.counters.love_you || 0, Number(counterData.love_you || 0))
-          };
-          renderCounters();
-        }
+      if (document.hidden && !opts.force) return;
+      const scope = Array.isArray(opts.scope) ? opts.scope : null;
+      const want = key => !scope || scope.includes(key);
 
-        const { data: msgData } = await supabaseClient.from('couple_messages').select('*').order('created_at', { ascending: true }).limit(250);
-        if (msgData) {
-          const prevLen = state.messages.length;
-          mergeChatMessages(msgData);
-          if (currentPage === 'chat') {
-            markChatAsSeen();
-            renderChatMessages({ forceScrollBottom: state.messages.length > prevLen });
+      try {
+        if (want('counters')) {
+          const { data: counterData } = await supabaseClient.from('couple_counters').select('*').eq('id', 1).maybeSingle();
+          if (counterData && Date.now() - lastAffectionClickAt > 2200) {
+            state.counters = {
+              hugs: Math.max(state.counters.hugs, Number(counterData.hugs || 0)),
+              kisses: Math.max(state.counters.kisses, Number(counterData.kisses || 0)),
+              miss_you: Math.max(state.counters.miss_you, Number(counterData.miss_you || 0)),
+              love_you: Math.max(state.counters.love_you || 0, Number(counterData.love_you || 0))
+            };
+            renderCounters();
           }
         }
 
-        const { data: tttData } = await supabaseClient.from('tictactoe_state').select('*').eq('id', 1).maybeSingle();
-        if (tttData && !tttBotEnabled) {
-          const parsedBoard = Array.isArray(tttData.board) ? tttData.board : JSON.parse(tttData.board);
-          state.ttt = {
-            board: parsedBoard,
-            turn: tttData.turn,
-            winner: tttData.winner,
-            score_him: Math.max(Number(state.ttt.score_him || 0), Number(tttData.score_him || 0)),
-            score_her: Math.max(Number(state.ttt.score_her || 0), Number(tttData.score_her || 0))
-          };
-          renderTicTacToe();
+        if (want('messages')) {
+          const { data: msgData } = await supabaseClient.from('couple_messages').select('*').order('created_at', { ascending: true }).limit(250);
+          if (msgData) {
+            const prevLen = state.messages.length;
+            mergeChatMessages(msgData);
+            if (currentPage === 'chat') {
+              markChatAsSeen();
+              renderChatMessages({ forceScrollBottom: state.messages.length > prevLen });
+            }
+          }
         }
 
+        if (want('ttt') && !tttBotEnabled) {
+          const { data: tttData } = await supabaseClient.from('tictactoe_state').select('*').eq('id', 1).maybeSingle();
+          if (tttData) applyRemoteTttRow(tttData);
+        }
+
+        const skipped = Promise.resolve({ data: null, error: { message: 'skipped' } });
+        const pick = (key, make) => (want(key) ? make() : skipped);
+
         const [notesRes, watchRes, wheelRes, calRes, bucketRes, cncRes, wakeRes, actRes, lbRes] = await Promise.all([
-          supabaseClient.from('couple_notes').select('*').order('pinned', { ascending: false }).order('updated_at', { ascending: false }),
-          supabaseClient.from('couple_watchlist').select('*').order('created_at', { ascending: false }),
-          supabaseClient.from('watchlist_wheel_pick').select('*').eq('id', 1).maybeSingle(),
-          supabaseClient.from('couple_calendar_events').select('*').order('event_date', { ascending: true }),
-          supabaseClient.from('couple_bucket_list').select('*').order('created_at', { ascending: false }),
-          supabaseClient.from('couple_cnc').select('*').order('created_at', { ascending: false }),
-          supabaseClient.from('couple_wake_logs').select('*').order('woke_at', { ascending: false }).limit(400),
-          supabaseClient.from('couple_activity_logs').select('*').order('logged_at', { ascending: false }).limit(500),
-          supabaseClient.from('shake_leaderboard').select('*').eq('id', 1).maybeSingle()
+          pick('notes', () => supabaseClient.from('couple_notes').select('*').order('pinned', { ascending: false }).order('updated_at', { ascending: false })),
+          pick('watchlist', () => supabaseClient.from('couple_watchlist').select('*').order('created_at', { ascending: false })),
+          pick('wheel', () => supabaseClient.from('watchlist_wheel_pick').select('*').eq('id', 1).maybeSingle()),
+          pick('calendar', () => supabaseClient.from('couple_calendar_events').select('*').order('event_date', { ascending: true })),
+          pick('bucket', () => supabaseClient.from('couple_bucket_list').select('*').order('created_at', { ascending: false })),
+          pick('cnc', () => supabaseClient.from('couple_cnc').select('*').order('created_at', { ascending: false })),
+          pick('wake', () => supabaseClient.from('couple_wake_logs').select('*').order('woke_at', { ascending: false }).limit(400)),
+          pick('activity', () => supabaseClient.from('couple_activity_logs').select('*').order('logged_at', { ascending: false }).limit(500)),
+          pick('shakeLb', () => supabaseClient.from('shake_leaderboard').select('*').eq('id', 1).maybeSingle())
         ]);
 
         if (!notesRes.error && notesRes.data) { state.notes = notesRes.data; if (currentPage === 'notes') renderNotesSection(); }
@@ -2835,8 +2902,8 @@ END $$;</textarea>
               }
             }
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_notes' }, () => syncFromSupabaseRest())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_watchlist' }, () => syncFromSupabaseRest())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_notes' }, () => syncFromSupabaseRest({ scope: ['notes'] }))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_watchlist' }, () => syncFromSupabaseRest({ scope: ['watchlist'] }))
           .on('postgres_changes', { event: '*', schema: 'public', table: 'watchlist_wheel_pick' }, payload => {
             if (payload.new) {
               state.wheelPick = { ...state.wheelPick, ...payload.new };
@@ -2846,11 +2913,14 @@ END $$;</textarea>
               renderWheelReadyState();
             }
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_calendar_events' }, () => syncFromSupabaseRest())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_bucket_list' }, () => syncFromSupabaseRest())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_cnc' }, () => syncFromSupabaseRest())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_wake_logs' }, () => syncFromSupabaseRest())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_activity_logs' }, () => syncFromSupabaseRest())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_calendar_events' }, () => syncFromSupabaseRest({ scope: ['calendar'] }))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_bucket_list' }, () => syncFromSupabaseRest({ scope: ['bucket'] }))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_cnc' }, () => syncFromSupabaseRest({ scope: ['cnc'] }))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_wake_logs' }, () => syncFromSupabaseRest({ scope: ['wake'] }))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'couple_activity_logs' }, () => syncFromSupabaseRest({ scope: ['activity'] }))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'tictactoe_state' }, payload => {
+            if (payload.new) { applyRemoteTttRow(payload.new); saveLocalCache(); }
+          })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'shake_leaderboard' }, payload => {
             if (payload.new && shakeGame.phase !== 'playing') {
               state.shakeLeaderboard = payload.new;
@@ -2971,7 +3041,7 @@ END $$;</textarea>
           };
           renderCounters();
         }
-        await syncFromSupabaseRest();
+        await syncFromSupabaseRest({ force: true });
         saveLocalCache();
         updateSyncStatus(true, 'Live & Saved');
         startRestPollingSync();
@@ -5833,6 +5903,16 @@ END $$;</textarea>
     renderStickerDrawer();
     switchAppPage(currentPage);
     initSupabaseData();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopRestPollingSync();
+        return;
+      }
+      if (!dbConnected) return;
+      syncFromSupabaseRest({ force: true }); // one catch-up sync after returning
+      startRestPollingSync();
+    });
 
     document.addEventListener('pointerdown', () => {
       ensureSharedAudioReady();
